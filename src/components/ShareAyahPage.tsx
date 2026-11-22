@@ -66,6 +66,7 @@ interface StudioPreferences {
   aspectRatio: ShareCardAspectRatio;
   customWidth: number;
   customHeight: number;
+  resolutionScale: number;
   fontId: ShareCardFontId;
   fontSizeScale: number;
   lineHeightScale: number;
@@ -226,10 +227,18 @@ const FONT_OPTIONS: { id: ShareCardFontId; label: string }[] = [
   { id: "amiri", label: "الأميري" },
 ];
 
+const RESOLUTION_OPTIONS: { id: number; label: string; hint: string }[] = [
+  { id: 0.75, label: "خفيفة", hint: "0.75×" },
+  { id: 1, label: "قياسية", hint: "1×" },
+  { id: 1.5, label: "عالية", hint: "1.5×" },
+  { id: 2, label: "فائقة", hint: "2×" },
+];
+
 const DEFAULT_PREFS: StudioPreferences = {
   aspectRatio: "3:4",
   customWidth: 1080,
   customHeight: 1350,
+  resolutionScale: 1,
   fontId: "mushaf",
   fontSizeScale: 1.0,
   lineHeightScale: 1.75,
@@ -752,6 +761,7 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
       aspectRatio: prefs.aspectRatio,
       customWidth: prefs.customWidth,
       customHeight: prefs.customHeight,
+      resolutionScale: prefs.resolutionScale || 1,
       fontId: prefs.fontId,
       fontSizeScale: prefs.fontSizeScale,
       lineHeightScale: prefs.lineHeightScale,
@@ -1974,17 +1984,33 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
             </div>
           )}
 
-          {/* Optional Close Shortcut when opened from Drawer */}
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              className={`mt-1 min-h-[42px] rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${mutedChip}`}
-            >
-              <X size={15} />
-              <span>العودة إلى المصحف</span>
-            </button>
-          )}
+          {/* Image Resolution Control for Shared / Exported Card */}
+          <div id="share-resolution-control" className="mt-1 pt-3 border-t border-black/10 dark:border-white/10">
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-[11px] font-bold opacity-80">دقة الصورة في البطاقة المرسلة</label>
+              <span className="text-[10px] font-bold opacity-65" dir="ltr">
+                {toArabicDigits(canvasDims.width)} × {toArabicDigits(canvasDims.height)} px
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {RESOLUTION_OPTIONS.map((opt) => {
+                const isSelected = (prefs.resolutionScale || 1) === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => updatePrefs("resolutionScale", opt.id)}
+                    className={`min-h-[42px] rounded-xl border px-1.5 py-1 flex flex-col items-center justify-center text-center transition cursor-pointer ${
+                      isSelected ? `${accentBtn} border-transparent` : mutedChip
+                    }`}
+                  >
+                    <span className="text-[11px] font-extrabold leading-tight">{opt.label}</span>
+                    <span className="text-[9px] opacity-75" dir="ltr">{opt.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </aside>
       </div>
 

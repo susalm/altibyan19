@@ -59,6 +59,7 @@ export interface ShareCardRenderConfig {
   aspectRatio: ShareCardAspectRatio;
   customWidth: number;
   customHeight: number;
+  resolutionScale?: number; // 0.75 to 2.0 export pixel density multiplier
 
   fontId: ShareCardFontId;
   fontSizeScale: number; // 0.7 to 1.4
@@ -337,7 +338,7 @@ async function getFrameBannerBitmap(frameColor: string, frameBgColor: string): P
   };
   const { scopedDefs, scopedBody } = getAuthenticFrameSvgInner("canvas_share", palette);
   // Build PURE VECTOR SVG (zero <text> tags — title is stamped directly by Canvas with verified fonts!)
-  const svgString = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240.20621 30.23196" width="960" height="121" fill="none">
+  const svgString = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240.20621 30.23196" width="1920" height="242" fill="none">
     <defs>
       ${scopedDefs}
       <style>
@@ -1194,13 +1195,20 @@ export async function renderShareCardToCanvas(
   const W = finalDims.width;
   const H = finalDims.height;
 
+  const requestedScale = Number(config.resolutionScale) || 1;
+  const maxSafeDpr = Math.sqrt(16000000 / Math.max(1, W * H));
+  const dpr = Math.max(0.5, Math.min(2.5, requestedScale, maxSafeDpr));
+  const pixelW = Math.round(W * dpr);
+  const pixelH = Math.round(H * dpr);
+
   // Apply crisp physical canvas pixel dimensions
-  if (canvas.width !== W || canvas.height !== H) {
-    canvas.width = W;
-    canvas.height = H;
+  if (canvas.width !== pixelW || canvas.height !== pixelH) {
+    canvas.width = pixelW;
+    canvas.height = pixelH;
   }
 
   ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
 
   // Clip rounded card perimeter
@@ -1513,8 +1521,8 @@ export async function renderShareCardToCanvas(
   ctx.restore();
 
   return {
-    width: W,
-    height: H,
+    width: pixelW,
+    height: pixelH,
     usedQcf4: useQcf4,
     usedQbsmlHeader: useQbsmlHeader,
     appliedFontScale: Number((chosenFontSize / baseVerseFontSize).toFixed(2)),
