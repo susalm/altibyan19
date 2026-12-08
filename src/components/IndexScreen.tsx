@@ -519,12 +519,30 @@ export default function IndexScreen({
     setSearchQuery(e.target.value);
   };
 
+  const normalizeIndexSearchText = (text: string) => {
+    if (!text) return "";
+    return text
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+      .replace(/[إأآٱٲٳٵ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .trim()
+      .toLowerCase();
+  };
+
+  const normalizedIndexQuery = normalizeIndexSearchText(searchQuery);
+
   // Filter surahs
   const filteredSurahs = surahsList.filter((surah) => {
     const matchesSearch =
-      surah.name.includes(searchQuery) ||
-      surah.englishName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      surah.number.toString() === searchQuery;
+      !normalizedIndexQuery ||
+      normalizeIndexSearchText(surah.name).includes(normalizedIndexQuery) ||
+      surah.englishName.toLowerCase().includes(normalizedIndexQuery) ||
+      surah.number.toString() === normalizedIndexQuery;
     
     if (revelationFilter === "all") return matchesSearch;
     return matchesSearch && surah.revelationType === revelationFilter;
@@ -532,9 +550,10 @@ export default function IndexScreen({
 
   // Filter Juzs
   const filteredJuzs = juzList.filter((juz) =>
-    juz.nameAr.includes(searchQuery) ||
-    juz.nameEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    juz.number.toString() === searchQuery
+    !normalizedIndexQuery ||
+    normalizeIndexSearchText(juz.nameAr).includes(normalizedIndexQuery) ||
+    juz.nameEn.toLowerCase().includes(normalizedIndexQuery) ||
+    juz.number.toString() === normalizedIndexQuery
   );
 
   return (
@@ -547,7 +566,7 @@ export default function IndexScreen({
       transition={{ duration: 0.1, ease: "easeOut" }}
       onClick={(e) => e.stopPropagation()}
       onScroll={handleContainerScroll}
-      className={`w-full max-w-full h-full min-h-0 overflow-y-auto rounded-2xl border p-3 sm:p-4 ${
+      className={`w-full max-w-full h-full min-h-0 overflow-y-auto rounded-2xl border p-3 sm:p-5 lg:p-6 ${
         isDark
           ? "bg-slate-950 border-slate-800 text-slate-100"
           : theme === "emerald-velvet"
@@ -577,7 +596,7 @@ export default function IndexScreen({
       {!hideInternalHeader && (
         <div className="flex items-center gap-3 mb-6 select-none" dir={isRtl ? "rtl" : "ltr"}>
           {/* Tab switcher on the right in RTL visual order: [السور] [الأرباع] [اذهب] */}
-          <div id="index-tabs" className={`flex-1 grid grid-cols-3 p-1 rounded-2xl h-12 items-center ${
+          <div id="index-tabs" className={`flex-1 grid grid-cols-3 p-1 sm:p-1.5 rounded-2xl h-12 sm:h-14 lg:h-16 items-center ${
             theme === "emerald-velvet"
               ? "bg-[#011a12] border border-[#c5a85c]/30 text-[#FAF8F5]"
               : theme === "navy-velvet"
@@ -592,7 +611,7 @@ export default function IndexScreen({
               id="tab-btn-surahs"
               type="button"
               onClick={() => handleTabSelect("surahs")}
-              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-sm font-bold h-10 transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-xs sm:text-sm md:text-base lg:text-lg font-bold h-10 sm:h-11 lg:h-13 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "surahs"
                   ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
                   : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
@@ -605,7 +624,7 @@ export default function IndexScreen({
               id="tab-btn-quarters"
               type="button"
               onClick={() => handleTabSelect("quarters")}
-              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-sm font-bold h-10 transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-xs sm:text-sm md:text-base lg:text-lg font-bold h-10 sm:h-11 lg:h-13 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "quarters"
                   ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
                   : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
@@ -618,7 +637,7 @@ export default function IndexScreen({
               id="tab-btn-go"
               type="button"
               onClick={() => handleTabSelect("go")}
-              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-sm font-bold h-10 transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-xs sm:text-sm md:text-base lg:text-lg font-bold h-10 sm:h-11 lg:h-13 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "go"
                   ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
                   : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
@@ -632,7 +651,7 @@ export default function IndexScreen({
 
       {/* Search Input ONLY shown when list searching is active (Sura and Quarters tabs) */}
       {(activeTab === "surahs" || activeTab === "quarters") && (
-        <div id="search-container" className="relative mb-6" dir={isRtl ? "rtl" : "ltr"}>
+        <div id="search-container" className="relative mb-5 sm:mb-6" dir={isRtl ? "rtl" : "ltr"}>
           <label htmlFor="quran-search" className="sr-only">البحث في المصحف الشريف</label>
           <div id="search-input-wrapper" className={`relative flex items-center border-2 rounded-2xl shadow-xs overflow-hidden transition-all ${
             theme === "emerald-velvet"
@@ -651,7 +670,7 @@ export default function IndexScreen({
               value={searchQuery}
               onChange={handleSearchChange}
               placeholder={t.searchPlaceholder}
-              className={`w-full py-4.5 pr-12 pl-4 bg-transparent outline-none font-medium h-12 ${isRtl ? "text-right" : "text-left"} ${
+              className={`w-full py-3.5 pr-12 pl-4 bg-transparent outline-none font-medium h-12 sm:h-14 lg:h-[60px] text-sm sm:text-base lg:text-lg ${isRtl ? "text-right" : "text-left"} ${
                 theme === "emerald-velvet"
                   ? "text-[#FAF8F5] placeholder-[#c5a85c]/50"
                   : theme === "gold-velvet"
@@ -672,7 +691,7 @@ export default function IndexScreen({
                       ? "text-emerald-400"
                       : "text-emerald-600"
             }`}>
-              <Search id="search-icon-svg" size={20} />
+              <Search id="search-icon-svg" size={20} className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
         </div>
@@ -680,11 +699,11 @@ export default function IndexScreen({
 
       {/* Sub-Filters for Revelation Type ONLY shown in "surahs" tab */}
       {activeTab === "surahs" && (
-        <div id="sub-filters-container" className="flex gap-2 mb-6 justify-start overflow-x-auto pb-1" dir={isRtl ? "rtl" : "ltr"}>
+        <div id="sub-filters-container" className="flex gap-2 sm:gap-2.5 mb-5 sm:mb-6 justify-start overflow-x-auto pb-1" dir={isRtl ? "rtl" : "ltr"}>
           <button
             id="filter-all"
             onClick={() => setRevelationFilter("all")}
-            className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer border ${
+            className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm lg:text-[15px] transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
               revelationFilter === "all"
                 ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border-transparent font-bold" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : isDark ? "bg-emerald-600 text-white font-black border-transparent" : "bg-emerald-800 text-white border-transparent")
                 : theme === "emerald-velvet"
@@ -701,7 +720,7 @@ export default function IndexScreen({
           <button
             id="filter-meccan"
             onClick={() => setRevelationFilter("Meccan")}
-            className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer border ${
+            className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm lg:text-[15px] transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
               revelationFilter === "Meccan"
                 ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border-transparent font-bold" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : isDark ? "bg-emerald-600 text-white font-black border-transparent" : "bg-emerald-800 text-white border-transparent")
                 : theme === "emerald-velvet"
@@ -718,7 +737,7 @@ export default function IndexScreen({
           <button
             id="filter-medinan"
             onClick={() => setRevelationFilter("Medinan")}
-            className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer border ${
+            className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm lg:text-[15px] transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
               revelationFilter === "Medinan"
                 ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border-transparent font-bold" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : isDark ? "bg-emerald-600 text-white font-black border-transparent" : "bg-emerald-800 text-white border-transparent")
                 : theme === "emerald-velvet"
@@ -738,7 +757,7 @@ export default function IndexScreen({
       {/* List Container mapped to framer-motion stagger animations */}
       <div
         id="index-list-container"
-        className={activeTab === "surahs" ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3" : "space-y-3"}
+        className={activeTab === "surahs" ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 w-full min-w-0" : "space-y-3 sm:space-y-4 w-full min-w-0"}
       >
         {activeTab === "surahs" && (
           filteredSurahs.length > 0 ? (
@@ -749,7 +768,7 @@ export default function IndexScreen({
                   id={`surah-card-${surah.number}`}
                   key={surah.number}
                   onClick={() => onSelectSurah(surah.number, 1, startPage)}
-                  className={`flex items-center justify-between p-4 rounded-2xl border-2 transition-all cursor-pointer hover:scale-[1.015] active:scale-[0.98] ${
+                  className={`flex flex-wrap sm:flex-nowrap items-center justify-between p-3 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.98] gap-x-3 gap-y-2 overflow-hidden min-w-0 w-full ${
                   theme === "emerald-velvet"
                     ? "bg-[#011a12] border-[#c5a85c]/35 hover:border-[#c5a85c] text-[#FAF8F5] hover:bg-[#012519]"
                     : theme === "navy-velvet"
@@ -765,8 +784,8 @@ export default function IndexScreen({
                   }}
               >
                 {/* Right Side: Number & Name */}
-                <div className="flex items-center gap-3">
-                  <div className={`flex h-10 w-10 rounded-xl items-center justify-center font-amiri font-extrabold text-[13.375px] border shrink-0 ${
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 overflow-hidden">
+                  <div className={`flex h-9 w-9 sm:h-10 sm:w-10 lg:h-11 lg:w-11 rounded-xl items-center justify-center font-amiri font-extrabold text-sm sm:text-base lg:text-lg border shrink-0 ${
                     theme === "emerald-velvet"
                       ? "bg-[#c5a85c]/15 text-[#c5a85c] border-[#c5a85c]/30"
                       : theme === "navy-velvet"
@@ -777,8 +796,8 @@ export default function IndexScreen({
                   }`}>
                     {toArabicNumerals(surah.number)}
                   </div>
-                  <div className="text-right flex items-center gap-2">
-                    <span className={`text-[10px] font-normal leading-none select-none ${
+                  <div className="text-right flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+                    <span className={`text-[24px] sm:text-[28px] md:text-[30px] lg:text-[34px] font-normal leading-tight select-none truncate max-w-full block ${
                       theme === "emerald-velvet"
                         ? "text-[#FAF8F5]"
                         : theme === "gold-velvet"
@@ -791,8 +810,8 @@ export default function IndexScreen({
                 </div>
 
                 {/* Left Side: Revelation Designation / Verses */}
-                <div className="text-left flex items-center gap-3">
-                  <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                <div className="text-left flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
+                  <span className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap ${
                     surah.revelationType === "Meccan" 
                       ? theme === "emerald-velvet"
                         ? "bg-[#c5a85c]/15 text-[#c5a85c] border border-[#c5a85c]/30 font-bold"
@@ -815,7 +834,7 @@ export default function IndexScreen({
                   }`}>
                     {surah.arabicType}
                   </span>
-                  <span className={`font-amiri text-sm font-bold px-2 py-1 rounded-lg ${
+                  <span className={`font-amiri text-xs sm:text-sm lg:text-[15px] font-bold px-2 sm:px-2.5 py-1 rounded-lg whitespace-nowrap ${
                     theme === "emerald-velvet"
                       ? "text-[#c5a85c] bg-[#c5a85c]/10 border border-[#c5a85c]/20"
                       : theme === "navy-velvet"
@@ -840,14 +859,14 @@ export default function IndexScreen({
 
         {activeTab === "quarters" && (() => {
           const filteredQuarters = quartersList.filter((q) => {
-            if (!searchQuery) return true;
+            if (!normalizedIndexQuery) return true;
             return (
-              q.text.includes(searchQuery) ||
-              q.surahName.includes(searchQuery) ||
-              q.quarterNumber.toString() === searchQuery ||
-              q.page.toString() === searchQuery ||
-              `الجزء ${q.juz}`.includes(searchQuery) ||
-              getJuzOrdinalName(q.juz).includes(searchQuery)
+              normalizeIndexSearchText(q.text).includes(normalizedIndexQuery) ||
+              normalizeIndexSearchText(q.surahName).includes(normalizedIndexQuery) ||
+              q.quarterNumber.toString() === normalizedIndexQuery ||
+              q.page.toString() === normalizedIndexQuery ||
+              normalizeIndexSearchText(`الجزء ${q.juz}`).includes(normalizedIndexQuery) ||
+              normalizeIndexSearchText(getJuzOrdinalName(q.juz)).includes(normalizedIndexQuery)
             );
           });
 
@@ -888,13 +907,13 @@ export default function IndexScreen({
                               ? "bg-slate-900 text-emerald-400 border border-emerald-500/30"
                               : "bg-emerald-100/80 text-emerald-900 border border-emerald-200"
                     }`}>
-                      <span className="text-[40px] font-normal leading-none select-none opacity-100" style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}>
+                      <span className="text-[34px] sm:text-[42px] lg:text-[48px] font-normal leading-none select-none opacity-100" style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}>
                         {getJuzHeaderGlyph(juzNum, `الجزء ${toArabicNumerals(juzNum)}`)}
                       </span>
                     </div>
 
                     {/* List of Quarters in this Juz */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4">
                       {juzQuarters.map((quarter) => {
                         return (
                           <div
@@ -904,7 +923,7 @@ export default function IndexScreen({
                           >
                             <div
                               onClick={() => onSelectSurah(quarter.surahNumber, quarter.ayahNumber, quarter.page)}
-                              className={`flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
+                              className={`flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 lg:p-5 rounded-2xl border-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
                                 theme === "navy-velvet"
                                   ? "bg-[#F8FAFC] border-[#3F63C6]/25 hover:border-[#3F63C6] text-slate-850 hover:bg-[#EFF6FF]"
                                   : theme === "gold-velvet"
@@ -922,10 +941,10 @@ export default function IndexScreen({
                               </div>
 
                               {/* Left Side: Text & Subtitle (aligned right in RTL) */}
-                              <div className="flex-1 text-right">
+                              <div className="flex-1 text-right min-w-0 overflow-hidden">
                                 {/* Quarter Start Text */}
                                 <p 
-                                  className={`text-2xl leading-loose font-uthmanic font-bold ${
+                                  className={`text-xl sm:text-2xl leading-loose font-uthmanic font-bold ${
                                     theme === "emerald-velvet"
                                       ? "text-[#FAF8F5]"
                                       : theme === "gold-velvet"
@@ -947,8 +966,8 @@ export default function IndexScreen({
                                 </p>
                                 
                                 {/* Location Metadata */}
-                                <div className="flex items-center gap-2 flex-wrap mt-1">
-                                  <span className={`text-[10px] font-normal leading-none select-none ${
+                                <div className="flex items-center gap-2.5 flex-wrap mt-1.5">
+                                  <span className={`text-lg sm:text-xl md:text-2xl font-normal leading-none select-none ${
                                     theme === "navy-velvet"
                                       ? "text-[#3F63C6]"
                                       : theme === "gold-velvet" || theme === "emerald-velvet"
@@ -959,7 +978,7 @@ export default function IndexScreen({
                                   }`} style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}>
                                     {getSurahHeaderGlyph(quarter.surahNumber, surahsList.find(s => s.number === quarter.surahNumber)?.name)}
                                   </span>
-                                  <span className={`font-amiri text-[10px] font-semibold ${
+                                  <span className={`font-amiri text-xs sm:text-sm font-semibold ${
                                     theme === "navy-velvet"
                                       ? "text-[#3F63C6]"
                                       : theme === "gold-velvet" || theme === "emerald-velvet"
@@ -1001,9 +1020,9 @@ export default function IndexScreen({
             }
           }
           return (
-            <div className="space-y-6 animate-fade-in text-center" dir="rtl">
+            <div className="max-w-2xl lg:max-w-3xl mx-auto space-y-6 animate-fade-in text-center" dir="rtl">
               {/* Dynamic Information Display Card */}
-              <div className={`p-4 rounded-2xl border-2 transition-all ${
+              <div className={`p-4 sm:p-5 rounded-2xl border-2 transition-all ${
                 theme === "navy-velvet"
                   ? "bg-[#EFF6FF] border-[#3F63C6]/25 text-slate-800"
                   : theme === "gold-velvet"
@@ -1014,11 +1033,11 @@ export default function IndexScreen({
                         ? "bg-slate-900 border-slate-800 text-slate-100" 
                         : "bg-emerald-50/80 border-emerald-200 text-[#1A3A22]"
               }`}>
-                <p className={`text-xs font-bold mb-2 ${theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-700"}`}>الموقع الحالي في المصحف الشريف</p>
-                <div className="flex justify-around items-center text-sm font-bold">
+                <p className={`text-xs sm:text-sm font-bold mb-2 ${theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-700"}`}>الموقع الحالي في المصحف الشريف</p>
+                <div className="flex justify-around items-center text-sm sm:text-base font-bold">
                   <div className="space-y-1">
-                    <span className="text-[10px] text-slate-400 block">الجزء</span>
-                    <span className={`font-amiri text-lg font-bold ${
+                    <span className="text-xs sm:text-sm text-slate-400 block">الجزء</span>
+                    <span className={`font-amiri text-lg sm:text-xl font-bold ${
                       theme === "navy-velvet" ? "text-slate-800" : theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-amber-600"
                     }`}>
                       الجزء {toArabicNumerals(curJuzNum)}
@@ -1026,8 +1045,8 @@ export default function IndexScreen({
                   </div>
                   <div className={`h-8 w-[1px] ${isDark ? "bg-slate-800" : "bg-slate-300"}`} />
                   <div className="space-y-1">
-                    <span className="text-[10px] text-slate-400 block">السورة</span>
-                    <span className={`font-amiri text-lg font-bold ${
+                    <span className="text-xs sm:text-sm text-slate-400 block">السورة</span>
+                    <span className={`font-amiri text-lg sm:text-xl font-bold ${
                       theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-700"
                     }`}>
                       سورة {curSurahName}
@@ -1037,7 +1056,7 @@ export default function IndexScreen({
               </div>
 
               {/* Dynamic Interactive Controller with Plus, Minus, Slider, and Direct Number input */}
-              <div className={`p-6 rounded-3xl border-2 flex flex-col items-center gap-4 ${
+              <div className={`p-6 sm:p-8 rounded-3xl border-2 flex flex-col items-center gap-4 sm:gap-5 ${
                 theme === "navy-velvet"
                   ? "bg-[#FFFFFF] border-[#3F63C6]/25 shadow-sm text-slate-850"
                   : theme === "gold-velvet"
@@ -1048,7 +1067,7 @@ export default function IndexScreen({
                         ? "bg-slate-900 border-slate-800 shadow-sm text-slate-100" 
                         : "bg-white border-slate-200/80 shadow-sm text-slate-850"
               }`}>
-                <span className={`text-xs font-bold ${theme === "emerald-velvet" ? "text-[#FAF8F5]/70" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-400"}`}>اختر أو اكتب رقم الصفحة (١ - ٦٠٤)</span>
+                <span className={`text-xs sm:text-sm font-bold ${theme === "emerald-velvet" ? "text-[#FAF8F5]/70" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-400"}`}>اختر أو اكتب رقم الصفحة (١ - ٦٠٤)</span>
                 
                 {/* Numeric Controls Block */}
                 <div className="flex items-center gap-4 justify-center w-full">
@@ -1058,7 +1077,7 @@ export default function IndexScreen({
                     onClick={() => {
                       handlePageChange(Math.min(604, selectedPage + 1));
                     }}
-                    className={`w-12 h-12 rounded-full border-2 font-bold text-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer ${
+                    className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 font-bold text-lg sm:text-xl flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer ${
                       theme === "navy-velvet"
                         ? "bg-[#EFF6FF] border-[#3F63C6]/30 hover:bg-[#DBEAFE] text-[#3F63C6]"
                         : theme === "gold-velvet"
@@ -1074,7 +1093,7 @@ export default function IndexScreen({
                   </button>
 
                   {/* Number Input Box */}
-                  <div className="relative w-36 h-[58px]">
+                  <div className="relative w-36 sm:w-44 h-[58px]">
                     <div
                       className={`w-full h-full border-2 rounded-2xl overflow-hidden relative select-none ${
                         theme === "navy-velvet"
@@ -1119,7 +1138,7 @@ export default function IndexScreen({
                         })}
                       </div>
                     </div>
-                    <span className="absolute bottom-1 right-2 text-[9px] font-bold text-slate-400 select-none z-20">صفحة</span>
+                    <span className="absolute bottom-1 right-2 text-[10px] sm:text-xs font-bold text-slate-400 select-none z-20">صفحة</span>
                   </div>
 
                   {/* Minus Button (previous page) */}
@@ -1128,7 +1147,7 @@ export default function IndexScreen({
                     onClick={() => {
                       handlePageChange(Math.max(1, selectedPage - 1));
                     }}
-                    className={`w-12 h-12 rounded-full border-2 font-bold text-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer ${
+                    className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 font-bold text-lg sm:text-xl flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer ${
                       theme === "navy-velvet"
                         ? "bg-[#EFF6FF] border-[#3F63C6]/30 hover:bg-[#DBEAFE] text-[#3F63C6]"
                         : theme === "gold-velvet"
@@ -1158,7 +1177,7 @@ export default function IndexScreen({
                       theme === "navy-velvet" ? "accent-[#3F63C6]" : theme === "gold-velvet" || theme === "emerald-velvet" ? "accent-[#c5a85c]" : isDark ? "accent-emerald-500" : "accent-emerald-600"
                     }`}
                   />
-                  <div className="flex justify-between text-[10px] text-slate-400 font-bold mt-1.5 px-1">
+                  <div className="flex justify-between text-xs sm:text-sm text-slate-400 font-bold mt-2 px-1">
                     <span>الصفحة ١</span>
                     <span>الجزء ١٥ (نصف المصحف)</span>
                     <span>الصفحة ٦٠٤</span>
@@ -1171,7 +1190,7 @@ export default function IndexScreen({
                   id="quick-go-btn"
                   onClick={handleQuickGo}
                   disabled={isNavigating}
-                  className={`w-full max-w-xs py-3.5 px-6 rounded-2xl text-md font-extrabold border-2 transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs ${
+                  className={`w-full max-w-xs sm:max-w-sm py-3.5 sm:py-4 px-6 rounded-2xl text-sm sm:text-base lg:text-lg font-extrabold border-2 transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs ${
                     theme === "navy-velvet"
                       ? "border-[#3F63C6] bg-[#3F63C6] text-white hover:bg-[#3252a8] font-bold"
                       : theme === "gold-velvet"

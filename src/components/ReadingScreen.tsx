@@ -53,7 +53,7 @@ import {
   getOfflineLibraryContentSync
 } from "../utils/libraryOfflineEngine";
 import { getAyahsForPage } from "../data/quranPageAyahsMap";
-import { getCachedSurahAyahs, saveCachedSurahAyahs } from "../utils/quranPageCache";
+import { getCachedSurahAyahs, saveCachedSurahAyahs, getCachedPageAyahsSync, saveCachedPageAyahs, getCachedPageSvg } from "../utils/quranPageCache";
 import { quranAudioEngine } from "../utils/quranAudioEngine";
 import { 
   Play, Pause, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Bookmark as BookmarkIcon, BookmarkPlus, BookmarkCheck,
@@ -1037,10 +1037,6 @@ const AyahWithTafsirCard = ({
   lastClickTimeRef,
   handleAyahPlayToggle,
   handleAyahSelect,
-  longPressActiveRef,
-  onStartLongPress,
-  onCancelLongPress,
-  onCheckLongPressMove,
   activeMode,
   onChangeSurah,
   globalAyahFontSize,
@@ -1071,10 +1067,6 @@ const AyahWithTafsirCard = ({
   lastClickTimeRef: any;
   handleAyahPlayToggle: (ayah: Ayah) => void;
   handleAyahSelect: (ayah: Ayah) => void;
-  longPressActiveRef: any;
-  onStartLongPress: (e: any, ayah: Ayah) => void;
-  onCancelLongPress: (e: any) => void;
-  onCheckLongPressMove: (e: any) => void;
   activeMode: string;
   onChangeSurah?: (surahNumber: number, startAyah?: number, pageNumber?: number) => void;
   globalAyahFontSize?: number;
@@ -1220,10 +1212,6 @@ const AyahWithTafsirCard = ({
   }
 
   const handleClick = (e: React.MouseEvent) => {
-    if (longPressActiveRef.current) {
-      e.stopPropagation();
-      return;
-    }
     e.stopPropagation();
     handleAyahSelect(ayah);
   };
@@ -1459,6 +1447,7 @@ const AyahWithTafsirCard = ({
     <div 
       ref={containerRef}
       id={`ayah-block-${ayah.numberInSurah}`}
+      data-continuous-ayah={`${surahNumber}:${ayah.numberInSurah}`}
       className="w-full mb-6 select-none mx-auto flex flex-col gap-3.5 touch-pan-y"
       style={{ touchAction: "pan-y pinch-zoom" }}
     >
@@ -1469,23 +1458,11 @@ const AyahWithTafsirCard = ({
         ref={(el) => { ayahElementsRef.current[ayah.numberInSurah] = el as HTMLDivElement; }}
         onClick={handleClick}
         onDoubleClick={(e) => {
-          if (longPressActiveRef.current) {
-            e.stopPropagation();
-            return;
-          }
           e.stopPropagation();
           handleAyahPlayToggle(ayah);
         }}
-        onMouseDown={(e) => onStartLongPress(e, ayah)}
-        onMouseUp={(e) => onCancelLongPress(e)}
-        onMouseMove={(e) => onCheckLongPressMove(e)}
-        onTouchStart={(e) => onStartLongPress(e, ayah)}
-        onTouchEnd={(e) => onCancelLongPress(e)}
-        onTouchMove={(e) => onCheckLongPressMove(e)}
         onContextMenu={(e) => {
           e.preventDefault();
-          e.stopPropagation();
-          onStartLongPress(e, ayah);
         }}
         className={`w-full cursor-pointer transition-all duration-300 rounded-2xl border-2 overflow-hidden shadow-xs relative ${
           isActivePlaying 
@@ -2305,17 +2282,6 @@ export default function ReadingScreen({
     left: number;
     align: "left" | "right" | "center";
   } | null>(null);
-
-  // Floating Ayah Context Menu state (on long-press without text phrases)
-  const [floatingAyahMenu, setFloatingAyahMenu] = useState<{
-    ayah: Ayah;
-    surahNumber: number;
-    surahName: string;
-    x: number;
-    y: number;
-    showBookmarksList?: boolean;
-  } | null>(null);
-  const [floatingCopied, setFloatingCopied] = useState<boolean>(false);
   
   // Notes / كناشات state (persistent)
   const [notes, setNotes] = useState<{ id: string; surahNumber: number; surahName: string; ayahNumber?: number; content: string; timestamp: string }[]>(() => {
@@ -2830,7 +2796,6 @@ export default function ReadingScreen({
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (e.buttons === 1) {
-      checkLongPressMove(e);
       handleDragMove(e.clientX, e.clientY, true);
     }
   };
@@ -2848,7 +2813,7 @@ export default function ReadingScreen({
     const targetSurahNum = (ayah as any).surah?.number || surahNumber;
     setSelectedAyah(ayah);
     if (targetSurahNum !== surahNumber && onChangeSurah) {
-      onChangeSurah(targetSurahNum);
+      onChangeSurah(targetSurahNum, ayah.numberInSurah, (ayah as any).page || currentPage);
     }
   };
 
@@ -2913,10 +2878,6 @@ export default function ReadingScreen({
       e.stopPropagation();
     }
 
-    if (floatingAyahMenu || longPressActiveRef.current) {
-      return;
-    }
-
     const now = Date.now();
     const targetAyahNum = ayah.numberInSurah;
     const isSameAyah = lastClickTimeRef.current.ayahNumber === targetAyahNum;
@@ -2976,6 +2937,8 @@ export default function ReadingScreen({
   };
 
   const handleOpenShareAyah = (ayah: Ayah) => {
+    const aSurahNum = (ayah as any).surah?.number || surahNumber;
+    const aSurahName = (ayah as any).surah?.name || surahsList.find(s => s.number === aSurahNum)?.name || currentSurahMeta?.name || `سورة ${aSurahNum}`;
     const data: ShareAyahData = {
       mode: "single",
       ayah: {
@@ -2985,8 +2948,8 @@ export default function ReadingScreen({
         page: ayah.page || currentPage,
         juz: ayah.juz
       },
-      surahName: currentSurahMeta?.name || `سورة ${surahNumber}`,
-      surahNumber
+      surahName: aSurahName,
+      surahNumber: aSurahNum
     };
     if (onOpenShareAyah) {
       onOpenShareAyah(data);
@@ -2997,10 +2960,12 @@ export default function ReadingScreen({
 
   const handleOpenAyahBookmarkMenu = (e: React.MouseEvent, ayah: Ayah) => {
     e.stopPropagation();
+    const aSurahNum = (ayah as any).surah?.number || surahNumber;
+    const aSurahName = (ayah as any).surah?.name || surahsList.find(s => s.number === aSurahNum)?.name || currentSurahMeta?.name || `سورة ${aSurahNum}`;
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     setBookmarkMenu({
-      surahNumber,
-      surahName: currentSurahMeta?.name || `سورة ${surahNumber}`,
+      surahNumber: aSurahNum,
+      surahName: aSurahName,
       ayahNumber: ayah.numberInSurah,
       top: rect.bottom,
       left: rect.left + rect.width / 2,
@@ -3009,13 +2974,15 @@ export default function ReadingScreen({
   };
 
   const handleOpenAyahNoteModal = (ayah: Ayah) => {
-    const localNote = localStorage.getItem(`tebyan_user_ayah_notes_${surahNumber}_${ayah.numberInSurah}`) || "";
-    const noteObj = notes.find(n => n.surahNumber === surahNumber && n.ayahNumber === ayah.numberInSurah);
+    const aSurahNum = (ayah as any).surah?.number || surahNumber;
+    const aSurahName = (ayah as any).surah?.name || surahsList.find(s => s.number === aSurahNum)?.name || currentSurahMeta?.name || `سورة ${aSurahNum}`;
+    const localNote = localStorage.getItem(`tebyan_user_ayah_notes_${aSurahNum}_${ayah.numberInSurah}`) || "";
+    const noteObj = notes.find(n => n.surahNumber === aSurahNum && n.ayahNumber === ayah.numberInSurah);
     setAyahNoteText(localNote || noteObj?.content || "");
     setAyahNoteModal({
       ayah,
-      surahNumber,
-      surahName: currentSurahMeta?.name || `سورة ${surahNumber}`
+      surahNumber: aSurahNum,
+      surahName: aSurahName
     });
   };
 
@@ -3228,166 +3195,7 @@ export default function ReadingScreen({
     }
   }, [tafsirModalAyah]);
 
-  const longPressTimeoutRef = useRef<any>(null);
-  const longPressActiveRef = useRef<boolean>(false);
-  const touchStartPosRef = useRef<{ x: number, y: number } | null>(null);
-  const menuOpenedAtRef = useRef<number>(0);
-
-  const handleOpenFloatingAyahMenu = (ayah: Ayah, clientX?: number, clientY?: number) => {
-    setSelectedAyah(null);
-    longPressActiveRef.current = true;
-    const sNum = (ayah as any).surah?.number || surahNumber;
-    const sName = (ayah as any).surah?.name || currentSurahMeta?.name || `سورة ${sNum}`;
-    
-    let x = clientX ?? window.innerWidth / 2;
-    let y = clientY ?? window.innerHeight / 2;
-
-    if (clientX === undefined || clientY === undefined) {
-      const el = document.getElementById(`ayah-word-span-${ayah.numberInSurah}`) ||
-                 document.getElementById(`ayah-block-${ayah.numberInSurah}`);
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        x = rect.left + rect.width / 2;
-        y = rect.top;
-      }
-    }
-
-    menuOpenedAtRef.current = Date.now();
-    setFloatingAyahMenu({
-      ayah,
-      surahNumber: sNum,
-      surahName: sName,
-      x,
-      y,
-      showBookmarksList: false,
-    });
-  };
-
-  const handleFloatingCopyAyah = () => {
-    if (!floatingAyahMenu) return;
-    const { ayah, surahName, surahNumber: sNum } = floatingAyahMenu;
-    let cleanText = ayah.text || "";
-    if (sNum !== 1 && ayah.numberInSurah === 1) {
-      const bismillahRegex = /^(?:بِسْمِ\s*[\u0671\u0627]للَّ?هِ\s*[\u0671\u0627]لرَّحْمَ[ـٰ\u0670]?نِ\s*[\u0671\u0627]لرَّحِيمِ|بِسْمِ\s*[\u0671\u0627]للهِ\s*[\u0671\u0627]لرحمن\s*[\u0671\u0627]لرحيم|بِسْمِ\s*اللهِ\s*الرَّحْمٰنِ\s*الرَّحِيمِ|بسم\s*الله\s*الرحمن\s*الرحيم)[\s\r\n]*/u;
-      cleanText = cleanText.replace(bismillahRegex, "").trim();
-    }
-    const fullText = `﴿ ${cleanText} ﴾ [سورة ${surahName} : ${ayah.numberInSurah}]`;
-
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(fullText).then(() => {
-        setFloatingCopied(true);
-        setTimeout(() => {
-          setFloatingCopied(false);
-          setFloatingAyahMenu(null);
-        }, 900);
-      }).catch(() => {
-        setFloatingCopied(true);
-        setTimeout(() => {
-          setFloatingCopied(false);
-          setFloatingAyahMenu(null);
-        }, 900);
-      });
-    } else {
-      try {
-        const textarea = document.createElement("textarea");
-        textarea.value = fullText;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-        setFloatingCopied(true);
-        setTimeout(() => {
-          setFloatingCopied(false);
-          setFloatingAyahMenu(null);
-        }, 900);
-      } catch {}
-    }
-  };
-
-  const startLongPressTimer = (e: React.MouseEvent | React.TouchEvent, ayah: Ayah) => {
-    if (longPressTimeoutRef.current) {
-      clearTimeout(longPressTimeoutRef.current);
-      longPressTimeoutRef.current = null;
-    }
-    longPressActiveRef.current = false;
-
-    let clientX = 0;
-    let clientY = 0;
-    if ("touches" in e && e.touches.length > 0) {
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
-    } else if ("clientX" in e) {
-      clientX = (e as React.MouseEvent).clientX;
-      clientY = (e as React.MouseEvent).clientY;
-    } else {
-      const target = e.target as HTMLElement;
-      if (target) {
-        const rect = target.getBoundingClientRect();
-        clientX = rect.left + rect.width / 2;
-        clientY = rect.top;
-      }
-    }
-
-    touchStartPosRef.current = { x: clientX, y: clientY };
-
-    // If contextmenu (right-click), immediately open floating menu
-    if (e.type === "contextmenu") {
-      e.preventDefault();
-      e.stopPropagation();
-      longPressActiveRef.current = true;
-      handleOpenFloatingAyahMenu(ayah, clientX, clientY);
-      return;
-    }
-
-    longPressTimeoutRef.current = setTimeout(() => {
-      longPressActiveRef.current = true;
-      if (typeof navigator !== "undefined" && navigator.vibrate) {
-        try {
-          navigator.vibrate(40);
-        } catch {}
-      }
-      handleOpenFloatingAyahMenu(ayah, clientX, clientY);
-    }, 450);
-  };
-
-  const cancelLongPressTimer = (e?: React.MouseEvent | React.TouchEvent) => {
-    if (longPressTimeoutRef.current) {
-      clearTimeout(longPressTimeoutRef.current);
-      longPressTimeoutRef.current = null;
-    }
-    if (longPressActiveRef.current) {
-      if (e) {
-        e.preventDefault?.();
-        e.stopPropagation?.();
-      }
-      setTimeout(() => {
-        longPressActiveRef.current = false;
-      }, 600);
-      return true;
-    }
-    longPressActiveRef.current = false;
-    return false;
-  };
-
-  const checkLongPressMove = (e?: React.MouseEvent | React.TouchEvent) => {
-    if (!longPressTimeoutRef.current || !touchStartPosRef.current) return;
-    let currentX = 0;
-    let currentY = 0;
-    if (e && "touches" in e && e.touches.length > 0) {
-      currentX = e.touches[0].clientX;
-      currentY = e.touches[0].clientY;
-    } else if (e && "clientX" in e) {
-      currentX = (e as React.MouseEvent).clientX;
-      currentY = (e as React.MouseEvent).clientY;
-    }
-    const dx = Math.abs(currentX - touchStartPosRef.current.x);
-    const dy = Math.abs(currentY - touchStartPosRef.current.y);
-    if (dx > 16 || dy > 16) {
-      clearTimeout(longPressTimeoutRef.current);
-      longPressTimeoutRef.current = null;
-      longPressActiveRef.current = false;
-    }
-  };
+  // General state feedback
 
   const extractAyahFromSvgTarget = (target: SVGElement): Ayah | null => {
     if (!target || !target.classList.contains("ayahPolygon")) return null;
@@ -3415,54 +3223,30 @@ export default function ReadingScreen({
   };
 
   const handleSvgMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    const target = e.target as SVGElement;
-    const ayah = extractAyahFromSvgTarget(target);
-    if (ayah) {
-      startLongPressTimer(e, ayah);
-    }
     handleMouseDown(e);
   };
 
   const handleSvgContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
-    const target = e.target as SVGElement;
-    const ayah = extractAyahFromSvgTarget(target);
-    if (ayah) {
-      e.preventDefault();
-      e.stopPropagation();
-      startLongPressTimer(e, ayah);
-    }
+    e.preventDefault();
   };
 
   const handleSvgMouseUp = (e: React.MouseEvent<HTMLDivElement>) => {
-    const consumed = cancelLongPressTimer(e);
-    if (!consumed) {
-      handleMouseUp(e);
-    }
+    handleMouseUp(e);
   };
 
   const handleSvgTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    const target = e.target as SVGElement;
-    const ayah = extractAyahFromSvgTarget(target);
-    if (ayah) {
-      startLongPressTimer(e, ayah);
-    }
     handleTouchStart(e);
   };
 
   const handleSvgTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    const consumed = cancelLongPressTimer(e);
-    if (!consumed) {
-      handleTouchEnd(e);
-    }
+    handleTouchEnd(e);
   };
 
   const handleSvgMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    checkLongPressMove(e);
     handleMouseMove(e);
   };
 
   const handleSvgTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    checkLongPressMove(e);
     handleTouchMove(e);
   };
 
@@ -3479,14 +3263,18 @@ export default function ReadingScreen({
   ) => {
     setShowWordSearchModal(false);
 
-    let targetPage = pageNumber;
-    if (!targetPage || targetPage <= 0) {
+    const hasValidPage = Number.isFinite(pageNumber) && pageNumber >= 1 && pageNumber <= 604;
+    let targetPage = hasValidPage ? pageNumber : 1;
+    if (!hasValidPage) {
       const pMeta = quranSvgPageMetadata.find(pm => pm.surahNumber === sNumber);
       targetPage = pMeta ? pMeta.page : 1;
     }
 
     // Set local page state immediately
     setCurrentPage(targetPage);
+    if (settings.autoScrollActive) {
+      setAutoScrollStartPage(targetPage);
+    }
 
     // Always inform parent App of new surah, startAyah AND targetPage
     if (onChangeSurah) {
@@ -3498,6 +3286,7 @@ export default function ReadingScreen({
       numberInSurah: aNumber,
       text: ayahText,
       translationEn: "",
+      page: targetPage,
     };
     setSelectedAyah(newAyah);
 
@@ -3510,8 +3299,8 @@ export default function ReadingScreen({
       }
     } catch {}
 
-    // Fetch exact page number for the ayah from AlQuran Cloud to refine landing page
-    if (sNumber && aNumber && aNumber >= 1) {
+    // Fetch exact page number only when caller didn't already supply an exact page
+    if (!hasValidPage && sNumber && aNumber && aNumber >= 1) {
       try {
         const res = await fetchAlquranCloud(`v1/ayah/${sNumber}:${aNumber}`);
         if (res && res.data && res.data.page) {
@@ -3640,25 +3429,24 @@ export default function ReadingScreen({
       return;
     }
 
-    // 2. نمط القراءة المستمرة وتمرير الآيات (Continuous Ayah Canvas)
-    const currentAyahNum = selectedAyah?.numberInSurah || initialAyahNumber || 1;
-    const totalAyahs = currentSurahMeta?.numberOfAyahs || 286;
+    // 2. نمط القراءة المستمرة وتمرير الآيات (مقيد بآيات صفحة المصحف SVG المفتوحة)
+    const continuousList = pageAyahs.length > 0 ? pageAyahs : ayahs.filter((a) => a.page === currentPage);
+    const activeList = continuousList.length > 0 ? continuousList : ayahs;
+    const activeSurah = selectedAyah ? ((selectedAyah as any).surah?.number || surahNumber) : surahNumber;
+    const activeAyahNum = selectedAyah ? selectedAyah.numberInSurah : (initialAyahNumber || activeList[0]?.numberInSurah || 1);
+    const currentIdx = activeList.findIndex(
+      (a) => ((a.surah?.number || surahNumber) === activeSurah) && a.numberInSurah === activeAyahNum
+    );
 
     if (direction === "down") {
-      // الآية التالية (لأسفل)
-      if (currentAyahNum < totalAyahs) {
-        const nextNum = currentAyahNum + 1;
-        const target = ayahs.find(a => a.numberInSurah === nextNum);
-        if (target) {
-          setSelectedAyah(target);
-          if (target.page && target.page !== currentPage) {
-            setCurrentPage(target.page);
-          }
-        }
+      if (currentIdx !== -1 && currentIdx < activeList.length - 1) {
+        const target = activeList[currentIdx + 1];
+        const targetSurah = (target as any).surah?.number || surahNumber;
+        setSelectedAyah(target);
         requestAnimationFrame(() => {
-          const elem = document.getElementById(`ayah-block-${nextNum}`) || 
-                       document.getElementById(`ayah-word-span-${nextNum}`) ||
-                       document.querySelector(`[data-ayah-number="${nextNum}"]`);
+          const elem = document.querySelector(`[data-continuous-ayah="${targetSurah}:${target.numberInSurah}"]`) ||
+                       document.getElementById(`ayah-block-${target.numberInSurah}`) ||
+                       document.getElementById(`ayah-word-span-${target.numberInSurah}`);
           if (elem) {
             const topBar = document.getElementById("library-services-horizontal-bar");
             const barHeight = topBar ? topBar.offsetHeight + 14 : 140;
@@ -3666,28 +3454,20 @@ export default function ReadingScreen({
             window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
           }
         });
-      } else if (surahNumber < 114) {
-        // الانتقال إلى أول آية في السورة التالية
-        const nextSurah = surahNumber + 1;
-        if (onChangeSurah) {
-          onChangeSurah(nextSurah, 1);
-        }
+      } else if (currentPage < 604) {
+        setSelectedAyah(null);
+        setCurrentPage(currentPage + 1);
+        window.scrollTo({ top: 0, behavior: "instant" });
       }
     } else {
-      // الآية السابقة (لأعلى)
-      if (currentAyahNum > 1) {
-        const prevNum = currentAyahNum - 1;
-        const target = ayahs.find(a => a.numberInSurah === prevNum);
-        if (target) {
-          setSelectedAyah(target);
-          if (target.page && target.page !== currentPage) {
-            setCurrentPage(target.page);
-          }
-        }
+      if (currentIdx > 0) {
+        const target = activeList[currentIdx - 1];
+        const targetSurah = (target as any).surah?.number || surahNumber;
+        setSelectedAyah(target);
         requestAnimationFrame(() => {
-          const elem = document.getElementById(`ayah-block-${prevNum}`) || 
-                       document.getElementById(`ayah-word-span-${prevNum}`) ||
-                       document.querySelector(`[data-ayah-number="${prevNum}"]`);
+          const elem = document.querySelector(`[data-continuous-ayah="${targetSurah}:${target.numberInSurah}"]`) ||
+                       document.getElementById(`ayah-block-${target.numberInSurah}`) ||
+                       document.getElementById(`ayah-word-span-${target.numberInSurah}`);
           if (elem) {
             const topBar = document.getElementById("library-services-horizontal-bar");
             const barHeight = topBar ? topBar.offsetHeight + 14 : 140;
@@ -3695,14 +3475,10 @@ export default function ReadingScreen({
             window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
           }
         });
-      } else if (surahNumber > 1) {
-        // الانتقال إلى آخر آية في السورة السابقة
-        const prevSurah = surahNumber - 1;
-        const prevMeta = surahsList.find(s => s.number === prevSurah);
-        const lastAyahOfPrev = prevMeta?.numberOfAyahs || 1;
-        if (onChangeSurah) {
-          onChangeSurah(prevSurah, lastAyahOfPrev);
-        }
+      } else if (currentPage > 1) {
+        setSelectedAyah(null);
+        setCurrentPage(currentPage - 1);
+        window.scrollTo({ top: 0, behavior: "instant" });
       }
     }
   }, [effectivePageMode, pageAyahs, selectedAyah, initialAyahNumber, currentSurahMeta, surahNumber, ayahs, currentPage, onChangeSurah]);
@@ -4337,10 +4113,6 @@ export default function ReadingScreen({
     e.stopPropagation();
     setShowReciterPanel(false);
 
-    if (longPressActiveRef.current || floatingAyahMenu) {
-      e.preventDefault();
-      return;
-    }
     if (hasSwipedRef.current || dragDistanceRef.current > 8) {
       e.preventDefault();
       return;
@@ -4360,11 +4132,6 @@ export default function ReadingScreen({
   };
 
   const handleSvgDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (longPressActiveRef.current) {
-      e.stopPropagation();
-      e.preventDefault();
-      return;
-    }
     const target = e.target as SVGElement;
     const targetAyahObj = extractAyahFromSvgTarget(target);
     if (targetAyahObj) {
@@ -4566,15 +4333,7 @@ export default function ReadingScreen({
   // Dynamic font face stylesheet and styles helper for KFC v4 page fonts
   const displayedPages = useMemo(() => {
     const pages = new Set<number>();
-    if (effectivePageMode === "page-by-page" || effectivePageMode === "mushaf-svg" || effectivePageMode === "qcf4" || settings.mushafProvider === "qcf4") {
-      pages.add(currentPage);
-    } else {
-      ayahs.forEach(ayah => {
-        if (ayah.page) pages.add(ayah.page);
-      });
-      // Fallback
-      if (pages.size === 0) pages.add(currentPage);
-    }
+    pages.add(currentPage);
     return Array.from(pages);
   }, [effectivePageMode, currentPage, ayahs, settings.mushafProvider]);
 
@@ -4600,7 +4359,7 @@ export default function ReadingScreen({
 
 
   const activeSelector = useMemo(() => {
-    if (effectivePageMode !== "mushaf-svg" || floatingAyahMenu) return "";
+    if (effectivePageMode !== "mushaf-svg") return "";
 
     const items: { sNum: number; aNum: number }[] = [];
 
@@ -4643,7 +4402,7 @@ export default function ReadingScreen({
         animation: none !important;
       }
     `;
-  }, [selectedAyah, playingIndex, ayahs, effectivePageMode, surahNumber, theme, floatingAyahMenu]);
+  }, [selectedAyah, playingIndex, ayahs, effectivePageMode, surahNumber, theme]);
 
   const dynamicFontStyles = useMemo(() => {
     if (settings.quranFont === "amiri") return "";
@@ -4752,17 +4511,88 @@ export default function ReadingScreen({
     }
   }, [ayahs, initialAyahNumber, initialPageNumber]);
 
-  // Fetch page details when currentPage changes and pageMode is "page-by-page", "mushaf-svg", or "qcf4"
+  // Fetch & cache page details for currentPage across all Mushaf modes including Ayah-by-Ayah (continuous)
   useEffect(() => {
-    if (effectivePageMode !== "page-by-page" && effectivePageMode !== "mushaf-svg" && effectivePageMode !== "qcf4" && settings.mushafProvider !== "qcf4") return;
-    
     let isMounted = true;
+    const buildOfflinePageFallback = async (): Promise<any[]> => {
+      // 1. Check SVG polygons on the open Mushaf SVG page to get exact (surah, ayah) pairs
+      const svgSource = pagesSvg[currentPage] || svgContent || (await getCachedPageSvg(currentPage).catch(() => null));
+      if (svgSource && typeof DOMParser !== "undefined") {
+        try {
+          const doc = new DOMParser().parseFromString(svgSource, "image/svg+xml");
+          const nodes = Array.from(doc.querySelectorAll(".ayahPolygon"));
+          const seenKeys = new Set<string>();
+          const pairs: Array<{ surah: number; ayah: number; number: number }> = [];
+          for (const node of nodes) {
+            const s = parseInt(node.getAttribute("surah") || "", 10);
+            const a = parseInt(node.getAttribute("ayah") || "", 10);
+            if (!s || !a) continue;
+            const key = `${s}:${a}`;
+            if (!seenKeys.has(key)) {
+              seenKeys.add(key);
+              const absId = parseInt((node.getAttribute("id") || "").replace("verse-", ""), 10) || a;
+              pairs.push({ surah: s, ayah: a, number: absId });
+            }
+          }
+          if (pairs.length > 0) {
+            const surahCacheMap = new Map<number, any[]>();
+            const uniqueSurahs = Array.from(new Set(pairs.map(p => p.surah)));
+            for (const sNum of uniqueSurahs) {
+              if (popularSurahs[sNum]) {
+                surahCacheMap.set(sNum, popularSurahs[sNum]);
+              } else if (sNum === surahNumber && ayahsSurah === surahNumber && ayahs.length > 0) {
+                surahCacheMap.set(sNum, ayahs);
+              } else {
+                const cachedSurah = await getCachedSurahAyahs(sNum).catch(() => null);
+                if (cachedSurah) surahCacheMap.set(sNum, cachedSurah);
+              }
+            }
+            return pairs.map((p) => {
+              const sMeta = surahsList.find((s) => s.number === p.surah);
+              const sAyahs = surahCacheMap.get(p.surah) || [];
+              const found = sAyahs.find((x: any) => x.numberInSurah === p.ayah);
+              return {
+                number: found?.number || p.number,
+                numberInSurah: p.ayah,
+                text: found?.text || `سورة ${sMeta?.name || ""} - الآية ${toArabicNumerals(p.ayah)}`,
+                translationEn: found?.translationEn || getOfflineEnglishTranslation(p.surah, p.ayah) || "",
+                surah: { number: p.surah, name: sMeta?.name || `سورة ${p.surah}` },
+                page: currentPage,
+              };
+            });
+          }
+        } catch {}
+      }
+
+      // 2. Fallback from already loaded/cached surah ayahs matching currentPage
+      if (ayahs.length > 0 && ayahsSurah === surahNumber) {
+        const matched = ayahs.filter((a) => a.page === currentPage);
+        if (matched.length > 0) {
+          const sMeta = surahsList.find((s) => s.number === surahNumber);
+          return matched.map((a) => ({
+            ...a,
+            surah: (a as any).surah || { number: surahNumber, name: sMeta?.name || "" },
+            page: currentPage,
+          }));
+        }
+      }
+      return [];
+    };
+
     const fetchPageData = async () => {
+      const cachedPage = getCachedPageAyahsSync(currentPage);
+      if (cachedPage && cachedPage.length > 0) {
+        if (isMounted) {
+          setPageAyahs(cachedPage);
+          setPageLoading(false);
+        }
+        return;
+      }
+
       setPageLoading(true);
-      setPageAyahs([]);
       try {
         const data = await fetchAlquranCloud(`v1/page/${currentPage}/quran-simple`);
-        
+
         let trAyahs: any[] = [];
         try {
           const trData = await fetchAlquranCloud(`v1/page/${currentPage}/en.pickthall`);
@@ -4772,27 +4602,51 @@ export default function ReadingScreen({
         } catch {
           // optional translation
         }
-        
+
         if (isMounted && data?.data?.ayahs) {
           const mapped = data.data.ayahs.map((a: any, idx: number) => ({
             number: a.number,
             numberInSurah: a.numberInSurah,
             text: a.text,
-            translationEn: trAyahs[idx]?.text || "Translation loaded failed.",
+            translationEn: trAyahs[idx]?.text || getOfflineEnglishTranslation(a.surah?.number || surahNumber, a.numberInSurah) || "",
             surah: a.surah,
             page: currentPage,
           }));
+          saveCachedPageAyahs(currentPage, mapped).catch(() => {});
           setPageAyahs(mapped);
+          setPageLoading(false);
+          return;
         }
       } catch (e) {
-        console.warn("Notice: could not load optional page data:", e);
-      } finally {
-        if (isMounted) setPageLoading(false);
+        console.warn("Notice: could not load online page data, attempting offline fallback:", e);
+      }
+
+      const offlineMapped = await buildOfflinePageFallback();
+      if (isMounted) {
+        setPageAyahs(offlineMapped);
+        setPageLoading(false);
       }
     };
     fetchPageData();
     return () => { isMounted = false; };
   }, [currentPage, effectivePageMode]);
+
+  const continuousDisplayAyahs = useMemo(() => {
+    if (pageAyahs.length > 0 && pageAyahs.every((a) => !a.page || a.page === currentPage)) {
+      return pageAyahs;
+    }
+    const cachedPage = getCachedPageAyahsSync(currentPage);
+    if (cachedPage && cachedPage.length > 0) {
+      return cachedPage;
+    }
+    if (ayahs.length > 0 && ayahsSurah === surahNumber) {
+      const filtered = ayahs.filter((a) => a.page === currentPage);
+      if (filtered.length > 0) {
+        return filtered;
+      }
+    }
+    return pageLoading ? [] : ayahs;
+  }, [pageAyahs, currentPage, ayahs, ayahsSurah, surahNumber, pageLoading]);
 
   const playPageAyah = (a: any) => {
     if (audioRef.current) {
@@ -4958,30 +4812,26 @@ export default function ReadingScreen({
 
   const lastInitialAyahKeyRef = useRef<string | null>(null);
 
-  // Scroll to starting ayah if provided, especially when opening continuous (Library) mode
+  // Scroll to starting ayah if provided, scoped to the ayahs open on the current SVG Mushaf page
   useEffect(() => {
-    if (loading || ayahs.length === 0 || ayahsSurah !== surahNumber) return;
+    if (effectivePageMode !== "continuous") return;
+    if (pageLoading && continuousDisplayAyahs.length === 0) return;
 
+    const firstVisibleAyah = continuousDisplayAyahs[0];
     let targetAyahNum = initialAyahNumber;
-    if (!targetAyahNum || targetAyahNum < 1) {
-      if (effectivePageMode === "continuous") {
-        const pageInfo = getAyahsForPage(currentPage);
-        if (pageInfo && pageInfo.surahNumber === surahNumber) {
-          targetAyahNum = pageInfo.startAyah;
-        } else {
-          targetAyahNum = 1;
-        }
-      } else {
-        return;
-      }
-    }
+    const targetSurah = surahNumber;
+    const matchingOnPage = targetAyahNum
+      ? continuousDisplayAyahs.find(
+          (a) => ((a as any).surah?.number || surahNumber) === targetSurah && a.numberInSurah === targetAyahNum
+        )
+      : undefined;
 
-    const scrollKey = `${surahNumber}:${targetAyahNum}:${effectivePageMode}`;
+    const scrollKey = `${currentPage}:${targetSurah}:${matchingOnPage ? targetAyahNum : "top"}:${effectivePageMode}`;
     if (lastInitialAyahKeyRef.current === scrollKey) return;
     lastInitialAyahKeyRef.current = scrollKey;
 
-    // If starting at verse 1 and page is already at top, no need to force scroll
-    if (targetAyahNum === 1 && window.scrollY < 80) {
+    if (!matchingOnPage || (firstVisibleAyah && matchingOnPage.number === firstVisibleAyah.number)) {
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
 
@@ -4989,18 +4839,17 @@ export default function ReadingScreen({
 
     const performScroll = () => {
       if (isCancelled) return false;
-      const el = ayahElementsRef.current[targetAyahNum] ||
-                 document.getElementById(`ayah-block-${targetAyahNum}`) ||
-                 document.getElementById(`ayah-word-span-${targetAyahNum}`);
+      const el =
+        document.querySelector(`[data-continuous-ayah="${targetSurah}:${targetAyahNum}"]`) ||
+        ayahElementsRef.current[targetAyahNum!] ||
+        document.getElementById(`ayah-block-${targetAyahNum}`) ||
+        document.getElementById(`ayah-word-span-${targetAyahNum}`);
       if (el) {
         const topBar = document.getElementById("library-services-horizontal-bar");
         const barHeight = topBar ? topBar.offsetHeight + 14 : 140;
         const targetY = window.scrollY + el.getBoundingClientRect().top - barHeight;
         window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
-        const parentAyah = ayahs.find(a => a.numberInSurah === targetAyahNum);
-        if (parentAyah) {
-          setSelectedAyah(prev => (prev && prev.numberInSurah === parentAyah.numberInSurah ? prev : parentAyah));
-        }
+        setSelectedAyah(prev => (prev && prev.numberInSurah === matchingOnPage.numberInSurah ? prev : matchingOnPage));
         return true;
       }
       return false;
@@ -5009,8 +4858,7 @@ export default function ReadingScreen({
     if (!performScroll()) {
       const t1 = setTimeout(() => {
         if (!performScroll()) {
-          const t2 = setTimeout(performScroll, 200);
-          return () => clearTimeout(t2);
+          setTimeout(performScroll, 200);
         }
       }, 80);
       return () => {
@@ -5022,7 +4870,7 @@ export default function ReadingScreen({
     return () => {
       isCancelled = true;
     };
-  }, [loading, initialAyahNumber, effectivePageMode, surahNumber, ayahs]);
+  }, [pageLoading, initialAyahNumber, effectivePageMode, surahNumber, currentPage, continuousDisplayAyahs]);
 
   // Play pending ayah once surah is loaded
   useEffect(() => {
@@ -5417,9 +5265,15 @@ export default function ReadingScreen({
       audio.play().catch(e => console.warn(e));
     }
 
+    if (effectivePageMode === "continuous" && targetAyah?.page && targetAyah.page !== currentPage) {
+      setCurrentPage(targetAyah.page);
+    }
+
     // Scroll to the active ayah
     setTimeout(() => {
-      const el = ayahElementsRef.current[targetAyahNum];
+      const el =
+        document.querySelector(`[data-continuous-ayah="${targetSurahNum}:${targetAyahNum}"]`) ||
+        ayahElementsRef.current[targetAyahNum];
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
       }
@@ -5762,7 +5616,7 @@ export default function ReadingScreen({
   const paddingTopClass = (effectivePageMode === "mushaf-svg" || effectivePageMode === "qcf4" || settings.mushafProvider === "qcf4") 
     ? "pt-2 sm:pt-3" 
     : showBars 
-      ? "pt-14 sm:pt-16" 
+      ? "pt-16 md:pt-20" 
       : "pt-2 sm:pt-4";
 
   return (
@@ -5783,7 +5637,7 @@ export default function ReadingScreen({
       className={`w-full mx-auto transition-all duration-300 ${
         (effectivePageMode === "mushaf-svg" || effectivePageMode === "qcf4" || settings.mushafProvider === "qcf4" || effectivePageMode === "continuous")
           ? "max-w-none px-0 sm:px-2 md:px-4"
-          : "max-w-4xl px-1.5 sm:px-4"
+          : "max-w-5xl xl:max-w-6xl px-1.5 sm:px-5 lg:px-8"
       } ${paddingTopClass} ${paddingBottomClass}`}
     >
       {/* Global Landscape Orientations Styles for All Reading Views */}
@@ -5903,7 +5757,7 @@ export default function ReadingScreen({
         id="reading-header" 
         data-top-header="true"
         onClick={(e) => e.stopPropagation()}
-        className={`fixed top-0 left-0 right-0 w-full h-14 z-[350] shadow-md select-none transition-all duration-300 transform ${
+        className={`fixed top-0 left-0 right-0 w-full z-[350] shadow-md select-none transition-all duration-300 transform ${
           showBars || serviceDrawerTab !== null ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
         } ${
           theme === "emerald-velvet"
@@ -5917,9 +5771,9 @@ export default function ReadingScreen({
                   : "bg-gradient-to-l from-emerald-900 to-emerald-800 text-white"
         }`}
       >
-        <div className="w-full max-w-4xl mx-auto px-5 h-full flex items-center justify-between flex-row relative">
+        <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-full flex items-center justify-between flex-row relative gap-2">
           {/* Right side: Back button matching main header branding */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {/* الفهرس Back Button */}
             <button
               id="btn-back-to-index"
@@ -5932,7 +5786,7 @@ export default function ReadingScreen({
                   handleOpenIndexDrawer("surahs");
                 }
               }}
-              className={`p-2 py-1 px-3 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 text-xs font-bold ${
+              className={`py-1.5 sm:py-2 px-2.5 sm:px-3.5 lg:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm lg:text-[15px] font-bold whitespace-nowrap shrink-0 ${
                 serviceDrawerTab === "index"
                   ? theme === "emerald-velvet"
                     ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black"
@@ -5955,7 +5809,7 @@ export default function ReadingScreen({
               }`}
               title={serviceDrawerTab === "index" ? "العودة إلى المصحف" : "فهرس القرآن الكريم"}
             >
-              <BookOpen size={16} className={theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (serviceDrawerTab === "index" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"} />
+              <BookOpen size={16} className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 shrink-0 ${theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (serviceDrawerTab === "index" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
               <span>الفهرس</span>
             </button>
           </div>
@@ -5964,7 +5818,7 @@ export default function ReadingScreen({
           <div className="flex-1" />
 
           {/* Left side: Controls (My Files, Search, Settings) */}
-          <div className="flex items-center gap-1.5 md:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0">
             {/* My Files / ملفاتي button */}
             <div>
               <button
@@ -5973,7 +5827,7 @@ export default function ReadingScreen({
                   setServiceDrawerTab(null);
                   setShowMyFilesDrawer(prev => !prev);
                 }}
-                className={`p-2 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+                className={`p-2 sm:p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 ${
                   showMyFilesDrawer
                     ? theme === "emerald-velvet"
                       ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
@@ -5996,7 +5850,7 @@ export default function ReadingScreen({
                 }`}
                 title="ملفاتي (الفواصل والملاحظات والتقارير)"
               >
-                <FolderHeart size={18} className={theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (showMyFilesDrawer ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"} />
+                <FolderHeart size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (showMyFilesDrawer ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
               </button>
             </div>
 
@@ -6008,7 +5862,7 @@ export default function ReadingScreen({
                   setShowMyFilesDrawer(false);
                   setServiceDrawerTab(serviceDrawerTab === "search" ? null : "search");
                 }}
-                className={`p-2 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+                className={`p-2 sm:p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 ${
                   serviceDrawerTab === "search"
                     ? theme === "emerald-velvet"
                       ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
@@ -6029,9 +5883,9 @@ export default function ReadingScreen({
                             ? "bg-slate-800 hover:bg-slate-700 text-slate-200"
                             : "bg-white/10 hover:bg-white/20 text-white"
                 }`}
-                title="البحث عن الكلمات في كلمات المصحف"
+                title="البحث في ألفاظ القرآن الكريم فقط (دون التفاسير)"
               >
-                <Search size={18} className={theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (serviceDrawerTab === "search" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"} />
+                <Search size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (serviceDrawerTab === "search" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
               </button>
             </div>
 
@@ -6042,7 +5896,7 @@ export default function ReadingScreen({
                 setShowMyFilesDrawer(false);
                 setServiceDrawerTab(serviceDrawerTab === "settings" ? null : "settings");
               }}
-              className={`p-2 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+              className={`p-2 sm:p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 ${
                 serviceDrawerTab === "settings"
                   ? theme === "emerald-velvet"
                     ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
@@ -6065,7 +5919,7 @@ export default function ReadingScreen({
               }`}
               title="إعدادات القراءة والمصحف"
             >
-              <Settings size={18} className={theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (serviceDrawerTab === "settings" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"} />
+              <Settings size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (serviceDrawerTab === "settings" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
             </button>
           </div>
         </div>
@@ -6081,7 +5935,7 @@ export default function ReadingScreen({
               exit={{ opacity: 0 }}
               transition={{ duration: 0 }}
               className={`fixed inset-0 z-[300] flex items-center justify-center p-0 sm:p-4 cursor-default bg-black/60 ${
-                serviceDrawerTab === "index" ? "pt-14" : ""
+                serviceDrawerTab === "index" ? "pt-[var(--header-height)]" : ""
               }`}
               onClick={(e) => {
                 e.stopPropagation();
@@ -6098,8 +5952,8 @@ export default function ReadingScreen({
                 onClick={(e) => e.stopPropagation()}
                 className={`w-full overflow-hidden shadow-2xl flex flex-col ${
                   isDrawerFullScreen
-                    ? `fixed inset-0 ${serviceDrawerTab === "index" ? "top-14 h-[calc(100%-3.5rem)]" : "h-full"} max-w-full rounded-none border-0 z-[310] pb-16 sm:pb-20`
-                    : `max-w-5xl h-[84vh] md:h-[85vh] rounded-[24px] border mb-12 sm:mb-14 ${serviceDrawerTab === "index" ? "mt-14" : ""}`
+                    ? `fixed inset-0 ${serviceDrawerTab === "index" ? "top-[var(--header-height)] h-[calc(100%-var(--header-height))]" : "h-full"} max-w-full rounded-none border-0 z-[310] pb-16 sm:pb-20`
+                    : `max-w-6xl xl:max-w-7xl h-[84vh] md:h-[85vh] rounded-[24px] border mb-12 sm:mb-14 ${serviceDrawerTab === "index" ? "mt-[var(--header-height)]" : ""}`
                 } ${
                 theme === "emerald-velvet"
                   ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
@@ -6113,7 +5967,7 @@ export default function ReadingScreen({
               }`}
             >
               {/* Top Drag Handle Bar & Navigation Tabs */}
-              <div className={`px-3 sm:px-4 py-2.5 sm:py-3 border-b flex flex-col gap-2.5 shrink-0 ${
+              <div className={`px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3 border-b flex flex-col gap-2.5 shrink-0 ${
                 theme === "emerald-velvet"
                   ? "border-[#c5a85c]/25 bg-[#012519]"
                   : theme === "navy-velvet"
@@ -6127,7 +5981,7 @@ export default function ReadingScreen({
                 {/* Upper Level: Main Services Navigation Tabs + Close Button (hidden when opening index page) */}
                 {serviceDrawerTab !== "index" && (
                   <div className="flex items-center justify-between gap-2 w-full">
-                    <div className={`grid grid-cols-4 p-1 rounded-2xl h-11 sm:h-12 items-center flex-1 w-full ${
+                    <div className={`grid grid-cols-4 p-1 rounded-2xl h-11 sm:h-12 lg:h-14 items-center flex-1 w-full ${
                       theme === "emerald-velvet"
                         ? "bg-[#011a12] border border-[#c5a85c]/30 text-[#FAF8F5]"
                         : theme === "navy-velvet"
@@ -6142,11 +5996,11 @@ export default function ReadingScreen({
                         onClick={() => {
                           setServiceDrawerTab("index");
                         }}
-                        className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold h-9 sm:h-10 transition-all cursor-pointer w-full ${
+                        className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm lg:text-base font-bold h-9 sm:h-10 lg:h-12 transition-all cursor-pointer w-full whitespace-nowrap ${
                           theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950"
                         }`}
                       >
-                        <BookOpen size={15} />
+                        <BookOpen size={15} className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                         <span>الفهرس</span>
                       </button>
 
@@ -6155,25 +6009,25 @@ export default function ReadingScreen({
                           setServiceDrawerTab(null);
                           setShowMyFilesDrawer(true);
                         }}
-                        className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold h-9 sm:h-10 transition-all cursor-pointer w-full ${
+                        className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm lg:text-base font-bold h-9 sm:h-10 lg:h-12 transition-all cursor-pointer w-full whitespace-nowrap ${
                           showMyFilesDrawer
                             ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
                             : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
                         }`}
                       >
-                        <FolderHeart size={15} />
+                        <FolderHeart size={15} className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                         <span>ملفاتي</span>
                       </button>
 
                       <button
                         onClick={() => setServiceDrawerTab("search")}
-                        className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold h-9 sm:h-10 transition-all cursor-pointer w-full ${
+                        className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm lg:text-base font-bold h-9 sm:h-10 lg:h-12 transition-all cursor-pointer w-full whitespace-nowrap ${
                           serviceDrawerTab === "search"
                             ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
                             : (theme === "emerald-velvet" ? "text-[#34d399]/80 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
                         }`}
                       >
-                        <Search size={15} />
+                        <Search size={15} className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                         <span>البحث</span>
                       </button>
 
@@ -6186,25 +6040,25 @@ export default function ReadingScreen({
                             setServiceDrawerTab("settings");
                           }
                         }}
-                        className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold h-9 sm:h-10 transition-all cursor-pointer w-full ${
+                        className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm lg:text-base font-bold h-9 sm:h-10 lg:h-12 transition-all cursor-pointer w-full whitespace-nowrap ${
                           serviceDrawerTab === "settings" || activeTab === "settings"
                             ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
                             : (theme === "emerald-velvet" ? "text-[#34d399]/80 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
                         }`}
                       >
-                        <Settings size={15} />
+                        <Settings size={15} className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                         <span>الإعدادات</span>
                       </button>
                     </div>
 
                     {/* Right Action Buttons: Close */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => setServiceDrawerTab(null)}
-                        className="p-2 border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-500 dark:text-red-400 rounded-xl transition cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center"
+                        className="p-2 sm:p-2.5 border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-500 dark:text-red-400 rounded-xl transition cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center"
                         title="إغلاق"
                       >
-                        <X size={16} className="text-red-500 dark:text-red-400 font-bold" />
+                        <X size={16} className="w-4 h-4 sm:w-5 sm:h-5 text-red-500 dark:text-red-400 font-bold" />
                       </button>
                     </div>
                   </div>
@@ -6212,7 +6066,7 @@ export default function ReadingScreen({
 
                 {/* Sub-Header for Index: [السور] [الأرباع] [اذهب] */}
                 {serviceDrawerTab === "index" && (
-                  <div className={`grid grid-cols-3 p-1 rounded-xl h-10 items-center w-full shadow-inner ${
+                  <div className={`grid grid-cols-3 p-1 rounded-xl h-10 sm:h-11 lg:h-12 items-center w-full shadow-inner ${
                     theme === "emerald-velvet"
                       ? "bg-[#01160e] border border-[#c5a85c]/25 text-[#FAF8F5]"
                       : theme === "navy-velvet"
@@ -6225,7 +6079,7 @@ export default function ReadingScreen({
                   }`}>
                     <button
                       onClick={() => setIndexSubTab("surahs")}
-                      className={`flex items-center justify-center gap-1 py-1 rounded-lg text-xs sm:text-sm font-bold h-8 transition-all cursor-pointer w-full ${
+                      className={`flex items-center justify-center gap-1 py-1 rounded-lg text-xs sm:text-sm lg:text-base font-bold h-8 sm:h-9 lg:h-10 transition-all cursor-pointer w-full whitespace-nowrap ${
                         indexSubTab === "surahs"
                           ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
                           : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
@@ -6236,7 +6090,7 @@ export default function ReadingScreen({
 
                     <button
                       onClick={() => setIndexSubTab("quarters")}
-                      className={`flex items-center justify-center gap-1 py-1 rounded-lg text-xs sm:text-sm font-bold h-8 transition-all cursor-pointer w-full ${
+                      className={`flex items-center justify-center gap-1 py-1 rounded-lg text-xs sm:text-sm lg:text-base font-bold h-8 sm:h-9 lg:h-10 transition-all cursor-pointer w-full whitespace-nowrap ${
                         indexSubTab === "quarters"
                           ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
                           : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
@@ -6247,7 +6101,7 @@ export default function ReadingScreen({
 
                     <button
                       onClick={() => setIndexSubTab("go")}
-                      className={`flex items-center justify-center gap-1 py-1 rounded-lg text-xs sm:text-sm font-bold h-8 transition-all cursor-pointer w-full ${
+                      className={`flex items-center justify-center gap-1 py-1 rounded-lg text-xs sm:text-sm lg:text-base font-bold h-8 sm:h-9 lg:h-10 transition-all cursor-pointer w-full whitespace-nowrap ${
                         indexSubTab === "go"
                           ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
                           : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
@@ -7480,11 +7334,11 @@ export default function ReadingScreen({
                         <div>
                           <h4 className="text-xs sm:text-sm font-black flex items-center gap-2">
                             <span>كناشاتي وملاحظاتي</span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-400">
+                            <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-400">
                               {toArabicNumerals(notes.length)}
                             </span>
                           </h4>
-                          <span className="text-[10px] opacity-70 block mt-0.5">تدوينات وتأملات وفوائد الآيات الكريمة</span>
+                          <span className="text-[11px] sm:text-xs opacity-70 block mt-0.5">تدوينات وتأملات وفوائد الآيات الكريمة</span>
                         </div>
                       </div>
 
@@ -7536,13 +7390,13 @@ export default function ReadingScreen({
                             <Plus size={14} className="text-amber-500" />
                             <span>تدوين كناشة جديدة</span>
                           </span>
-                          <span className="text-[10px] opacity-60">اختر موضع الآية واكتب تعليقك</span>
+                          <span className="text-[11px] sm:text-xs opacity-60">اختر موضع الآية واكتب تعليقك</span>
                         </div>
 
                         <div className="grid grid-cols-2 gap-2.5">
                           <div>
-                            <label className="block text-[10px] font-bold opacity-75 mb-1.5 flex items-center gap-1">
-                              <BookOpen size={11} className="opacity-70" />
+                            <label className="block text-[11px] sm:text-xs font-bold opacity-75 mb-1.5 flex items-center gap-1">
+                              <BookOpen size={12} className="opacity-70" />
                               السورة
                             </label>
                             <select
@@ -7566,8 +7420,8 @@ export default function ReadingScreen({
                             </select>
                           </div>
                           <div>
-                            <label className="block text-[10px] font-bold opacity-75 mb-1.5 flex items-center gap-1">
-                              <Type size={11} className="opacity-70" />
+                            <label className="block text-[11px] sm:text-xs font-bold opacity-75 mb-1.5 flex items-center gap-1">
+                              <Type size={12} className="opacity-70" />
                               رقم الآية
                             </label>
                             <input
@@ -7592,8 +7446,8 @@ export default function ReadingScreen({
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-bold opacity-75 mb-1.5 flex items-center gap-1">
-                            <Feather size={11} className="opacity-70" />
+                          <label className="block text-[11px] sm:text-xs font-bold opacity-75 mb-1.5 flex items-center gap-1">
+                            <Feather size={12} className="opacity-70" />
                             محتوى الكناشة أو الملاحظة التدبرية
                           </label>
                           <textarea
@@ -7738,8 +7592,8 @@ export default function ReadingScreen({
 
                               {/* Timestamp & Delete Action */}
                               <div className="flex items-center gap-2 shrink-0">
-                                <span className="text-[10px] opacity-60 font-medium flex items-center gap-1">
-                                  <Clock size={10} />
+                                <span className="text-[11px] sm:text-xs opacity-60 font-medium flex items-center gap-1">
+                                  <Clock size={11} />
                                   <span>{n.timestamp}</span>
                                 </span>
                                 <button
@@ -7808,7 +7662,7 @@ export default function ReadingScreen({
                           </span>
                           <div>
                             <h4 className="text-xs sm:text-sm font-black">تقارير النشاط والمدارسة</h4>
-                            <span className="text-[10px] opacity-70 block mt-0.5">إحصائيات الإنجاز والمطالعة الشخصية</span>
+                            <span className="text-[11px] sm:text-xs opacity-70 block mt-0.5">إحصائيات الإنجاز والمطالعة الشخصية</span>
                           </div>
                         </div>
 
@@ -7869,7 +7723,7 @@ export default function ReadingScreen({
                         {/* Card 1: المدة المستخدمة */}
                         <div className={`p-4 rounded-2xl border text-right flex flex-col justify-between transition-all duration-200 ${reportCardBg}`}>
                           <div className="flex justify-between items-start mb-3">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
+                            <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
                               ساعة
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -7939,7 +7793,7 @@ export default function ReadingScreen({
                         {/* Card 2: أطول مداومة */}
                         <div className={`p-4 rounded-2xl border text-right flex flex-col justify-between transition-all duration-200 ${reportCardBg}`}>
                           <div className="flex justify-between items-start mb-3">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
+                            <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
                               يوم
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -8004,7 +7858,7 @@ export default function ReadingScreen({
                         {/* Card 3: عدد الكناشات */}
                         <div className={`p-4 rounded-2xl border text-right flex flex-col justify-between transition-all duration-200 ${reportCardBg}`}>
                           <div className="flex justify-between items-start mb-3">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
+                            <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
                               ملاحظة
                             </span>
                             <div className="p-1.5 rounded-xl bg-blue-500/15 text-blue-500 border border-blue-500/20">
@@ -8023,7 +7877,7 @@ export default function ReadingScreen({
                         {/* Card 4: عدد الآيات التي بحثت عنها */}
                         <div className={`p-4 rounded-2xl border text-right flex flex-col justify-between transition-all duration-200 ${reportCardBg}`}>
                           <div className="flex justify-between items-start mb-3">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
+                            <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
                               آية
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -8088,7 +7942,7 @@ export default function ReadingScreen({
                         {/* Card 5: الصفحات التي قرأتها */}
                         <div className={`p-4 rounded-2xl border text-right flex flex-col justify-between transition-all duration-200 ${reportCardBg}`}>
                           <div className="flex justify-between items-start mb-3">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
+                            <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
                               صفحة
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -8153,7 +8007,7 @@ export default function ReadingScreen({
                         {/* Card 6: الآيات التي شاركتها */}
                         <div className={`p-4 rounded-2xl border text-right flex flex-col justify-between transition-all duration-200 ${reportCardBg}`}>
                           <div className="flex justify-between items-start mb-3">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
+                            <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 opacity-75">
                               مشاركة
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -8324,8 +8178,8 @@ export default function ReadingScreen({
                           <div 
                             id="mushaf-svg-header-frame"
                             dir="rtl"
-                            style={{ marginTop: '-4px', height: '35.25px', width: '540px', maxWidth: '100%' }}
-                            className={`w-full border rounded-2xl p-1 sm:p-1.5 flex justify-between items-center text-xs sm:text-sm select-none transition-all duration-300 shadow-xs ${
+                            style={{ marginTop: '-4px' }}
+                            className={`border rounded-2xl p-1 sm:p-1.5 flex justify-between items-center text-xs sm:text-sm md:text-base select-none transition-all duration-300 shadow-xs ${
                               theme === "gold-velvet"
                                 ? "border-[#c5a85c] bg-[#FFFEFA]/90 text-[#c5a85c]"
                                 : theme === "emerald-velvet"
@@ -8339,7 +8193,7 @@ export default function ReadingScreen({
                           >
                             {/* Single Unified Field containing Juz, Hizb, and Surah information */}
                             <div 
-                              className={`w-full flex items-center justify-between px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl transition-all duration-300 shadow-xs ${
+                              className={`w-full flex items-center justify-between px-3 sm:px-5 lg:px-6 py-1 sm:py-1.5 rounded-xl transition-all duration-300 shadow-xs ${
                                 theme === "gold-velvet"
                                   ? "bg-[#FFFEFA]"
                                   : theme === "emerald-velvet"
@@ -8352,7 +8206,6 @@ export default function ReadingScreen({
                               }`}
                               style={{
                                 color: textCol,
-                                height: '28.75px',
                               }}
                             >
                               {/* Right Side: Juz and Hizb information */}
@@ -8362,16 +8215,16 @@ export default function ReadingScreen({
                                   handleOpenIndexDrawer("quarters");
                                 }}
                                 title="فتح فهرس الأجزاء والأحزاب"
-                                className="flex items-center gap-1.5 sm:gap-2.5 cursor-pointer hover:opacity-80 active:scale-95 transition-all h-full"
+                                className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 cursor-pointer hover:opacity-80 active:scale-95 transition-all h-full"
                               >
-                                <span className="text-2xl sm:text-4xl md:text-5xl font-normal leading-none text-center flex items-center justify-center select-none h-full" style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif", fontSize: "24px", marginLeft: "0px", marginTop: "0px" }}>
+                                <span className="juz-header-glyph font-normal leading-none text-center flex items-center justify-center select-none h-full" style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}>
                                   {getJuzHeaderGlyph(pageMeta.juzNum, `الجزء ${toArabicNumerals(pageMeta.juzNum)}`)}
                                 </span>
                                 <span className={`font-light opacity-40 text-base sm:text-xl md:text-2xl ${isDark ? "text-slate-400" : "text-slate-500"}`}>|</span>
-                                <span className="quarter-name-text text-xs sm:text-sm font-normal leading-none text-center flex items-center justify-center tracking-normal select-none h-full" style={{ fontFamily: "QCF4_QBSML, 'Amiri', 'Traditional Arabic', serif", fontSize: "9px", marginTop: "5px", marginLeft: "0px" }}>
+                                <span className="quarter-name-text font-normal leading-none text-center flex items-center justify-center tracking-normal select-none h-full mt-1" style={{ fontFamily: "QCF4_QBSML, 'Amiri', 'Traditional Arabic', serif" }}>
                                   {quarterDisplayName}
                                 </span>
-                                <span className="hizb-number-text font-normal text-sm sm:text-base leading-none text-center flex items-center justify-center select-none h-full" style={{ fontFamily: "'UthmanTaha', 'UthmanTahaNaskh', serif", fontSize: "14px", marginTop: "8px" }}>
+                                <span className="hizb-number-text font-normal leading-none text-center flex items-center justify-center select-none h-full mt-1.5" style={{ fontFamily: "'UthmanTaha', 'UthmanTahaNaskh', serif" }}>
                                   {hizbText}
                                 </span>
                               </div>
@@ -8388,8 +8241,8 @@ export default function ReadingScreen({
                                 className="flex items-center cursor-pointer hover:opacity-80 active:scale-95 transition-all h-full"
                               >
                                 <span 
-                                  className="text-2xl sm:text-4xl md:text-5xl font-normal leading-none text-center flex items-center justify-center select-none h-full" 
-                                  style={{ fontFamily: "QCF4_QBSML, 'Amiri', 'Traditional Arabic', serif", fontSize: "12px", marginTop: "-2px" }}
+                                  className="surah-header-glyph font-normal leading-none text-center flex items-center justify-center select-none h-full" 
+                                  style={{ fontFamily: "QCF4_QBSML, 'Amiri', 'Traditional Arabic', serif" }}
                                 >
                                   {getSurahHeaderGlyph(pageMeta.surahNumber, pageMeta.surahName?.startsWith("سُورَةُ") || pageMeta.surahName?.startsWith("سورة") ? pageMeta.surahName : `سُورَةُ ${pageMeta.surahName}`) || (pageMeta.surahName?.startsWith("سُورَةُ") || pageMeta.surahName?.startsWith("سورة") ? pageMeta.surahName : `سُورَةُ ${pageMeta.surahName}`)}
                                 </span>
@@ -8462,7 +8315,10 @@ export default function ReadingScreen({
                           background-color: transparent !important;
                         }
 
-                        #mushaf-svg-footer-frame {
+                        #mushaf-svg-footer-frame,
+                        .mushaf-svg-footer-frame {
+                          width: 100% !important;
+                          max-width: 100% !important;
                           margin-top: 14px !important;
                           display: grid !important;
                           visibility: visible !important;
@@ -9011,24 +8867,10 @@ export default function ReadingScreen({
                         }
                         ${activeSelector}
 
-                        ${floatingAyahMenu ? `
-                          #mushaf-svg-wrapper .ayahPolygon, 
-                          .mushaf-page-list-item .ayahPolygon,
-                          #mushaf-svg-wrapper .ayahPolygon:hover, 
-                          .mushaf-page-list-item .ayahPolygon:hover,
-                          #mushaf-svg-wrapper .ayahPolygon:active,
-                          .mushaf-page-list-item .ayahPolygon:active { 
-                            fill: transparent !important; 
-                            fill-opacity: 0 !important; 
-                            background: transparent !important; 
-                            outline: none !important;
-                          }
-                        ` : ''}
-
                         @media (orientation: landscape) {
                           #reading-screen-root {
-                            padding-top: ${showBars ? "56px" : "4px"} !important;
-                            padding-bottom: ${showBars ? (isPlayerActive ? "120px" : "64px") : (isPlayerActive ? "64px" : "40px")} !important;
+                            padding-top: ${showBars ? "calc(var(--header-height) + 4px)" : "4px"} !important;
+                            padding-bottom: ${showBars || isPlayerActive ? "96px" : "24px"} !important;
                           }
                           #mushaf-aligned-page-container {
                             max-width: 100% !important;
@@ -9042,34 +8884,35 @@ export default function ReadingScreen({
                           }
                           #mushaf-svg-header-frame {
                             margin-top: -4px !important;
-                            height: 35.25px !important;
-                            padding: 2px 12px !important;
+                            min-height: clamp(35.25px, 2.2rem + 0.9vw, 52px) !important;
+                            height: auto !important;
+                            padding: 4px 12px !important;
                             margin-bottom: 12px !important;
-                            font-size: 10px !important;
-                            width: 540px !important;
+                            width: 100% !important;
                             max-width: 100% !important;
+                            box-sizing: border-box !important;
                           }
                           #mushaf-svg-header-frame > div {
-                            height: 28.75px !important;
+                            min-height: clamp(28.75px, 1.85rem + 0.7vw, 44px) !important;
+                            height: auto !important;
                             display: flex !important;
                             align-items: center !important;
                           }
-                          #mushaf-svg-header-frame > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1) {
-                            font-size: 24px !important;
+                          #mushaf-svg-header-frame .juz-header-glyph {
+                            font-size: clamp(22px, 1.4rem + 0.65vw, 34px) !important;
                           }
                           #mushaf-svg-header-frame .quarter-name-text {
                             font-family: QCF4_QBSML, 'Amiri', 'Traditional Arabic', serif !important;
-                            font-size: 9px !important;
+                            font-size: clamp(9.5px, 0.6rem + 0.3vw, 15px) !important;
                             font-weight: normal !important;
                           }
                           #mushaf-svg-header-frame .hizb-number-text {
                             font-family: 'UthmanTaha', 'UthmanTahaNaskh', serif !important;
-                            font-size: 13.5px !important;
+                            font-size: clamp(13.5px, 0.85rem + 0.35vw, 20px) !important;
                             font-weight: normal !important;
                           }
-                          #mushaf-svg-header-frame > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1) {
-                            font-size: 12px !important;
-                            margin-top: -2px !important;
+                          #mushaf-svg-header-frame .surah-header-glyph {
+                            font-size: clamp(12px, 0.8rem + 0.4vw, 20px) !important;
                           }
                           #mushaf-svg-wrapper:not(.mushaf-opening-page), .mushaf-page-list-item:not(.mushaf-opening-page) {
                             position: relative !important;
@@ -9144,102 +8987,40 @@ export default function ReadingScreen({
                               transform: translateY(calc(-2% - 78px)) !important;
                             }
                           }
-                          #mushaf-svg-footer-frame {
-                            margin-top: 18px !important;
-                            margin-left: 0px !important;
-                            padding-top: 0px !important;
-                            padding-bottom: 0px !important;
-                            padding-left: 12px !important;
-                            padding-right: 12px !important;
-                            font-size: 13.75px !important;
-                            height: 35px !important;
-                            width: 540px !important;
+                          #mushaf-svg-footer-frame,
+                          .mushaf-svg-footer-frame {
+                            position: relative !important;
+                            left: auto !important;
+                            right: auto !important;
+                            transform: none !important;
+                            bottom: auto !important;
+                            margin-top: 12px !important;
+                            margin-bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important;
+                            margin-left: auto !important;
+                            margin-right: auto !important;
+                            padding: 4px 12px !important;
+                            min-height: clamp(35px, 2.2rem + 0.9vw, 52px) !important;
+                            height: auto !important;
+                            width: 100% !important;
                             max-width: 100% !important;
                             box-sizing: border-box !important;
                             display: grid !important;
                             grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
                             align-items: center !important;
+                            visibility: visible !important;
+                            opacity: 1 !important;
+                            z-index: 10 !important;
                           }
-                          #mushaf-svg-footer-frame > div:nth-of-type(1) {
-                            height: 100% !important;
-                            display: flex !important;
-                            align-items: center !important;
-                            justify-content: flex-start !important;
-                            margin: 0 !important;
-                          }
-                          #mushaf-svg-footer-frame > div:nth-of-type(1) > button:nth-of-type(1) {
-                            width: 29.25px !important;
-                            height: 24px !important;
-                            padding: 0 !important;
-                            margin: 0 !important;
-                            display: inline-flex !important;
-                            align-items: center !important;
-                            justify-content: center !important;
-                            overflow: hidden !important;
-                            box-sizing: border-box !important;
-                          }
-                          #mushaf-svg-footer-frame > div:nth-of-type(1) > button:nth-of-type(1) > span {
-                            display: none !important;
-                          }
-                          #mushaf-svg-footer-frame > div:nth-of-type(1) > button:nth-of-type(1) > div:nth-of-type(1) {
-                            display: flex !important;
-                            align-items: center !important;
-                            justify-content: center !important;
-                            width: 100% !important;
-                            height: 100% !important;
-                            overflow: hidden !important;
-                          }
-                          #mushaf-svg-footer-frame > div:nth-of-type(1) > button:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) {
-                            height: 19.7444px !important;
-                            width: 18.7444px !important;
-                            max-height: 20px !important;
-                            max-width: 20px !important;
-                            flex-shrink: 0 !important;
-                          }
-                          #mushaf-svg-footer-frame > div:nth-of-type(2) {
-                            height: 100% !important;
-                            display: flex !important;
-                            align-items: center !important;
-                            justify-content: center !important;
-                            margin: 0 !important;
-                          }
-                          #mushaf-svg-footer-frame > div:nth-of-type(2) > span:nth-of-type(1) {
+                          #mushaf-svg-footer-frame .mushaf-footer-page-num,
+                          .mushaf-svg-footer-frame .mushaf-footer-page-num {
                             font-family: 'UthmanTaha', 'UthmanTahaNaskh', serif !important;
-                            font-size: 16px !important;
+                            font-size: clamp(16px, 1rem + 0.45vw, 24px) !important;
                             font-weight: normal !important;
                             line-height: 1 !important;
-                            border: none !important;
-                            background: transparent !important;
-                            box-shadow: none !important;
-                            padding: 0 !important;
-                            margin: 0 !important;
-                            width: auto !important;
-                            min-width: 8.134px !important;
-                            height: 22.6634px !important;
-                            display: flex !important;
-                            align-items: center !important;
-                            justify-content: center !important;
                           }
-                          #mushaf-svg-footer-frame > div:nth-of-type(3) {
-                            height: 100% !important;
-                            display: flex !important;
-                            align-items: center !important;
-                            justify-content: flex-end !important;
-                            margin: 0 !important;
-                          }
-                          #mushaf-svg-footer-frame > div:nth-of-type(3) > div:nth-of-type(1) {
-                            font-size: 9.75px !important;
-                            padding: 1px !important;
-                            height: 25px !important;
-                            width: 36px !important;
-                            margin: 0 !important;
-                            display: inline-flex !important;
-                            align-items: center !important;
-                            justify-content: center !important;
-                          }
-                          #mushaf-svg-footer-frame > div:nth-of-type(3) > div:nth-of-type(1) > svg:nth-of-type(1) {
-                            height: 23.5058px !important;
-                            width: auto !important;
+                          #mushaf-svg-footer-frame .mushaf-footer-side-label,
+                          .mushaf-svg-footer-frame .mushaf-footer-side-label {
+                            font-size: clamp(12px, 0.78rem + 0.35vw, 18px) !important;
                           }
                           #mushaf-svg-slider-container {
                             margin-top: 2px !important;
@@ -9279,19 +9060,6 @@ export default function ReadingScreen({
                                 data-mushaf-page={pageNum}
                                 className="w-full flex flex-col items-center gap-2"
                               >
-                                {/* Page Indicator Label */}
-                                <div className={`text-[10px] font-bold px-3 py-1 rounded-full border select-none ${
-                                  theme === "gold-velvet"
-                                    ? "bg-[#c5a85c]/10 text-amber-900 border-[#c5a85c]/20"
-                                    : theme === "navy-velvet"
-                                      ? "bg-slate-50 text-slate-500 border-slate-200"
-                                      : isDark
-                                        ? "bg-slate-900/60 text-slate-400 border-slate-800"
-                                        : "bg-amber-50/50 text-amber-900 border-amber-100/50"
-                                }`}>
-                                  الصفحة {toArabicNumerals(pageNum)}
-                                </div>
-
                                 {/* Surah Header Frame for Opening Pages (Surah Al-Fatihah & Surah Al-Baqarah) */}
                                 {!isQcf4 && (pageNum === 1 || pageNum === 2) && (
                                   <div 
@@ -9318,6 +9086,7 @@ export default function ReadingScreen({
                                   onMouseDown={handleSvgMouseDown}
                                   onMouseUp={handleSvgMouseUp}
                                   onMouseMove={handleSvgMouseMove}
+                                  onContextMenu={handleSvgContextMenu}
                                   data-fullscreen={isFullScreenOrLandscape ? "true" : "false"}
                                   className={`mushaf-page-list-item relative w-full ${
                                     !isQcf4 && (pageNum === 1 || pageNum === 2)
@@ -9397,6 +9166,118 @@ export default function ReadingScreen({
                                     </div>
                                   )}
                                 </div>
+
+                                {(() => {
+                                  const isRightPage = pageNum % 2 !== 0;
+                                  return (
+                                    <div 
+                                      id={idx === 0 ? "mushaf-svg-footer-frame" : undefined}
+                                      style={{
+                                        marginTop: "14px",
+                                        marginBottom: "8px",
+                                        marginLeft: "0px",
+                                        boxSizing: "border-box",
+                                      }}
+                                      className={`mushaf-svg-footer-frame rounded-xl px-3 sm:px-5 py-1 grid grid-cols-3 items-center text-xs sm:text-sm md:text-base font-bold select-none border-2 shadow-xs ${
+                                        theme === "gold-velvet"
+                                          ? "border-[#c5a85c]/40 bg-[#FFFEFA] text-black"
+                                          : theme === "emerald-velvet"
+                                            ? "border-[#34d399]/40 bg-[#FAFDFB] text-[#011c14]"
+                                            : theme === "navy-velvet"
+                                                ? "border-[#1b3168]/30 bg-[#FAFCFF] text-[#1b3168]"
+                                                : isDark
+                                                  ? "border-emerald-500/25 bg-[#061510] text-emerald-100"
+                                                  : "border-emerald-800/20 bg-white text-emerald-900"
+                                      }`}
+                                    >
+                                      {/* Column 1 (Right in RTL): Auto-Scroll Toggle */}
+                                      <div className="flex items-center justify-start select-none h-full">
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleToggleAutoScroll();
+                                          }}
+                                          className={`flex items-center justify-center w-8 h-6 sm:w-10 sm:h-7 lg:w-11 lg:h-8 rounded-xl text-xs font-bold transition-all duration-300 shadow-xs border-2 cursor-pointer ${
+                                            settings.autoScrollActive
+                                              ? theme === "navy-velvet"
+                                                ? "bg-[#1b3168] border-[#1b3168] text-white"
+                                                : theme === "gold-velvet" || theme === "emerald-velvet"
+                                                  ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12]"
+                                                  : "bg-emerald-600 border-emerald-600 text-white"
+                                              : theme === "navy-velvet"
+                                                ? "bg-[#1b3168]/10 border-[#1b3168]/50 text-[#1b3168] hover:bg-[#1b3168]/20"
+                                                : theme === "gold-velvet"
+                                                  ? "bg-[#FFFEFA] border-[#c5a85c]/60 text-[#c5a85c] hover:bg-[#c5a85c]/10"
+                                                  : theme === "emerald-velvet"
+                                                    ? "bg-[#FAFDFB] border-[#34d399]/60 text-[#10b981] hover:bg-[#FAFDFB]"
+                                                    : isDark
+                                                      ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/20"
+                                                      : "bg-emerald-50 border-emerald-800/40 text-emerald-850 hover:bg-emerald-100/50"
+                                          }`}
+                                          title={settings.autoScrollActive ? "إيقاف التمرير التلقائي" : "تشغيل التمرير التلقائي"}
+                                        >
+                                          <div className="flex items-center justify-center w-full h-full">
+                                            <ChevronsUp 
+                                              size={19} 
+                                              className={`${settings.autoScrollActive ? "animate-bounce stroke-[2.8px]" : "stroke-[2.2px]"} w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6`}
+                                            />
+                                          </div>
+                                        </button>
+                                      </div>
+
+                                      {/* Column 2 (Middle): Centered Page Number */}
+                                      <div className="flex justify-center items-center">
+                                        <span 
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            onOpenIndex?.("go");
+                                          }}
+                                          title="فتح فهرس الصفحات والتنقل"
+                                          className="mushaf-footer-page-num font-normal text-center cursor-pointer hover:opacity-75 active:scale-95 flex items-center justify-center select-none leading-none"
+                                          style={{
+                                            fontFamily: "'UthmanTaha', 'UthmanTahaNaskh', serif",
+                                            color: theme === "emerald-velvet" || theme === "gold-velvet" ? "#011c14" : theme === "navy-velvet" ? "#1b3168" : isDark ? "#34d399" : "#044f31",
+                                          }}
+                                        >
+                                          {toArabicNumerals(pageNum)}
+                                        </span>
+                                      </div>
+
+                                      {/* Column 3 (Left in RTL): Page position indicator and icon */}
+                                      <div className="flex items-center gap-1.5 sm:gap-2 justify-end select-none h-full">
+                                        <span className="mushaf-footer-side-label font-bold opacity-85 hidden xs:inline whitespace-nowrap">
+                                          {isRightPage ? "صَفْحَة يَمِين" : "صَفْحَة يَسَار"}
+                                        </span>
+                                        <div 
+                                          className="flex items-center justify-center p-0.5 rounded-md h-6 w-9 sm:h-7 sm:w-10 lg:h-8 lg:w-11"
+                                          style={{
+                                            color: theme === "emerald-velvet" ? "#34d399" : theme === "gold-velvet" ? "#c5a85c" : theme === "navy-velvet" ? "#3b82f6" : isDark ? "#10b981" : "#065f46",
+                                          }}
+                                          title={isRightPage ? "الصفحة على اليمين" : "الصفحة على اليسار"}
+                                        >
+                                          <svg
+                                            viewBox="0 0 34 26"
+                                            className={`h-5 sm:h-6 lg:h-7 w-auto ${isRightPage ? "-scale-x-100" : "scale-x-100"}`}
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2.1"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                          >
+                                            <line x1="16.5" y1="4" x2="16.5" y2="22" strokeWidth="2.1" />
+                                            <path d="M 16.5 4.5 L 3.5 4.5 C 2.7 4.5 2 5.2 2 6 L 2 20 C 2 20.8 2.7 21.5 3.5 21.5 L 16.5 21.5" />
+                                            <line x1="4.5" y1="8" x2="13.5" y2="8" strokeWidth="1.9" />
+                                            <line x1="4.5" y1="11.5" x2="13.5" y2="11.5" strokeWidth="1.9" />
+                                            <line x1="4.5" y1="15" x2="13.5" y2="15" strokeWidth="1.9" />
+                                            <line x1="4.5" y1="18.5" x2="13.5" y2="18.5" strokeWidth="1.9" />
+                                            <path d="M 16.5 4.5 C 20 1.8 24.5 2.2 27.5 4.5 C 27.5 9.5 27.5 15 27.5 19 C 24.5 17 20 16.5 16.5 21.5" />
+                                            <path d="M 27.5 5.5 C 29.5 6 32 7.5 32 10 L 32 20.5 C 29 19 24.5 19 16.5 21.5" />
+                                          </svg>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
                               </div>
                             );
                           })}
@@ -9414,6 +9295,7 @@ export default function ReadingScreen({
                           onMouseUp={handleSvgMouseUp}
                           onMouseMove={handleSvgMouseMove}
                           onMouseLeave={handleMouseLeave}
+                          onContextMenu={handleSvgContextMenu}
                           onWheel={handleWheelNavigation}
                           onDragStart={(e) => e.preventDefault()}
                           onClick={handleSvgClick}
@@ -9539,22 +9421,19 @@ export default function ReadingScreen({
                           </div>
                       )}
 
-                      {/* 2. Beautiful Bordered Row for Page Number & Location indicator under the page */}
-                      {(() => {
+                      {/* 2. Beautiful Bordered Row for Page Number & Location indicator under the page (Single Page Mode) */}
+                      {!(isContinuousMode && autoScrollStartPage !== null) && (() => {
                         const isRightPage = currentPage % 2 !== 0;
                         return (
                           <div 
                             id="mushaf-svg-footer-frame"
                             style={{
-                              height: "35px",
-                              width: "540px",
-                              maxWidth: "100%",
                               marginTop: "18px",
                               marginBottom: "max(18px, env(safe-area-inset-bottom, 18px))",
                               marginLeft: "0px",
                               boxSizing: "border-box",
                             }}
-                            className={`w-full rounded-xl px-4 py-0 grid grid-cols-3 items-center text-xs sm:text-sm font-bold select-none border-2 shadow-xs ${
+                            className={`mushaf-svg-footer-frame rounded-xl px-3 sm:px-5 py-1 grid grid-cols-3 items-center text-xs sm:text-sm md:text-base font-bold select-none border-2 shadow-xs ${
                               theme === "gold-velvet"
                                 ? "border-[#c5a85c]/40 bg-[#FFFEFA] text-black"
                                 : theme === "emerald-velvet"
@@ -9573,11 +9452,7 @@ export default function ReadingScreen({
                                   e.stopPropagation();
                                   handleToggleAutoScroll();
                                 }}
-                                style={{
-                                  width: "29.25px",
-                                  height: "24px",
-                                }}
-                                className={`flex items-center justify-center rounded-xl text-xs font-bold transition-all duration-300 shadow-xs border-2 cursor-pointer ${
+                                className={`flex items-center justify-center w-8 h-6 sm:w-10 sm:h-7 lg:w-11 lg:h-8 rounded-xl text-xs font-bold transition-all duration-300 shadow-xs border-2 cursor-pointer ${
                                   settings.autoScrollActive
                                     ? theme === "navy-velvet"
                                       ? "bg-[#1b3168] border-[#1b3168] text-white"
@@ -9599,7 +9474,7 @@ export default function ReadingScreen({
                                 <div className="flex items-center justify-center w-full h-full">
                                   <ChevronsUp 
                                     size={19} 
-                                    className={`${settings.autoScrollActive ? "animate-bounce stroke-[2.8px]" : "stroke-[2.2px]"} w-[18.74px] h-[19.74px]`}
+                                    className={`${settings.autoScrollActive ? "animate-bounce stroke-[2.8px]" : "stroke-[2.2px]"} w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6`}
                                   />
                                 </div>
                               </button>
@@ -9613,12 +9488,10 @@ export default function ReadingScreen({
                                   onOpenIndex?.("go");
                                 }}
                                 title="فتح فهرس الصفحات والتنقل"
-                                className="font-normal text-center cursor-pointer hover:opacity-75 active:scale-95 flex items-center justify-center select-none"
+                                className="mushaf-footer-page-num font-normal text-center cursor-pointer hover:opacity-75 active:scale-95 flex items-center justify-center select-none leading-none"
                                 style={{
                                   fontFamily: "'UthmanTaha', 'UthmanTahaNaskh', serif",
                                   color: theme === "emerald-velvet" || theme === "gold-velvet" ? "#011c14" : theme === "navy-velvet" ? "#1b3168" : isDark ? "#34d399" : "#044f31",
-                                  fontSize: "16px",
-                                  height: "22.66px",
                                 }}
                               >
                                 {toArabicNumerals(currentPage)}
@@ -9626,24 +9499,21 @@ export default function ReadingScreen({
                             </div>
 
                             {/* Column 3 (Left in RTL): Page position indicator and icon */}
-                            <div className="flex items-center gap-2 justify-end select-none h-full">
-                              <span className="text-sm sm:text-base md:text-lg font-bold opacity-85 hidden xs:inline">
+                            <div className="flex items-center gap-1.5 sm:gap-2 justify-end select-none h-full">
+                              <span className="mushaf-footer-side-label font-bold opacity-85 hidden xs:inline whitespace-nowrap">
                                 {isRightPage ? "صَفْحَة يَمِين" : "صَفْحَة يَسَار"}
                               </span>
                               {/* Page position icon on the left of the text */}
                               <div 
-                                className="flex items-center justify-center p-0.5 rounded-md"
+                                className="flex items-center justify-center p-0.5 rounded-md h-6 w-9 sm:h-7 sm:w-10 lg:h-8 lg:w-11"
                                 style={{
                                   color: theme === "emerald-velvet" ? "#34d399" : theme === "gold-velvet" ? "#c5a85c" : theme === "navy-velvet" ? "#3b82f6" : isDark ? "#10b981" : "#065f46",
-                                  height: "25px",
-                                  width: "36px",
                                 }}
                                 title={isRightPage ? "الصفحة الحالية على اليمين" : "الصفحة الحالية على اليسار"}
                               >
                                 <svg
                                   viewBox="0 0 34 26"
-                                  style={{ height: "23.5px" }}
-                                  className={`h-[23.5px] w-auto ${isRightPage ? "-scale-x-100" : "scale-x-100"}`}
+                                  className={`h-5 sm:h-6 lg:h-7 w-auto ${isRightPage ? "-scale-x-100" : "scale-x-100"}`}
                                   fill="none"
                                   stroke="currentColor"
                                   strokeWidth="2.1"
@@ -9780,7 +9650,7 @@ export default function ReadingScreen({
 
                         let lastSurahNumber: number | null = null;
                         pageAyahs.forEach((ayah, idx) => {
-                          const isSelected = !floatingAyahMenu && selectedAyah?.number === ayah.number;
+                          const isSelected = selectedAyah?.number === ayah.number;
                           const isBookmarked = hasSpecificBookmarkJson(ayah.numberInSurah);
                           const isPlayingNow = playingPageAyahNumber === ayah.number && isPageAyahPlaying;
 
@@ -9825,10 +9695,6 @@ export default function ReadingScreen({
                               key={ayah.number}
                               style={getAyahStyle(currentPage)}
                               onClick={(e) => {
-                                if (longPressActiveRef.current) {
-                                  e.stopPropagation();
-                                  return;
-                                }
                                 e.stopPropagation();
                                 const standardAyah: Ayah = {
                                   number: ayah.number,
@@ -9840,10 +9706,6 @@ export default function ReadingScreen({
                                 handleAyahClick(standardAyah);
                               }}
                               onDoubleClick={(e) => {
-                                if (longPressActiveRef.current) {
-                                  e.stopPropagation();
-                                  return;
-                                }
                                 e.stopPropagation();
                                 const standardAyah: Ayah = {
                                   number: ayah.number,
@@ -9854,49 +9716,14 @@ export default function ReadingScreen({
                                 };
                                 handleAyahDoubleClick(standardAyah);
                               }}
-                              onMouseDown={(e) => {
-                                const standardAyah: Ayah = {
-                                  number: ayah.number,
-                                  numberInSurah: ayah.numberInSurah,
-                                  text: ayah.text,
-                                  translationEn: ayah.translationEn,
-                                  page: currentPage,
-                                };
-                                startLongPressTimer(e, standardAyah);
-                              }}
-                              onMouseUp={(e) => cancelLongPressTimer(e)}
-                              onMouseMove={(e) => checkLongPressMove(e)}
-                              onTouchStart={(e) => {
-                                const standardAyah: Ayah = {
-                                  number: ayah.number,
-                                  numberInSurah: ayah.numberInSurah,
-                                  text: ayah.text,
-                                  translationEn: ayah.translationEn,
-                                  page: currentPage,
-                                };
-                                startLongPressTimer(e, standardAyah);
-                              }}
-                              onTouchEnd={(e) => cancelLongPressTimer(e)}
-                              onTouchMove={(e) => checkLongPressMove(e)}
                               onContextMenu={(e) => {
                                 e.preventDefault();
-                                e.stopPropagation();
-                                const standardAyah: Ayah = {
-                                  number: ayah.number,
-                                  numberInSurah: ayah.numberInSurah,
-                                  text: ayah.text,
-                                  translationEn: ayah.translationEn,
-                                  page: currentPage,
-                                };
-                                startLongPressTimer(e, standardAyah);
                               }}
                               className={`inline transition-all duration-205 cursor-pointer rounded-lg px-2 py-1 ${
                                 isPlayingNow
                                   ? (theme === "navy-velvet" ? "bg-[#3F63C6]/20 text-[#3F63C6] ring-1 ring-[#3F63C6]/40 shadow-xs font-semibold" : theme === "gold-velvet" ? "bg-emerald-200/35 text-[#012c1e] ring-1 ring-emerald-400/45 shadow-xs font-semibold" : isDark ? "bg-emerald-950/40 text-emerald-300 ring-1 ring-emerald-800/40 shadow-md font-medium" : "bg-emerald-100/40 text-emerald-950 ring-1 ring-emerald-300/40 shadow-xs font-medium")
                                   : isSelected
                                   ? (theme === "navy-velvet" ? "bg-[#3F63C6]/15 text-slate-800 ring-1 ring-[#3F63C6]/30 shadow-xs" : theme === "gold-velvet" ? "bg-amber-200/30 text-[#012c1e] ring-1 ring-amber-400/30 shadow-xs" : isDark ? "bg-amber-955/40 text-amber-300 ring-1 ring-amber-900/40 shadow-md" : "bg-amber-100/60 text-amber-950 ring-1 ring-amber-300/30 shadow-xs")
-                                  : floatingAyahMenu
-                                  ? ""
                                   : (theme === "navy-velvet" ? "hover:bg-[#3F63C6]/5" : theme === "gold-velvet" ? "hover:bg-emerald-150/30" : isDark ? "hover:bg-slate-800/40" : "hover:bg-amber-100/30")
                               } ${fontSizes[settings.fontSize]}`}
                             >
@@ -9973,7 +9800,7 @@ export default function ReadingScreen({
                 dir="rtl"
               >
                 {/* Dynamic spacer ensuring floating bar never overlaps the verses */}
-                <div className="w-full h-28 sm:h-32 mb-3 pointer-events-none select-none" />
+                <div className="w-full h-28 sm:h-32 md:h-36 lg:h-40 mb-3 pointer-events-none select-none" />
 
                 {/* الشريط الموحد: يجمع اختيار السورة والآية في السطر العلوي فوق سطر التفاسير */}
                 {activeTab === "home" && !isIndexOpen && serviceDrawerTab === null && (
@@ -9987,7 +9814,7 @@ export default function ReadingScreen({
                     userSelect: "none",
                     top: "0px"
                   }}
-                  className={`fixed top-0 left-0 right-0 sm:left-2 sm:right-2 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[calc(100%-2rem)] max-w-4xl z-[360] flex flex-col gap-1 sm:gap-1.5 p-1.5 sm:p-2 rounded-b-2xl border-b border-x border-t-0 shadow-xl backdrop-blur-md select-none pointer-events-auto ${
+                  className={`fixed top-0 left-0 right-0 sm:left-2 sm:right-2 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[calc(100%-2rem)] max-w-6xl xl:max-w-7xl z-[360] flex flex-col gap-1.5 sm:gap-2 p-2 sm:p-2.5 lg:p-3 rounded-b-2xl border-b border-x border-t-0 shadow-xl backdrop-blur-md select-none pointer-events-auto ${
                     theme === "navy-velvet"
                       ? "bg-white/95 border-[#3F63C6]/30 shadow-[#3F63C6]/15 text-slate-900"
                       : theme === "gold-velvet"
@@ -9999,13 +9826,33 @@ export default function ReadingScreen({
                             : "bg-white/95 border-emerald-300 shadow-emerald-950/15 text-slate-900"
                   }`}
                 >
-                  {/* السطر العلوي: منتقي السورة والآية (فوق سطر التفاسير مباشرة) */}
+                  {/* السطر العلوي: منتقي السورة والآية (مقيد بآيات صفحة المصحف SVG المفتوحة) */}
+                  {(() => {
+                    const firstPageSurahNum = continuousDisplayAyahs[0]?.surah?.number;
+                    const activeContinuousSurahNum =
+                      continuousDisplayAyahs.some((a) => ((a as any).surah?.number || surahNumber) === surahNumber)
+                        ? surahNumber
+                        : (firstPageSurahNum || surahNumber);
+                    const distinctSurahsCount = new Set(
+                      continuousDisplayAyahs.map((a) => (a as any).surah?.number || surahNumber)
+                    ).size;
+                    const activeDropdownAyah =
+                      continuousDisplayAyahs.find(
+                        (a) =>
+                          ((a as any).surah?.number || surahNumber) === ((selectedAyah as any)?.surah?.number || activeContinuousSurahNum) &&
+                          a.numberInSurah === (selectedAyah?.numberInSurah || initialAyahNumber)
+                      ) || continuousDisplayAyahs[0];
+                    const activeDropdownVal = activeDropdownAyah
+                      ? `${(activeDropdownAyah as any).surah?.number || activeContinuousSurahNum}:${activeDropdownAyah.numberInSurah}`
+                      : `${activeContinuousSurahNum}:1`;
+
+                    return (
                   <div 
                     id="floating-surah-ayah-picker"
                     onClick={(e) => e.stopPropagation()}
                     className="w-full flex items-center justify-between gap-2 px-1"
                   >
-                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                       {/* Element 1: Surah Dropdown / Modal Trigger */}
                       <div className="relative flex items-center shrink-0">
                         <button
@@ -10014,7 +9861,7 @@ export default function ReadingScreen({
                             e.stopPropagation();
                             setIsContinuousSurahModalOpen(!isContinuousSurahModalOpen);
                           }}
-                          className={`cursor-pointer px-3 sm:px-3.5 h-9 sm:h-10 rounded-xl border transition-all duration-200 outline-none shadow-2xs flex items-center justify-center gap-1.5 shrink-0 ${
+                          className={`cursor-pointer px-3 sm:px-4 h-9 sm:h-10 lg:h-11 rounded-xl border transition-all duration-200 outline-none shadow-2xs flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 ${
                             theme === "navy-velvet"
                               ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-[#3F63C6]/10"
                               : theme === "gold-velvet"
@@ -10027,16 +9874,16 @@ export default function ReadingScreen({
                           }`}
                           title="اختر السورة"
                         >
-                          <span className="text-[9px] font-normal leading-none select-none" style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}>
-                            {getSurahHeaderGlyph(surahNumber, surahsList.find(s => s.number === surahNumber)?.name) || surahsList.find(s => s.number === surahNumber)?.name}
+                          <span className="text-lg sm:text-xl md:text-2xl lg:text-[26px] font-normal leading-none select-none" style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}>
+                            {getSurahHeaderGlyph(activeContinuousSurahNum, surahsList.find(s => s.number === activeContinuousSurahNum)?.name) || surahsList.find(s => s.number === activeContinuousSurahNum)?.name}
                           </span>
-                          <ChevronDown size={14} className="opacity-70" />
+                          <ChevronDown size={14} className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 opacity-70" />
                         </button>
 
                         <SurahSelectModal
                           isOpen={isContinuousSurahModalOpen}
                           onClose={() => setIsContinuousSurahModalOpen(false)}
-                          selectedSurahNumber={surahNumber}
+                          selectedSurahNumber={activeContinuousSurahNum}
                           onSelectSurah={(sNum) => {
                             if (onChangeSurah) {
                               onChangeSurah(sNum, 1);
@@ -10048,25 +9895,39 @@ export default function ReadingScreen({
                         />
                       </div>
 
-                      {/* Element 2: Ayah Dropdown */}
+                      {/* Element 2: Ayah Dropdown (scoped to open SVG page ayahs) */}
                       <div className="relative flex items-center shrink-0">
                         <select
-                          value={selectedAyah?.numberInSurah || initialAyahNumber || 1}
+                          value={activeDropdownVal}
                           onClick={(e) => e.stopPropagation()}
                           onChange={(e) => {
                             e.stopPropagation();
-                            const aNum = parseInt(e.target.value, 10);
-                            if (onChangeSurah) {
-                              onChangeSurah(surahNumber, aNum);
+                            const [sStr, aStr] = e.target.value.split(":");
+                            const sNum = parseInt(sStr, 10) || activeContinuousSurahNum;
+                            const aNum = parseInt(aStr, 10) || 1;
+                            const chosen = continuousDisplayAyahs.find(
+                              (a) => ((a as any).surah?.number || surahNumber) === sNum && a.numberInSurah === aNum
+                            );
+                            if (chosen) {
+                              setSelectedAyah(chosen);
+                            }
+                            if (onChangeSurah && sNum !== surahNumber) {
+                              onChangeSurah(sNum, aNum, currentPage);
                             }
                             setTimeout(() => {
-                              const elem = document.getElementById(`ayah-block-${aNum}`) || document.getElementById(`ayah-word-span-${aNum}`);
+                              const elem =
+                                document.querySelector(`[data-continuous-ayah="${sNum}:${aNum}"]`) ||
+                                document.getElementById(`ayah-block-${aNum}`) ||
+                                document.getElementById(`ayah-word-span-${aNum}`);
                               if (elem) {
-                                elem.scrollIntoView({ behavior: "smooth", block: "center" });
+                                const topBar = document.getElementById("library-services-horizontal-bar");
+                                const barHeight = topBar ? topBar.offsetHeight + 14 : 140;
+                                const targetY = window.scrollY + elem.getBoundingClientRect().top - barHeight;
+                                window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
                               }
-                            }, 150);
+                            }, 80);
                           }}
-                          className={`appearance-none cursor-pointer pl-6 pr-2.5 sm:pl-7 sm:pr-3 h-9 sm:h-10 rounded-xl text-[9px] font-bold border transition-all duration-200 outline-none shadow-2xs flex items-center ${
+                          className={`appearance-none cursor-pointer pl-7 pr-3 sm:pl-8 sm:pr-3.5 h-9 sm:h-10 lg:h-11 rounded-xl text-xs sm:text-sm lg:text-[15px] font-bold border transition-all duration-200 outline-none shadow-2xs flex items-center ${
                             theme === "navy-velvet"
                               ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-[#3F63C6]/10"
                               : theme === "gold-velvet"
@@ -10077,30 +9938,56 @@ export default function ReadingScreen({
                                     ? "bg-slate-800 text-emerald-300 border-slate-700 hover:bg-slate-750"
                                     : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
                           }`}
-                          title="اختر الآية"
+                          title="اختر الآية من الصفحة المفتوحة"
                         >
-                          {Array.from({ length: currentSurahMeta?.numberOfAyahs || 286 }).map((_, i) => (
-                            <option key={i + 1} value={i + 1} className="text-slate-900 bg-white dark:bg-slate-900 dark:text-slate-100">
-                              آية {toArabicNumerals(i + 1)}
-                            </option>
-                          ))}
+                          {continuousDisplayAyahs.map((a) => {
+                            const aSurah = (a as any).surah?.number || activeContinuousSurahNum;
+                            const sNameShort = ((a as any).surah?.name || surahsList.find(s => s.number === aSurah)?.name || "")
+                              .replace(/^سُورَةُ\s*|^سورة\s*/g, "")
+                              .trim();
+                            return (
+                              <option
+                                key={`${aSurah}:${a.numberInSurah}:${a.number}`}
+                                value={`${aSurah}:${a.numberInSurah}`}
+                                className="text-slate-900 bg-white dark:bg-slate-900 dark:text-slate-100"
+                              >
+                                {distinctSurahsCount > 1
+                                  ? `${sNameShort} • آية ${toArabicNumerals(a.numberInSurah)}`
+                                  : `آية ${toArabicNumerals(a.numberInSurah)}`}
+                              </option>
+                            );
+                          })}
                         </select>
-                        <ChevronDown size={14} className="absolute left-2 sm:left-2.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                        <ChevronDown size={14} className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 absolute left-2 sm:left-2.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
                       </div>
 
                     </div>
 
-                    {/* معلومات السورة / الآيات والصفحة على اليسار */}
-                    <div className="flex items-center gap-1.5 text-[9px] font-bold opacity-80 shrink-0 px-1">
-                      <span className="px-2 py-0.5 rounded-lg bg-black/5 dark:bg-white/10">{toArabicNumerals(currentSurahMeta?.numberOfAyahs || 0)} آية</span>
+                    {/* معلومات آيات الصفحة والصفحة الحالية على اليسار */}
+                    <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs md:text-sm lg:text-[15px] font-bold opacity-85 shrink-0 px-1 whitespace-nowrap">
+                      <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-black/5 dark:bg-white/10">
+                        {toArabicNumerals(continuousDisplayAyahs.length)} آية
+                      </span>
                       {currentPage && (
                         <>
                           <span className="opacity-40">•</span>
-                          <span className="px-2 py-0.5 rounded-lg bg-black/5 dark:bg-white/10">صفحة {toArabicNumerals(currentPage)}</span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenIndexDrawer("go");
+                            }}
+                            title="الانتقال إلى صفحة أخرى"
+                            className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer transition-colors"
+                          >
+                            صفحة {toArabicNumerals(currentPage)}
+                          </button>
                         </>
                       )}
                     </div>
                   </div>
+                    );
+                  })()}
 
                   {/* فاصل أفقي ناعم */}
                   <div className="w-full h-[1px] bg-current opacity-10 my-0.5" />
@@ -10108,7 +9995,7 @@ export default function ReadingScreen({
                   {/* السطر السفلي: سطر التفاسير وخدمات التدبر (div:nth-of-type(3)) */}
                   <div 
                     id="library-services-tab-strip"
-                    className="w-full flex items-center gap-1 sm:gap-1.5 overflow-x-auto overflow-y-hidden scrollbar-none flex-nowrap whitespace-nowrap min-w-0 touch-pan-x overscroll-contain select-none"
+                    className="w-full flex items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden scrollbar-none flex-nowrap whitespace-nowrap min-w-0 touch-pan-x overscroll-contain select-none"
                     style={{ 
                       touchAction: "pan-x", 
                       overscrollBehaviorX: "contain", 
@@ -10146,7 +10033,7 @@ export default function ReadingScreen({
                             setContinuousActiveService(service.mainCategory);
                           }}
                           title={service.desc}
-                          className={`py-1.5 sm:py-2 px-2.5 sm:px-3 rounded-xl text-[9px] font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0 select-none ${
+                          className={`py-1.5 sm:py-2 lg:py-2.5 px-2.5 sm:px-3.5 lg:px-4 rounded-xl text-[11px] sm:text-xs md:text-sm lg:text-[15px] font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 select-none whitespace-nowrap ${
                             isActive
                               ? theme === "navy-velvet"
                                 ? "bg-[#3F63C6] text-white shadow-xs scale-[1.01]"
@@ -10162,7 +10049,7 @@ export default function ReadingScreen({
                                 : "text-slate-600 hover:text-slate-900 hover:bg-black/5"
                           }`}
                         >
-                          <ServiceIcon size={15} className="shrink-0" />
+                          <ServiceIcon size={15} className="w-4 h-4 sm:w-[18px] sm:h-[18px] lg:w-5 lg:h-5 shrink-0" />
                           <span className="truncate">{service.label}</span>
                         </button>
                       );
@@ -10172,117 +10059,242 @@ export default function ReadingScreen({
                 </div>
                 )}
 
-                {surahNumber === 9 ? (
-                  <div className="w-full flex items-center justify-center my-5 select-none animate-fade-in">
-                    <div className="flex items-center gap-4 w-full max-w-xl md:max-w-2xl lg:max-w-3xl">
-                      <div className={`h-[1px] flex-1 bg-gradient-to-l from-transparent ${
-                        isDark
-                          ? "via-slate-600 to-slate-400"
-                          : theme === "gold-velvet"
-                            ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
-                            : theme === "emerald-velvet"
-                              ? "via-[#34d399]/40 to-[#34d399]/85"
-                              : theme === "navy-velvet"
-                                ? "via-[#1b3168]/40 to-[#1b3168]/85"
-                                : "via-emerald-700/30 to-emerald-700/75"
-                      }`}></div>
-                      <span 
-                        className={`text-xl sm:text-2xl md:text-3xl font-normal text-center leading-relaxed select-none px-2 ${
-                          isDark
-                            ? "text-slate-100"
-                            : theme === "emerald-velvet"
-                              ? "text-[#FAF8F5]"
-                              : theme === "gold-velvet"
-                                ? "text-amber-950"
-                                : "text-slate-950"
-                        }`}
-                        style={{ 
-                          fontFamily: "'UthmanTaha', 'UthmanicHafs', 'QCF4_QBSML', 'Amiri', serif",
-                          color: isDark ? "#f1f5f9" : undefined
-                        }}
-                      >
-                        أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيْطَٰنِ ٱلرَّجِيمِ
-                      </span>
-                      <div className={`h-[1px] flex-1 bg-gradient-to-r from-transparent ${
-                        isDark
-                          ? "via-slate-600 to-slate-400"
-                          : theme === "gold-velvet"
-                            ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
-                            : theme === "emerald-velvet"
-                              ? "via-[#34d399]/40 to-[#34d399]/85"
-                              : theme === "navy-velvet"
-                                ? "via-[#1b3168]/40 to-[#1b3168]/85"
-                                : "via-emerald-700/30 to-emerald-700/75"
-                      }`}></div>
-                    </div>
+                {pageLoading && continuousDisplayAyahs.length === 0 ? (
+                  <div className="text-center py-20 space-y-3 w-full">
+                    <div className={`inline-block animate-spin rounded-full h-8 w-8 border-4 ${
+                      theme === "navy-velvet" ? "border-[#3F63C6]" :
+                      theme === "gold-velvet" ? "border-[#c5a85c]" :
+                      theme === "emerald-velvet" ? "border-[#34d399]" :
+                      isDark ? "border-emerald-500" : "border-emerald-600"
+                    } border-t-transparent`}></div>
+                    <p className="text-xs font-semibold opacity-80">جاري تحميل آيات الصفحة {toArabicNumerals(currentPage)}...</p>
                   </div>
-                ) : surahNumber !== 1 ? (
-                  <BismillahBanner theme={theme} surahNumber={surahNumber} isDark={isDark} />
-                ) : null}
+                ) : (
+                  <div className="flex flex-col gap-6 w-full mt-2 select-none touch-pan-y" style={{ touchAction: "pan-y pinch-zoom" }}>
+                    {(() => {
+                      const items: React.ReactNode[] = [];
+                      let lastSurahInPage: number | null = null;
+                      const distinctSurahsCount = new Set(
+                        continuousDisplayAyahs.map((a) => (a as any).surah?.number || surahNumber)
+                      ).size;
 
-                <div className="flex flex-col gap-6 w-full mt-6 select-none touch-pan-y" style={{ touchAction: "pan-y pinch-zoom" }}>
-                  {ayahs.map((ayah, idx) => {
-                    const isActivePlaying = playingIndex === idx;
-                    const isSelected = selectedAyah?.numberInSurah === ayah.numberInSurah;
-                    const isBookmarked = hasSpecificBookmarkJson(ayah.numberInSurah);
-                    const ayahBookmark = bookmarks.find(b => b.surahNumber === surahNumber && b.ayahNumber === ayah.numberInSurah);
+                      continuousDisplayAyahs.forEach((ayah, idx) => {
+                        const aSurahNum = (ayah as any).surah?.number || surahNumber;
+                        const aSurahName =
+                          (ayah as any).surah?.name ||
+                          surahsList.find((s) => s.number === aSurahNum)?.name ||
+                          currentSurahMeta?.name ||
+                          "";
+                        const isFirstVerseOfSurah = ayah.numberInSurah === 1;
+                        const isSurahTransition = lastSurahInPage !== null && aSurahNum !== lastSurahInPage;
+                        lastSurahInPage = aSurahNum;
 
-                    return (
-                      <AyahWithTafsirCard
-                        key={ayah.number}
-                        ayah={ayah}
-                        surahNumber={surahNumber}
-                        surahName={currentSurahMeta?.name || ""}
-                        theme={theme}
-                        isDark={isDark}
-                        activeFontClass={activeFontClass}
-                        fontSizeClass={fontSizes[settings.fontSize]}
-                        isActivePlaying={isActivePlaying}
-                        isSelected={isSelected}
-                        isBookmarked={isBookmarked}
-                        bookmarkCategory={ayahBookmark?.category}
-                        toArabicNumerals={toArabicNumerals}
-                        getAyahStyle={getAyahStyle}
-                        currentPage={currentPage}
-                        ayahElementsRef={ayahElementsRef}
-                        lastClickTimeRef={lastClickTimeRef}
-                        handleAyahPlayToggle={handleAyahDoubleClick}
-                        handleAyahSelect={handleAyahClick}
-                        longPressActiveRef={longPressActiveRef}
-                        onStartLongPress={startLongPressTimer}
-                        onCancelLongPress={cancelLongPressTimer}
-                        onCheckLongPressMove={checkLongPressMove}
-                        activeMode={continuousActiveMode}
-                        onChangeSurah={onChangeSurah}
-                        globalAyahFontSize={globalCardAyahFontSize}
-                        onUpdateAyahFontSize={handleUpdateGlobalAyahFontSize}
-                        globalTafsirFontSize={globalCardTafsirFontSize}
-                        onUpdateTafsirFontSize={handleUpdateGlobalTafsirFontSize}
-                        onOpenShare={handleOpenShareAyah}
-                        onOpenBookmarkMenu={handleOpenAyahBookmarkMenu}
-                        onOpenNote={handleOpenAyahNoteModal}
-                        onSelectMode={setContinuousActiveMode}
-                      />
-                    );
-                  })}
-                </div>
+                        if (isFirstVerseOfSurah || isSurahTransition) {
+                          if (distinctSurahsCount > 1 || isSurahTransition) {
+                            items.push(
+                              <SurahHeaderBanner
+                                key={`cont-surah-hdr-${aSurahNum}-${idx}`}
+                                surahName={aSurahName}
+                                theme={theme}
+                                isDark={isDark}
+                                surahNumber={aSurahNum}
+                              />
+                            );
+                          }
+                          if (isFirstVerseOfSurah) {
+                            if (aSurahNum === 9) {
+                              items.push(
+                                <div key={`cont-tawbah-${aSurahNum}-${idx}`} className="w-full flex items-center justify-center my-4 select-none animate-fade-in">
+                                  <div className="flex items-center gap-4 w-full max-w-xl md:max-w-2xl lg:max-w-3xl">
+                                    <div className={`h-[1px] flex-1 bg-gradient-to-l from-transparent ${
+                                      isDark
+                                        ? "via-slate-600 to-slate-400"
+                                        : theme === "gold-velvet"
+                                          ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
+                                          : theme === "emerald-velvet"
+                                            ? "via-[#34d399]/40 to-[#34d399]/85"
+                                            : theme === "navy-velvet"
+                                              ? "via-[#1b3168]/40 to-[#1b3168]/85"
+                                              : "via-emerald-700/30 to-emerald-700/75"
+                                    }`}></div>
+                                    <span 
+                                      className={`text-xl sm:text-2xl md:text-3xl font-normal text-center leading-relaxed select-none px-2 ${
+                                        isDark
+                                          ? "text-slate-100"
+                                          : theme === "emerald-velvet"
+                                            ? "text-[#FAF8F5]"
+                                            : theme === "gold-velvet"
+                                              ? "text-amber-950"
+                                              : "text-slate-950"
+                                      }`}
+                                      style={{ 
+                                        fontFamily: "'UthmanTaha', 'UthmanicHafs', 'QCF4_QBSML', 'Amiri', serif",
+                                        color: isDark ? "#f1f5f9" : undefined
+                                      }}
+                                    >
+                                      أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيْطَٰنِ ٱلرَّجِيمِ
+                                    </span>
+                                    <div className={`h-[1px] flex-1 bg-gradient-to-r from-transparent ${
+                                      isDark
+                                        ? "via-slate-600 to-slate-400"
+                                        : theme === "gold-velvet"
+                                          ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
+                                          : theme === "emerald-velvet"
+                                            ? "via-[#34d399]/40 to-[#34d399]/85"
+                                            : theme === "navy-velvet"
+                                              ? "via-[#1b3168]/40 to-[#1b3168]/85"
+                                              : "via-emerald-700/30 to-emerald-700/75"
+                                    }`}></div>
+                                  </div>
+                                </div>
+                              );
+                            } else if (aSurahNum !== 1) {
+                              items.push(
+                                <BismillahBanner
+                                  key={`cont-bismillah-${aSurahNum}-${idx}`}
+                                  theme={theme}
+                                  surahNumber={aSurahNum}
+                                  isDark={isDark}
+                                />
+                              );
+                            }
+                          }
+                        }
 
-                {/* Bottom Page Medallion Footer (matching input_file_0.png) */}
-                <div className="w-full mx-auto mt-8 flex items-center justify-center select-none" dir="rtl">
-                  <div className={`px-5 py-2 rounded-2xl border-2 flex items-center gap-2 font-bold text-sm shadow-xs ${
-                    theme === "gold-velvet"
-                      ? "bg-[#FAF5E6] border-[#c5a85c]/60 text-amber-950"
-                      : theme === "navy-velvet"
-                      ? "bg-[#F0F7FF] border-[#3F63C6]/60 text-[#0F172A]"
-                      : theme === "emerald-velvet"
-                      ? "bg-[#012217] border-[#34d399]/60 text-[#FAF8F5]"
-                      : isDark
-                      ? "bg-slate-900 border-slate-700 text-slate-200"
-                      : "bg-[#F5F9F6] border-emerald-300 text-emerald-950"
-                  }`}>
+                        const playingAyahObj = playingIndex !== null ? ayahs[playingIndex] : null;
+                        const playingSurahNum = playingAyahObj ? ((playingAyahObj as any).surah?.number || surahNumber) : null;
+                        const isActivePlaying = Boolean(
+                          isPlaying &&
+                          playingAyahObj &&
+                          playingSurahNum === aSurahNum &&
+                          playingAyahObj.numberInSurah === ayah.numberInSurah
+                        );
+                        const selectedSurahNum = selectedAyah ? ((selectedAyah as any).surah?.number || surahNumber) : null;
+                        const isSelected = Boolean(
+                          selectedAyah &&
+                          selectedSurahNum === aSurahNum &&
+                          selectedAyah.numberInSurah === ayah.numberInSurah
+                        );
+                        const ayahBookmark = bookmarks.find(
+                          (b) => b.surahNumber === aSurahNum && b.ayahNumber === ayah.numberInSurah
+                        );
+                        const isBookmarked = Boolean(ayahBookmark);
+
+                        items.push(
+                          <AyahWithTafsirCard
+                            key={`${aSurahNum}:${ayah.numberInSurah}:${ayah.number}`}
+                            ayah={ayah}
+                            surahNumber={aSurahNum}
+                            surahName={aSurahName}
+                            theme={theme}
+                            isDark={isDark}
+                            activeFontClass={activeFontClass}
+                            fontSizeClass={fontSizes[settings.fontSize]}
+                            isActivePlaying={isActivePlaying}
+                            isSelected={isSelected}
+                            isBookmarked={isBookmarked}
+                            bookmarkCategory={ayahBookmark?.category}
+                            toArabicNumerals={toArabicNumerals}
+                            getAyahStyle={getAyahStyle}
+                            currentPage={currentPage}
+                            ayahElementsRef={ayahElementsRef}
+                            lastClickTimeRef={lastClickTimeRef}
+                            handleAyahPlayToggle={handleAyahDoubleClick}
+                            handleAyahSelect={handleAyahClick}
+                            activeMode={continuousActiveMode}
+                            onChangeSurah={onChangeSurah}
+                            globalAyahFontSize={globalCardAyahFontSize}
+                            onUpdateAyahFontSize={handleUpdateGlobalAyahFontSize}
+                            globalTafsirFontSize={globalCardTafsirFontSize}
+                            onUpdateTafsirFontSize={handleUpdateGlobalTafsirFontSize}
+                            onOpenShare={handleOpenShareAyah}
+                            onOpenBookmarkMenu={handleOpenAyahBookmarkMenu}
+                            onOpenNote={handleOpenAyahNoteModal}
+                            onSelectMode={setContinuousActiveMode}
+                          />
+                        );
+                      });
+
+                      return items;
+                    })()}
+                  </div>
+                )}
+
+                {/* Bottom Page Navigation & Medallion Footer */}
+                <div className="w-full mx-auto mt-8 flex items-center justify-center gap-3 select-none" dir="rtl" onClick={(e) => e.stopPropagation()}>
+                  <button
+                    type="button"
+                    disabled={currentPage <= 1}
+                    onClick={() => {
+                      if (currentPage > 1) {
+                        setSelectedAyah(null);
+                        setCurrentPage(currentPage - 1);
+                        window.scrollTo({ top: 0, behavior: "instant" });
+                      }
+                    }}
+                    className={`px-3.5 py-2 rounded-2xl border-2 flex items-center gap-1.5 font-bold text-xs transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
+                      theme === "gold-velvet"
+                        ? "bg-[#FAF5E6] border-[#c5a85c]/50 text-amber-950 hover:bg-[#f2e8cc]"
+                        : theme === "navy-velvet"
+                        ? "bg-[#F0F7FF] border-[#3F63C6]/50 text-[#0F172A] hover:bg-[#e1eeff]"
+                        : theme === "emerald-velvet"
+                        ? "bg-[#012217] border-[#34d399]/50 text-[#FAF8F5] hover:bg-[#013021]"
+                        : isDark
+                        ? "bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800"
+                        : "bg-[#F5F9F6] border-emerald-300 text-emerald-950 hover:bg-emerald-50"
+                    }`}
+                    title="الصفحة السابقة"
+                  >
+                    <ChevronRight size={15} />
+                    <span>السابقة</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenIndexDrawer("go")}
+                    className={`px-5 py-2 rounded-2xl border-2 flex items-center gap-2 font-bold text-sm shadow-xs cursor-pointer transition-all ${
+                      theme === "gold-velvet"
+                        ? "bg-[#FAF5E6] border-[#c5a85c]/60 text-amber-950"
+                        : theme === "navy-velvet"
+                        ? "bg-[#F0F7FF] border-[#3F63C6]/60 text-[#0F172A]"
+                        : theme === "emerald-velvet"
+                        ? "bg-[#012217] border-[#34d399]/60 text-[#FAF8F5]"
+                        : isDark
+                        ? "bg-slate-900 border-slate-700 text-slate-200"
+                        : "bg-[#F5F9F6] border-emerald-300 text-emerald-950"
+                    }`}
+                    title="اختيار صفحة"
+                  >
                     <BookOpen size={16} />
                     <span className="font-serif text-base">{toArabicNumerals(currentPage)}</span>
-                  </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={currentPage >= 604}
+                    onClick={() => {
+                      if (currentPage < 604) {
+                        setSelectedAyah(null);
+                        setCurrentPage(currentPage + 1);
+                        window.scrollTo({ top: 0, behavior: "instant" });
+                      }
+                    }}
+                    className={`px-3.5 py-2 rounded-2xl border-2 flex items-center gap-1.5 font-bold text-xs transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
+                      theme === "gold-velvet"
+                        ? "bg-[#FAF5E6] border-[#c5a85c]/50 text-amber-950 hover:bg-[#f2e8cc]"
+                        : theme === "navy-velvet"
+                        ? "bg-[#F0F7FF] border-[#3F63C6]/50 text-[#0F172A] hover:bg-[#e1eeff]"
+                        : theme === "emerald-velvet"
+                        ? "bg-[#012217] border-[#34d399]/50 text-[#FAF8F5] hover:bg-[#013021]"
+                        : isDark
+                        ? "bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800"
+                        : "bg-[#F5F9F6] border-emerald-300 text-emerald-950 hover:bg-emerald-50"
+                    }`}
+                    title="الصفحة التالية"
+                  >
+                    <span>التالية</span>
+                    <ChevronLeft size={15} />
+                  </button>
                 </div>
               </div>
             ) : null}
@@ -10470,7 +10482,7 @@ export default function ReadingScreen({
                       <Volume2 size={20} />
                     </div>
                     <div className="text-right">
-                      <h4 className="text-[10px] font-bold text-slate-400">الحالة الحالية:</h4>
+                      <h4 className="text-[11px] sm:text-xs font-bold text-slate-400">الحالة الحالية:</h4>
                       <p className={`text-xs mt-0.5 font-bold ${
                         isPlaying 
                           ? theme === "navy-velvet"
@@ -10569,7 +10581,7 @@ export default function ReadingScreen({
 
                 {/* 2. Recitation Mode Segmented Tab Control with Icons */}
                 <div>
-                  <label className="block text-[10px] font-bold mb-1.5 flex items-center gap-1 text-slate-400">
+                  <label className="block text-[11px] sm:text-xs font-bold mb-1.5 flex items-center gap-1 text-slate-400">
                     <Compass size={12} className={
                       theme === "navy-velvet"
                         ? "text-[#3F63C6]"
@@ -10683,11 +10695,11 @@ export default function ReadingScreen({
                 {/* 4. Repetition settings block - DESIGNED AS ROUNDED EXPLICIT ICON CHIPS/BUTTONS */}
                 <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-white/5">
                   <div>
-                    <label className="block text-[10px] font-bold mb-1.5 flex items-center gap-1 text-slate-400">
-                      <Repeat size={12} className="text-amber-500" />
+                    <label className="block text-[11px] sm:text-xs font-bold mb-1.5 flex items-center gap-1 text-slate-400">
+                      <Repeat size={13} className="text-amber-500" />
                       <span>تكرار الآية:</span>
                     </label>
-                    <div className="flex items-center gap-1 flex-wrap">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       {[1, 2, 3, 5, 10].map((num) => {
                         const isSelected = ayahRepeatMax === num;
                         return (
@@ -10695,7 +10707,7 @@ export default function ReadingScreen({
                             key={num}
                             type="button"
                             onClick={() => setAyahRepeatMax(num)}
-                            className={`w-7 h-7 flex items-center justify-center text-[10px] font-extrabold rounded-full transition-all cursor-pointer border ${
+                            className={`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs font-extrabold rounded-full transition-all cursor-pointer border ${
                               isSelected
                                 ? theme === "navy-velvet"
                                   ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-md"
@@ -10723,11 +10735,11 @@ export default function ReadingScreen({
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold mb-1.5 flex items-center gap-1 text-slate-400">
-                      <InfinityIcon size={12} className="text-blue-400" />
+                    <label className="block text-[11px] sm:text-xs font-bold mb-1.5 flex items-center gap-1 text-slate-400">
+                      <InfinityIcon size={13} className="text-blue-400" />
                       <span>تكرار المقطع:</span>
                     </label>
-                    <div className="flex items-center gap-1 flex-wrap">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       {[1, 2, 3, 5, 1000].map((num) => {
                         const isSelected = rangeRepeatMax === num;
                         const isDisabled = recitationMode !== "range";
@@ -10737,7 +10749,7 @@ export default function ReadingScreen({
                             type="button"
                             disabled={isDisabled}
                             onClick={() => setRangeRepeatMax(num)}
-                            className={`w-7 h-7 flex items-center justify-center text-[10px] font-extrabold rounded-full transition-all cursor-pointer border disabled:opacity-25 disabled:pointer-events-none ${
+                            className={`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs font-extrabold rounded-full transition-all cursor-pointer border disabled:opacity-25 disabled:pointer-events-none ${
                               isSelected && !isDisabled
                                 ? theme === "navy-velvet"
                                   ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-md"
@@ -10757,7 +10769,7 @@ export default function ReadingScreen({
                                         : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
                             }`}
                           >
-                            {num === 1000 ? <InfinityIcon size={11} className="stroke-[3px]" /> : toArabicNumerals(num)}
+                            {num === 1000 ? <InfinityIcon size={12} className="stroke-[3px]" /> : toArabicNumerals(num)}
                           </button>
                         );
                       })}
@@ -10784,7 +10796,7 @@ export default function ReadingScreen({
                       checked={settings.autoAdvance || false}
                       onChange={(e) => onChangeSettings({ autoAdvance: e.target.checked })}
                     />
-                    <span className="text-[10px] font-bold">تتالي التلاوة تلقائياً</span>
+                    <span className="text-[11px] sm:text-xs font-bold">تتالي التلاوة تلقائياً</span>
                     <div className={`w-6 h-3.5 flex items-center rounded-full p-0.5 transition-colors ${
                       settings.autoAdvance 
                         ? theme === "navy-velvet" 
@@ -10817,7 +10829,7 @@ export default function ReadingScreen({
                       checked={settings.colorTajweed || false}
                       onChange={(e) => onChangeSettings({ colorTajweed: e.target.checked })}
                     />
-                    <span className="text-[10px] font-bold">أحكام التجويد الملونة</span>
+                    <span className="text-[11px] sm:text-xs font-bold">أحكام التجويد الملونة</span>
                     <div className={`w-6 h-3.5 flex items-center rounded-full p-0.5 transition-colors ${
                       settings.colorTajweed 
                         ? theme === "navy-velvet" 
@@ -11172,13 +11184,13 @@ export default function ReadingScreen({
                           setTafsirModalBook("tafsir_muyassar");
                           fetchTafsirForModal(tafsirModalAyah, "tafsir_muyassar");
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                        className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center ${
                           tafsirModalBook === "tafsir_muyassar"
                             ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011a12] shadow-xs" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-xs" : isDark ? "bg-emerald-500 text-slate-950 shadow-xs" : "bg-emerald-600 text-white shadow-xs")
                             : "opacity-75 hover:opacity-100"
                         }`}
                       >
-                        <span style={{ fontSize: "11px" }}>الميسر</span>
+                        <span>الميسر</span>
                       </button>
 
                       <button
@@ -11187,13 +11199,13 @@ export default function ReadingScreen({
                           setTafsirModalBook("translation_hilali_khan");
                           fetchTafsirForModal(tafsirModalAyah, "translation_hilali_khan");
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                        className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center ${
                           tafsirModalBook === "translation_hilali_khan"
                             ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011a12] shadow-xs" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-xs" : isDark ? "bg-emerald-500 text-slate-950 shadow-xs" : "bg-emerald-600 text-white shadow-xs")
                             : "opacity-75 hover:opacity-100"
                         }`}
                       >
-                        <span style={{ fontSize: "11px" }}>الترجمة</span>
+                        <span>الترجمة</span>
                       </button>
 
                       <button
@@ -11202,13 +11214,13 @@ export default function ReadingScreen({
                           setTafsirModalBook("suraj_garib_quran");
                           fetchTafsirForModal(tafsirModalAyah, "suraj_garib_quran");
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                        className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center ${
                           tafsirModalBook === "suraj_garib_quran"
                             ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011a12] shadow-xs" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-xs" : isDark ? "bg-emerald-500 text-slate-950 shadow-xs" : "bg-emerald-600 text-white shadow-xs")
                             : "opacity-75 hover:opacity-100"
                         }`}
                       >
-                        <span style={{ fontSize: "11px" }}>الغريب</span>
+                        <span>الغريب</span>
                       </button>
                     </div>
 
@@ -11408,7 +11420,7 @@ export default function ReadingScreen({
                         : "bg-white/98 border-emerald-100 text-slate-800 shadow-emerald-100/30"
               }`}
             >
-              <div className="text-[10px] font-black px-1 pb-2 mb-2 border-b border-slate-200/20 dark:border-slate-800/20 text-slate-400 text-right">
+              <div className="text-xs font-black px-1 pb-2 mb-2 border-b border-slate-200/20 dark:border-slate-800/20 text-slate-400 text-right">
                 نوع العلامة (الفاصلة)
               </div>
               
@@ -11521,222 +11533,6 @@ export default function ReadingScreen({
             </motion.div>
           </div>
         )}
-
-        {/* Floating Ayah Long-Press Context Menu (قائمة عائمة عند الضغط مطولاً على الآية مكبرة بنسبة 100% مع أسماء العلامات) */}
-        <AnimatePresence>
-          {floatingAyahMenu && (
-            <div
-              id="floating-ayah-backdrop"
-              className="fixed inset-0 z-[450] select-none pointer-events-auto !bg-transparent"
-              style={{
-                WebkitTapHighlightColor: "transparent",
-                background: "transparent",
-                backgroundColor: "transparent",
-                backdropFilter: "none",
-                WebkitBackdropFilter: "none",
-              }}
-              onClick={(e) => {
-                // If the user just lifted their finger after triggering the long-press (within 400ms), do not close
-                if (Date.now() - menuOpenedAtRef.current < 400) {
-                  e.stopPropagation();
-                  return;
-                }
-                setFloatingAyahMenu(null);
-                setSelectedAyah(null);
-              }}
-              onTouchEnd={(e) => {
-                if (Date.now() - menuOpenedAtRef.current < 400) {
-                  e.stopPropagation();
-                  return;
-                }
-              }}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                if (Date.now() - menuOpenedAtRef.current < 400) {
-                  return;
-                }
-                setFloatingAyahMenu(null);
-                setSelectedAyah(null);
-              }}
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.85, y: -6 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.85, y: -6 }}
-                transition={{ duration: 0.15, ease: "easeOut" }}
-                onClick={(e) => e.stopPropagation()}
-                dir="rtl"
-                style={{
-                  position: "fixed",
-                  left: `${Math.max(10, Math.min(floatingAyahMenu.x - 185, window.innerWidth - 395))}px`,
-                  top: `${floatingAyahMenu.y > 170 ? Math.max(16, floatingAyahMenu.y - 110) : Math.min(window.innerHeight - 170, floatingAyahMenu.y + 25)}px`,
-                  boxShadow: "none",
-                }}
-                className={`rounded-3xl p-2.5 sm:p-3.5 shadow-none border backdrop-blur-xl flex flex-col gap-2.5 sm:gap-3 z-[460] select-none ${
-                  theme === "emerald-velvet"
-                    ? "bg-[#012519]/95 border-[#c5a85c]/45 text-[#FAF8F5]"
-                    : theme === "gold-velvet"
-                      ? "bg-[#FFFDF5]/95 border-[#c5a85c]/50 text-[#011c14]"
-                      : theme === "navy-velvet"
-                        ? "bg-white/95 border-[#3F63C6]/35 text-slate-900"
-                        : isDark
-                          ? "bg-slate-900/95 border-slate-700 text-slate-100"
-                          : "bg-white/95 border-emerald-200 text-slate-900"
-                }`}
-              >
-                {/* Main Action Icons Row: التفسير ، النسخ ، المشاركة ، العلامات ، الملاحظات */}
-                <div className="flex items-center gap-2.5 sm:gap-4 px-1 justify-center">
-                  {/* 1. Tafsir Al-Muyassar icon */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const ayahWithSurah = {
-                        ...floatingAyahMenu.ayah,
-                        surah: (floatingAyahMenu.ayah as any).surah || {
-                          number: floatingAyahMenu.surahNumber,
-                          name: floatingAyahMenu.surahName,
-                        },
-                      };
-                      setTafsirModalBook("tafsir_muyassar");
-                      setTafsirModalAyah(ayahWithSurah as Ayah);
-                      setFloatingAyahMenu(null);
-                    }}
-                    title="تفسير وخدمات الآية (الميسر • الترجمة • غريب الآية)"
-                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl transition-all cursor-pointer flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 active:scale-90"
-                  >
-                    <BookOpen size={28} className="sm:w-[34px] sm:h-[34px]" />
-                  </button>
-
-                  {/* 2. Copy icon */}
-                  <button
-                    type="button"
-                    onClick={handleFloatingCopyAyah}
-                    title="نسخ الآية"
-                    className={`w-12 h-12 sm:w-16 sm:h-16 rounded-2xl transition-all cursor-pointer flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 active:scale-90 ${
-                      floatingCopied ? "bg-emerald-500/20 text-emerald-500" : ""
-                    }`}
-                  >
-                    {floatingCopied ? (
-                      <Check size={28} className="sm:w-[34px] sm:h-[34px] text-emerald-500 stroke-[3px]" />
-                    ) : (
-                      <Copy size={28} className="sm:w-[34px] sm:h-[34px]" />
-                    )}
-                  </button>
-
-                  {/* 3. Share icon */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleOpenShareAyah(floatingAyahMenu.ayah);
-                      setFloatingAyahMenu(null);
-                    }}
-                    title="مشاركة الآية"
-                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl transition-all cursor-pointer flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 active:scale-90"
-                  >
-                    <Share2 size={28} className="sm:w-[34px] sm:h-[34px]" />
-                  </button>
-
-                  {/* 4. Bookmark / Tag icon (reveals markers list on click) */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFloatingAyahMenu(prev => prev ? { ...prev, showBookmarksList: !prev.showBookmarksList } : null);
-                    }}
-                    title="وضع علامة"
-                    className={`w-12 h-12 sm:w-16 sm:h-16 rounded-2xl transition-all cursor-pointer flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 active:scale-90 ${
-                      floatingAyahMenu.showBookmarksList
-                        ? (theme === "emerald-velvet" || theme === "gold-velvet" ? "bg-[#c5a85c]/25 text-[#c5a85c]" : "bg-emerald-500/20 text-emerald-500")
-                        : bookmarks.some(b => b.surahNumber === floatingAyahMenu.surahNumber && b.ayahNumber === floatingAyahMenu.ayah.numberInSurah)
-                          ? "text-amber-500"
-                          : ""
-                    }`}
-                  >
-                    <BookmarkIcon
-                      size={28}
-                      className={`sm:w-[34px] sm:h-[34px] ${bookmarks.some(b => b.surahNumber === floatingAyahMenu.surahNumber && b.ayahNumber === floatingAyahMenu.ayah.numberInSurah) ? "fill-current text-amber-500" : ""}`}
-                    />
-                  </button>
-
-                  {/* 5. Note & Tadabbur icon */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleOpenAyahNoteModal(floatingAyahMenu.ayah);
-                      setFloatingAyahMenu(null);
-                    }}
-                    title="كتابة ملاحظة وتدبر"
-                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl transition-all cursor-pointer flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 active:scale-90"
-                  >
-                    <FileText size={28} className="sm:w-[34px] sm:h-[34px]" />
-                  </button>
-                </div>
-
-                {/* Sub-row: Bookmarks / Markers List مع إظهار أسماء أنواع العلامات */}
-                {floatingAyahMenu.showBookmarksList && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="pt-2 mt-1 border-t border-current/15 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-1"
-                  >
-                    {[
-                      { id: "reading", name: "تلاوة", dot: "bg-red-500", ring: "ring-red-400", title: "علامة التلاوة" },
-                      { id: "memorization", name: "حفظ", dot: "bg-sky-400", ring: "ring-sky-300", title: "علامة الحفظ" },
-                      { id: "revision", name: "مراجعة", dot: "bg-emerald-400", ring: "ring-emerald-300", title: "علامة المراجعة" },
-                      { id: "contemplation", name: "تدبر", dot: "bg-purple-500", ring: "ring-purple-400", title: "علامة التدبر" }
-                    ].map((cat) => {
-                      const isCurrent = bookmarks.some(
-                        b => b.surahNumber === floatingAyahMenu.surahNumber &&
-                             b.ayahNumber === floatingAyahMenu.ayah.numberInSurah &&
-                             b.category === cat.id
-                      );
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => {
-                            if (isCurrent) {
-                              onToggleBookmark(floatingAyahMenu.surahNumber, floatingAyahMenu.surahName, floatingAyahMenu.ayah.numberInSurah);
-                            } else {
-                              onToggleBookmark(floatingAyahMenu.surahNumber, floatingAyahMenu.surahName, floatingAyahMenu.ayah.numberInSurah, cat.id as any);
-                            }
-                            setFloatingAyahMenu(null);
-                          }}
-                          title={cat.title}
-                          className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border transition-all cursor-pointer active:scale-95 ${
-                            isCurrent 
-                              ? `ring-2 ring-offset-1 ${cat.ring} border-current/35 bg-black/5 dark:bg-white/10 font-black` 
-                              : "border-current/15 hover:border-current/30 hover:bg-black/5 dark:hover:bg-white/5 font-bold"
-                          }`}
-                        >
-                          <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full shadow-md ${cat.dot} flex items-center justify-center shrink-0`}>
-                            {isCurrent && <Check size={12} className="text-white stroke-[3px]" />}
-                          </span>
-                          <span className="text-xs sm:text-sm">{cat.name}</span>
-                        </button>
-                      );
-                    })}
-
-                    {bookmarks.some(b => b.surahNumber === floatingAyahMenu.surahNumber && b.ayahNumber === floatingAyahMenu.ayah.numberInSurah) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onToggleBookmark(floatingAyahMenu.surahNumber, floatingAyahMenu.surahName, floatingAyahMenu.ayah.numberInSurah);
-                          setFloatingAyahMenu(null);
-                        }}
-                        title="حذف العلامة"
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-rose-500 hover:bg-rose-500/10 border border-rose-500/30 transition-all cursor-pointer active:scale-95"
-                      >
-                        <Trash2 size={16} />
-                        <span>حذف</span>
-                      </button>
-                    )}
-                  </motion.div>
-                )}
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
 
         {/* Ayah Note Drawer (ملاحظة على الآية) */}
         <AnimatePresence>

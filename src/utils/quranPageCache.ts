@@ -213,3 +213,35 @@ export async function saveCachedSurahAyahs(surahNumber: number, ayahs: any[]): P
   } catch {}
 }
 
+const pageAyahsMemoryCache = new Map<number, any[]>();
+
+export function getCachedPageAyahsSync(pageNumber: number): any[] | null {
+  if (pageAyahsMemoryCache.has(pageNumber)) {
+    return pageAyahsMemoryCache.get(pageNumber) || null;
+  }
+  try {
+    const raw = localStorage.getItem(`quran_cached_page_ayahs_${pageNumber}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        pageAyahsMemoryCache.set(pageNumber, parsed);
+        return parsed;
+      }
+    }
+  } catch {}
+  return null;
+}
+
+export async function getCachedPageAyahs(pageNumber: number): Promise<any[] | null> {
+  return getCachedPageAyahsSync(pageNumber);
+}
+
+export async function saveCachedPageAyahs(pageNumber: number, ayahs: any[]): Promise<void> {
+  if (!Array.isArray(ayahs) || ayahs.length === 0) return;
+  pageAyahsMemoryCache.set(pageNumber, ayahs);
+  try {
+    localStorage.setItem(`quran_cached_page_ayahs_${pageNumber}`, JSON.stringify(ayahs));
+  } catch {}
+}
+
+

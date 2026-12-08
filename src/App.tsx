@@ -815,7 +815,7 @@ export default function App() {
         <header 
           id="global-nav-header" 
           data-top-header="true"
-          className={`fixed top-0 left-0 right-0 w-full h-14 z-[200] shadow-md select-none transition-all duration-300 transform ${
+          className={`fixed top-0 left-0 right-0 w-full z-[200] shadow-md select-none transition-all duration-300 transform ${
             showBars ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
           } ${
             theme === "emerald-velvet"
@@ -829,9 +829,9 @@ export default function App() {
                     : "bg-gradient-to-l from-emerald-900 to-emerald-800 text-white"
           }`}
         >
-          <div className="w-full max-w-4xl mx-auto px-5 h-full flex items-center justify-between flex-row relative">
+          <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-full flex items-center justify-between flex-row relative gap-2">
             {/* Right side: Index button */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 id="header-index-btn"
                 onClick={() => {
@@ -839,7 +839,7 @@ export default function App() {
                   setIndexTab("surahs");
                   setActiveSurahNumber(null);
                 }}
-                className={`p-2 py-1.5 px-3 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 text-sm font-bold ${
+                className={`py-1.5 sm:py-2 px-2.5 sm:px-3.5 lg:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm lg:text-[15px] font-bold whitespace-nowrap shrink-0 ${
                   activeTab === "home" && activeSurahNumber === null
                     ? (theme === "emerald-velvet"
                         ? "bg-[#34d399] text-[#011c14] border border-[#34d399]"
@@ -862,7 +862,7 @@ export default function App() {
                 }`}
                 title={t.index}
               >
-                <List size={20} className={activeTab === "home" && activeSurahNumber === null ? (theme === "gold-velvet" ? "text-[#011c14]" : theme === "emerald-velvet" ? "text-[#011c14]" : theme === "navy-velvet" ? "text-white" : isDark ? "text-[#011a12]" : "text-white") : (theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? "text-[#8c6b23]" : isDark ? "text-emerald-300" : theme === "emerald-velvet" ? "text-[#34d399]" : "")} />
+                <List size={20} className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 shrink-0 ${activeTab === "home" && activeSurahNumber === null ? (theme === "gold-velvet" ? "text-[#011c14]" : theme === "emerald-velvet" ? "text-[#011c14]" : theme === "navy-velvet" ? "text-white" : isDark ? "text-[#011a12]" : "text-white") : (theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? "text-[#8c6b23]" : isDark ? "text-emerald-300" : theme === "emerald-velvet" ? "text-[#34d399]" : "")}`} />
                 <span>{t.index}</span>
               </button>
             </div>
@@ -871,11 +871,11 @@ export default function App() {
             <div className="flex-1" />
 
             {/* Left side: Library, Download, Theme toggle and Settings */}
-            <div className="flex items-center gap-2" dir={isRtl ? "rtl" : "ltr"}>
+            <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0" dir={isRtl ? "rtl" : "ltr"}>
               <button
                 id="header-library-btn"
                 onClick={handleOpenLibrary}
-                className={`p-2 py-1.5 px-3 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 text-sm font-bold ${
+                className={`py-1.5 sm:py-2 px-2.5 sm:px-3.5 lg:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm lg:text-[15px] font-bold whitespace-nowrap shrink-0 ${
                   activeTab === "home" && settings.pageMode === "continuous"
                     ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011c14] border border-[#34d399]" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border border-white/20" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black border border-[#c5a85c]" : isDark ? "bg-emerald-500 text-[#011a12] font-black border border-emerald-400" : "bg-white/20 text-white")
                     : (theme === "emerald-velvet"
@@ -890,14 +890,14 @@ export default function App() {
                 }`}
                 title={t.library}
               >
-                <BookOpenCheck size={20} className={activeTab === "home" && settings.pageMode === "continuous" ? (theme === "gold-velvet" ? "text-[#011c14]" : theme === "emerald-velvet" ? "text-[#011c14]" : theme === "navy-velvet" ? "text-white" : isDark ? "text-[#011a12]" : "text-white") : (theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? "text-[#8c6b23]" : isDark ? "text-emerald-300" : theme === "emerald-velvet" ? "text-[#34d399]" : "")} />
+                <BookOpenCheck size={20} className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 shrink-0 ${activeTab === "home" && settings.pageMode === "continuous" ? (theme === "gold-velvet" ? "text-[#011c14]" : theme === "emerald-velvet" ? "text-[#011c14]" : theme === "navy-velvet" ? "text-white" : isDark ? "text-[#011a12]" : "text-white") : (theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? "text-[#8c6b23]" : isDark ? "text-emerald-300" : theme === "emerald-velvet" ? "text-[#34d399]" : "")}`} />
                 <span>{t.library}</span>
               </button>
 
               <button
                 id="toggle-dark-mode-header-btn"
                 onClick={handleToggleDarkMode}
-                className={`p-2 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+                className={`p-2 sm:p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 ${
                   theme === "emerald-velvet"
                     ? "bg-[#011a12]/50 hover:bg-[#011a12] text-[#34d399] border border-[#10b981]/25"
                     : theme === "navy-velvet"
@@ -910,7 +910,7 @@ export default function App() {
                 }`}
                 title={isDark ? (isRtl ? "تفعيل الوضع المضيء" : "Enable Light Mode") : (isRtl ? "تفعيل الوضع الليلي" : "Enable Dark Mode")}
               >
-                {isDark ? <Sun size={20} className="text-emerald-300" /> : <Moon size={20} className={theme === "gold-velvet" ? "text-[#8c6b23]" : ""} />}
+                {isDark ? <Sun size={20} className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-emerald-300" /> : <Moon size={20} className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${theme === "gold-velvet" ? "text-[#8c6b23]" : ""}`} />}
               </button>
 
               {/* Download / Storage Page Icon - Right of Settings */}
@@ -923,7 +923,7 @@ export default function App() {
                     setActiveTab("storage");
                   }
                 }}
-                className={`p-2 py-1.5 px-3 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 text-sm font-bold ${
+                className={`py-1.5 sm:py-2 px-2 sm:px-3.5 lg:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm lg:text-[15px] font-bold whitespace-nowrap shrink-0 ${
                   activeTab === "storage"
                     ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011c14] border border-[#34d399]" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border border-white/20" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black border border-[#c5a85c]" : isDark ? "bg-emerald-500 text-[#011a12] font-black border border-emerald-400" : "bg-emerald-500 text-slate-950 font-bold")
                     : (theme === "emerald-velvet"
@@ -938,7 +938,7 @@ export default function App() {
                 }`}
                 title="إدارة التحميلات والتخزين"
               >
-                <Download size={20} className={activeTab === "storage" ? (theme === "emerald-velvet" ? "text-[#011c14]" : theme === "gold-velvet" ? "text-[#011c14]" : isDark ? "text-[#011a12]" : "text-slate-950") : (theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? "text-[#8c6b23]" : isDark ? "text-emerald-300" : theme === "emerald-velvet" ? "text-[#34d399]" : "text-emerald-300")} />
+                <Download size={20} className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 shrink-0 ${activeTab === "storage" ? (theme === "emerald-velvet" ? "text-[#011c14]" : theme === "gold-velvet" ? "text-[#011c14]" : isDark ? "text-[#011a12]" : "text-slate-950") : (theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? "text-[#8c6b23]" : isDark ? "text-emerald-300" : theme === "emerald-velvet" ? "text-[#34d399]" : "text-emerald-300")}`} />
                 <span className="hidden sm:inline">التحميلات</span>
               </button>
 
@@ -957,7 +957,7 @@ export default function App() {
                     }
                   }
                 }}
-                className={`p-2 py-1.5 px-3 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 text-sm font-bold ${
+                className={`py-1.5 sm:py-2 px-2.5 sm:px-3.5 lg:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm lg:text-[15px] font-bold whitespace-nowrap shrink-0 ${
                   activeTab === "settings"
                     ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011c14] border border-[#34d399]" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border border-white/20" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black border border-[#c5a85c]" : isDark ? "bg-emerald-500 text-[#011a12] font-black border border-emerald-400" : "bg-emerald-500 text-slate-950 font-bold")
                     : (theme === "emerald-velvet"
@@ -972,7 +972,7 @@ export default function App() {
                 }`}
                 title={t.settings}
               >
-                <Settings size={20} className={activeTab === "settings" ? (theme === "emerald-velvet" ? "text-[#011c14]" : theme === "gold-velvet" ? "text-[#011c14]" : isDark ? "text-[#011a12]" : "text-slate-950") : (theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? "text-[#8c6b23]" : isDark ? "text-emerald-300" : theme === "emerald-velvet" ? "text-[#34d399]" : "text-emerald-300")} />
+                <Settings size={20} className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 shrink-0 ${activeTab === "settings" ? (theme === "emerald-velvet" ? "text-[#011c14]" : theme === "gold-velvet" ? "text-[#011c14]" : isDark ? "text-[#011a12]" : "text-slate-950") : (theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? "text-[#8c6b23]" : isDark ? "text-emerald-300" : theme === "emerald-velvet" ? "text-[#34d399]" : "text-emerald-300")}`} />
                 <span>{t.settings}</span>
               </button>
             </div>
@@ -986,12 +986,12 @@ export default function App() {
         className={`flex-1 w-full mx-auto transition-all duration-300 ${
           activeTab === "home"
             ? "max-w-none px-0"
-            : "max-w-4xl px-2 sm:px-4"
+            : "max-w-6xl xl:max-w-7xl px-2 sm:px-5 lg:px-8"
         } ${
-          showBars ? "pb-12 md:pb-14" : "pb-2"
+          showBars ? "pb-16 md:pb-20 xl:pb-24" : "pb-2"
         } ${
           activeSurahNumber === null 
-            ? (showBars ? "pt-[64px] md:pt-[72px]" : "pt-6") 
+            ? (showBars ? "pt-[62px] md:pt-[74px] xl:pt-[82px]" : "pt-6") 
             : (activeTab !== "home" ? "pt-6 md:pt-8" : "")
         }`}
       >
@@ -1107,8 +1107,8 @@ export default function App() {
                         <div 
                           id="sheet-top-header"
                           data-top-header="true"
-                          className={`app-sheet-top-header px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0 transition-all duration-300 transform ${
-                            showBars ? "translate-y-0 opacity-100 max-h-16" : "-translate-y-full opacity-0 max-h-0 py-0 overflow-hidden pointer-events-none border-transparent"
+                          className={`app-sheet-top-header px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 border-b flex items-center justify-between gap-2 sm:gap-4 shrink-0 transition-all duration-300 transform ${
+                            showBars ? "translate-y-0 opacity-100 max-h-20" : "-translate-y-full opacity-0 max-h-0 py-0 overflow-hidden pointer-events-none border-transparent"
                           } ${
                           theme === "emerald-velvet"
                             ? "bg-[#012519] border-[#10b981]/30 text-[#FAF8F5]"
@@ -1121,13 +1121,13 @@ export default function App() {
                             : "bg-emerald-900 border-emerald-800 text-white"
                         }`}>
                           {/* Title & Icon */}
-                          <div className="flex items-center gap-2 font-bold text-sm sm:text-base">
-                            {activeTab === "recitation" && <Headphones size={20} className={theme === "emerald-velvet" ? "text-[#34d399] shrink-0" : theme === "gold-velvet" ? "text-[#c5a85c] shrink-0" : isDark ? "text-emerald-300 shrink-0" : "text-emerald-400 shrink-0"} />}
-                            {activeTab === "khatmah" && <Calendar size={20} className={theme === "emerald-velvet" ? "text-[#34d399] shrink-0" : theme === "gold-velvet" ? "text-[#c5a85c] shrink-0" : isDark ? "text-emerald-300 shrink-0" : "text-amber-400 shrink-0"} />}
-                            {activeTab === "favorites" && <BookmarkIcon size={20} className={theme === "emerald-velvet" ? "text-[#34d399] shrink-0" : theme === "gold-velvet" ? "text-[#c5a85c] shrink-0" : isDark ? "text-emerald-300 shrink-0" : "text-emerald-400 shrink-0"} />}
-                            {activeTab === "storage" && <Download size={20} className={theme === "emerald-velvet" ? "text-[#34d399] shrink-0" : theme === "gold-velvet" ? "text-[#c5a85c] shrink-0" : isDark ? "text-emerald-300 shrink-0" : "text-[#34d399] shrink-0"} />}
-                            {activeTab === "settings" && <Settings size={20} className={theme === "emerald-velvet" ? "text-[#34d399] shrink-0" : theme === "gold-velvet" ? "text-[#c5a85c] shrink-0" : isDark ? "text-emerald-300 shrink-0" : "text-emerald-400 shrink-0"} />}
-                            {activeTab === "share" && <Share2 size={20} className={theme === "emerald-velvet" ? "text-[#34d399] shrink-0" : theme === "gold-velvet" ? "text-[#c5a85c] shrink-0" : isDark ? "text-emerald-300 shrink-0" : "text-emerald-400 shrink-0"} />}
+                          <div className="flex items-center gap-2 sm:gap-2.5 font-bold text-sm sm:text-base lg:text-lg whitespace-nowrap shrink-0">
+                            {activeTab === "recitation" && <Headphones size={20} className={`w-5 h-5 lg:w-6 lg:h-6 shrink-0 ${theme === "emerald-velvet" ? "text-[#34d399]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-400"}`} />}
+                            {activeTab === "khatmah" && <Calendar size={20} className={`w-5 h-5 lg:w-6 lg:h-6 shrink-0 ${theme === "emerald-velvet" ? "text-[#34d399]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-amber-400"}`} />}
+                            {activeTab === "favorites" && <BookmarkIcon size={20} className={`w-5 h-5 lg:w-6 lg:h-6 shrink-0 ${theme === "emerald-velvet" ? "text-[#34d399]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-400"}`} />}
+                            {activeTab === "storage" && <Download size={20} className={`w-5 h-5 lg:w-6 lg:h-6 shrink-0 ${theme === "emerald-velvet" ? "text-[#34d399]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-[#34d399]"}`} />}
+                            {activeTab === "settings" && <Settings size={20} className={`w-5 h-5 lg:w-6 lg:h-6 shrink-0 ${theme === "emerald-velvet" ? "text-[#34d399]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-400"}`} />}
+                            {activeTab === "share" && <Share2 size={20} className={`w-5 h-5 lg:w-6 lg:h-6 shrink-0 ${theme === "emerald-velvet" ? "text-[#34d399]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-400"}`} />}
                             <span className="truncate">
                               {activeTab === "recitation" && "التلاوة"}
                               {activeTab === "khatmah" && "الختمة"}
@@ -1139,7 +1139,7 @@ export default function App() {
                           </div>
 
                           {/* Navigation Pills inside Full Screen View */}
-                          <div className={`hidden sm:flex items-center gap-1 p-1 rounded-xl text-xs ${
+                          <div className={`hidden sm:flex items-center gap-1 lg:gap-1.5 p-1 lg:p-1.5 rounded-xl text-xs sm:text-sm lg:text-[15px] whitespace-nowrap ${
                             theme === "emerald-velvet"
                               ? "bg-[#011a12] border border-[#10b981]/30 text-[#FAF8F5]"
                               : isDark
@@ -1148,7 +1148,7 @@ export default function App() {
                           }`}>
                             <button
                               onClick={() => setActiveTab("recitation")}
-                              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                              className={`px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap shrink-0 ${
                                 activeTab === "recitation"
                                   ? (theme === "emerald-velvet" ? "bg-[#10b981] text-[#011c14] font-bold" : "bg-emerald-600 text-white font-bold")
                                   : "opacity-70 hover:opacity-100"
@@ -1158,7 +1158,7 @@ export default function App() {
                             </button>
                             <button
                               onClick={() => setActiveTab("khatmah")}
-                              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                              className={`px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap shrink-0 ${
                                 activeTab === "khatmah"
                                   ? (theme === "emerald-velvet" ? "bg-[#10b981] text-[#011c14] font-bold" : "bg-emerald-600 text-white font-bold")
                                   : "opacity-70 hover:opacity-100"
@@ -1168,7 +1168,7 @@ export default function App() {
                             </button>
                             <button
                               onClick={() => setActiveTab("favorites")}
-                              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                              className={`px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap shrink-0 ${
                                 activeTab === "favorites"
                                   ? (theme === "emerald-velvet" ? "bg-[#10b981] text-[#011c14] font-bold" : "bg-emerald-600 text-white font-bold")
                                   : "opacity-70 hover:opacity-100"
@@ -1178,7 +1178,7 @@ export default function App() {
                             </button>
                             <button
                               onClick={() => setActiveTab("storage")}
-                              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                              className={`px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap shrink-0 ${
                                 activeTab === "storage"
                                   ? (theme === "emerald-velvet" ? "bg-[#10b981] text-[#011c14] font-bold" : "bg-emerald-600 text-white font-bold")
                                   : "opacity-70 hover:opacity-100"
@@ -1188,7 +1188,7 @@ export default function App() {
                             </button>
                             <button
                               onClick={() => handleOpenShareAyah()}
-                              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                              className={`px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap shrink-0 ${
                                 activeTab === "share"
                                   ? (theme === "emerald-velvet" ? "bg-[#10b981] text-[#011c14] font-bold" : "bg-emerald-600 text-white font-bold")
                                   : "opacity-70 hover:opacity-100"
@@ -1198,7 +1198,7 @@ export default function App() {
                             </button>
                             <button
                               onClick={() => setActiveTab("settings")}
-                              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                              className={`px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap shrink-0 ${
                                 activeTab === "settings"
                                   ? (theme === "emerald-velvet" ? "bg-[#10b981] text-[#011c14] font-bold" : "bg-emerald-600 text-white font-bold")
                                   : "opacity-70 hover:opacity-100"
@@ -1211,10 +1211,10 @@ export default function App() {
                           {/* Close Button */}
                           <button
                             onClick={() => setActiveTab("home")}
-                            className="p-1.5 rounded-xl transition cursor-pointer bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-500 dark:text-red-400 flex items-center justify-center hover:scale-105 active:scale-95"
+                            className="p-2 rounded-xl transition cursor-pointer bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-500 dark:text-red-400 flex items-center justify-center hover:scale-105 active:scale-95 shrink-0"
                             title="إغلاق و العودة للمصحف"
                           >
-                            <X size={20} className="text-red-500 dark:text-red-400 stroke-[2.5px]" />
+                            <X size={20} className="w-5 h-5 lg:w-6 lg:h-6 text-red-500 dark:text-red-400 stroke-[2.5px]" />
                           </button>
                         </div>
 
@@ -1317,18 +1317,18 @@ export default function App() {
                   : "bg-white/95 border-slate-200 text-slate-800"
         }`}
       >
-        <div className="w-full max-w-4xl mx-auto flex items-center justify-around text-center select-none text-[10px] font-bold px-4 py-1.5">
+        <div className="w-full max-w-5xl xl:max-w-6xl mx-auto flex items-center justify-around text-center select-none text-[10.5px] sm:text-xs md:text-sm lg:text-[15px] font-bold px-2 sm:px-6 lg:px-8 py-1.5 sm:py-2">
           {/* 1. home (Catalog/Reading) */}
           <button
             id="nav-tab-home"
             onClick={handleOpenMushaf}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-0.5 transition-colors cursor-pointer ${
+            className={`flex-1 flex flex-col items-center gap-0.5 sm:gap-1 py-0.5 sm:py-1 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === "home" && settings.pageMode !== "continuous" && activeSurahNumber !== null
                 ? (theme === "emerald-velvet" ? "text-[#34d399] font-black" : theme === "navy-velvet" ? "text-[#3F63C6] font-black" : theme === "gold-velvet" ? "text-[#c5a85c] font-black" : isDark ? "text-emerald-300 font-black" : "text-emerald-500 font-bold")
                 : (theme === "emerald-velvet" ? "text-[#FAF8F5]/60 hover:text-[#FAF8F5]" : isDark ? "text-slate-400 hover:text-emerald-300" : "text-slate-400 hover:text-slate-600")
             }`}
           >
-            <BookOpen size={18} className={activeTab === "home" && settings.pageMode !== "continuous" && activeSurahNumber !== null ? "stroke-[2.5px]" : "stroke-[1.8px]"} />
+            <BookOpen size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-[26px] lg:h-[26px] ${activeTab === "home" && settings.pageMode !== "continuous" && activeSurahNumber !== null ? "stroke-[2.5px]" : "stroke-[1.8px]"}`} />
             <span>{t.mushaf}</span>
           </button>
 
@@ -1336,13 +1336,13 @@ export default function App() {
           <button
             id="nav-tab-tafsir"
             onClick={handleOpenLibrary}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-0.5 transition-colors cursor-pointer ${
+            className={`flex-1 flex flex-col items-center gap-0.5 sm:gap-1 py-0.5 sm:py-1 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === "home" && settings.pageMode === "continuous"
                 ? (theme === "emerald-velvet" ? "text-[#34d399] font-black" : theme === "navy-velvet" ? "text-[#3F63C6] font-black" : theme === "gold-velvet" ? "text-[#c5a85c] font-black" : isDark ? "text-emerald-300 font-black" : "text-emerald-500 font-bold")
                 : (theme === "emerald-velvet" ? "text-[#FAF8F5]/60 hover:text-[#FAF8F5]" : isDark ? "text-slate-400 hover:text-emerald-300" : "text-slate-400 hover:text-slate-600")
             }`}
           >
-            <Library size={18} className={activeTab === "home" && settings.pageMode === "continuous" ? "stroke-[2.5px]" : "stroke-[1.8px]"} />
+            <Library size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-[26px] lg:h-[26px] ${activeTab === "home" && settings.pageMode === "continuous" ? "stroke-[2.5px]" : "stroke-[1.8px]"}`} />
             <span>{t.tafsirs}</span>
           </button>
 
@@ -1356,7 +1356,7 @@ export default function App() {
                 setActiveTab("recitation");
               }
             }}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-0.5 transition-colors cursor-pointer relative ${
+            className={`flex-1 flex flex-col items-center gap-0.5 sm:gap-1 py-0.5 sm:py-1 transition-colors cursor-pointer relative whitespace-nowrap ${
               activeTab === "recitation"
                 ? (theme === "emerald-velvet" ? "text-[#34d399] font-black" : theme === "navy-velvet" ? "text-[#3F63C6] font-black" : theme === "gold-velvet" ? "text-[#c5a85c] font-black" : isDark ? "text-emerald-300 font-black" : "text-emerald-500 font-bold")
                 : (theme === "emerald-velvet" ? "text-[#FAF8F5]/60 hover:text-[#FAF8F5]" : isDark ? "text-slate-400 hover:text-emerald-300" : "text-slate-400 hover:text-slate-600")
@@ -1365,12 +1365,12 @@ export default function App() {
             <div className="relative flex items-center justify-center">
               <Headphones 
                 size={18} 
-                className={activeTab === "recitation" ? "stroke-[2.5px]" : "stroke-[1.8px]"} 
+                className={`w-[18px] h-[18px] sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-[26px] lg:h-[26px] ${activeTab === "recitation" ? "stroke-[2.5px]" : "stroke-[1.8px]"}`} 
               />
               {playbackSync?.isPlaying && (
-                <span className="absolute -top-1 -right-1 flex h-1.5 w-1.5">
+                <span className="absolute -top-1 -right-1 flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
               )}
             </div>
@@ -1387,13 +1387,13 @@ export default function App() {
                 setActiveTab("khatmah");
               }
             }}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-0.5 transition-colors cursor-pointer ${
+            className={`flex-1 flex flex-col items-center gap-0.5 sm:gap-1 py-0.5 sm:py-1 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === "khatmah"
                 ? (theme === "emerald-velvet" ? "text-[#34d399] font-black" : theme === "navy-velvet" ? "text-[#3F63C6] font-black" : theme === "gold-velvet" ? "text-[#c5a85c] font-black" : isDark ? "text-emerald-300 font-black" : "text-emerald-500 font-bold")
                 : (theme === "emerald-velvet" ? "text-[#FAF8F5]/60 hover:text-[#FAF8F5]" : isDark ? "text-slate-400 hover:text-emerald-300" : "text-slate-400 hover:text-slate-600")
             }`}
           >
-            <Calendar size={18} className={activeTab === "khatmah" ? "stroke-[2.5px]" : "stroke-[1.8px]"} />
+            <Calendar size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-[26px] lg:h-[26px] ${activeTab === "khatmah" ? "stroke-[2.5px]" : "stroke-[1.8px]"}`} />
             <span>{t.khatmah}</span>
           </button>
 
@@ -1407,7 +1407,7 @@ export default function App() {
                 setActiveTab("favorites");
               }
             }}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-0.5 transition-colors cursor-pointer relative ${
+            className={`flex-1 flex flex-col items-center gap-0.5 sm:gap-1 py-0.5 sm:py-1 transition-colors cursor-pointer relative whitespace-nowrap ${
               activeTab === "favorites"
                 ? (theme === "emerald-velvet" ? "text-[#34d399] font-black" : theme === "navy-velvet" ? "text-[#3F63C6] font-black" : theme === "gold-velvet" ? "text-[#c5a85c] font-black" : isDark ? "text-emerald-300 font-black" : "text-emerald-500 font-bold")
                 : (theme === "emerald-velvet" ? "text-[#FAF8F5]/60 hover:text-[#FAF8F5]" : isDark ? "text-slate-400 hover:text-emerald-300" : "text-slate-400 hover:text-slate-600")
@@ -1415,7 +1415,7 @@ export default function App() {
           >
             <BookmarkIcon 
               size={18} 
-              className={`${
+              className={`w-[18px] h-[18px] sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-[26px] lg:h-[26px] ${
                 activeTab === "favorites"
                   ? (theme === "emerald-velvet" ? "stroke-[2.5px] text-[#34d399]" : theme === "navy-velvet" ? "stroke-[2.5px] text-[#3F63C6]" : theme === "gold-velvet" ? "stroke-[2.5px] text-[#c5a85c]" : isDark ? "stroke-[2.5px] text-emerald-300" : "stroke-[2.5px] fill-emerald-500/20 text-emerald-500")
                   : "stroke-[1.8px]"
@@ -1423,7 +1423,7 @@ export default function App() {
             />
             <span>{t.bookmarks}</span>
             {bookmarks.length > 0 && (
-              <span className={`absolute top-0.5 right-1 md:right-2 flex h-3 w-3 rounded-full text-[7px] items-center justify-center font-bold shadow-xs ${
+              <span className={`absolute top-0.5 right-1 md:right-3 lg:right-5 flex h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-full text-[8px] sm:text-[10px] items-center justify-center font-bold shadow-xs ${
                 theme === "emerald-velvet" ? "bg-[#10b981] text-[#011c14]" : isDark ? "bg-emerald-500 text-[#011a12]" : "bg-emerald-500 text-white"
               }`}>
                 {bookmarks.length}
@@ -1443,13 +1443,13 @@ export default function App() {
               }
             }}
             title={t.shareAyah}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-0.5 transition-colors cursor-pointer ${
+            className={`flex-1 flex flex-col items-center gap-0.5 sm:gap-1 py-0.5 sm:py-1 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === "share"
                 ? (theme === "emerald-velvet" ? "text-[#34d399] font-black" : theme === "navy-velvet" ? "text-[#3F63C6] font-black" : theme === "gold-velvet" ? "text-[#c5a85c] font-black" : isDark ? "text-emerald-300 font-black" : "text-emerald-500 font-bold")
                 : (theme === "emerald-velvet" ? "text-[#FAF8F5]/60 hover:text-[#FAF8F5]" : isDark ? "text-slate-400 hover:text-emerald-300" : "text-slate-400 hover:text-slate-600")
             }`}
           >
-            <Share2 size={18} className={activeTab === "share" ? "stroke-[2.5px]" : "stroke-[1.8px]"} />
+            <Share2 size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-[26px] lg:h-[26px] ${activeTab === "share" ? "stroke-[2.5px]" : "stroke-[1.8px]"}`} />
             <span>{t.shareAyah}</span>
           </button>
         </div>

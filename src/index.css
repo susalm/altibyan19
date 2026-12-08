@@ -197,30 +197,68 @@
   --font-serif: "Amiri", "Amiri Naskh", "Noto Naskh Arabic", serif;
   --font-mono: "JetBrains Mono", "Courier New", monospace;
 
-  --text-xxs: 10px;
-  --text-xs: 10px;
-  --text-sm: 10px;
-  --text-base: 10px;
-  --text-md: 10px;
+  --text-xxs: clamp(10px, 0.58rem + 0.22vw, 13px);
+  --text-xs: clamp(11px, 0.65rem + 0.26vw, 14px);
+  --text-sm: clamp(12px, 0.72rem + 0.3vw, 15.5px);
+  --text-base: clamp(13px, 0.78rem + 0.35vw, 17px);
+  --text-md: clamp(14px, 0.85rem + 0.38vw, 18.5px);
 }
 
-/* خطوط التطبيق المعتمدة: بخط القاهرة، متناسبة ومرنة مع كافة أحجام الشاشات وخاصة الصغيرة */
+/* خطوط التطبيق المعتمدة: بخط القاهرة، متناسبة ومرنة مع كافة أحجام الشاشات الصغيرة والكبيرة */
+:root {
+  --header-height: 54px;
+  --ui-control-text-size: clamp(11.5px, 0.68rem + 0.25vw, 15px);
+  --ui-header-text-size: clamp(11.5px, 0.7rem + 0.28vw, 15.5px);
+  --ui-bottom-text-size: clamp(10px, 0.62rem + 0.25vw, 14.5px);
+  --ui-subtext-size: clamp(11px, 0.66rem + 0.24vw, 14.5px);
+}
+
 html {
-  font-size: clamp(9px, 0.55rem + 0.35vw, 11.5px);
+  font-size: 13px;
 }
 @media (max-width: 360px) {
   html {
-    font-size: 8.5px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 640px) {
+  :root {
+    --header-height: 60px;
+  }
+  html {
+    font-size: 14.5px;
   }
 }
 @media (min-width: 768px) {
+  :root {
+    --header-height: 64px;
+  }
   html {
-    font-size: 10.5px;
+    font-size: 15.5px;
   }
 }
-@media (min-width: 1280px) {
+@media (min-width: 1024px) {
+  :root {
+    --header-height: 68px;
+  }
   html {
-    font-size: 11.5px;
+    font-size: 16px;
+  }
+}
+@media (min-width: 1440px) {
+  :root {
+    --header-height: 74px;
+  }
+  html {
+    font-size: 17px;
+  }
+}
+@media (min-width: 1800px) {
+  :root {
+    --header-height: 78px;
+  }
+  html {
+    font-size: 18px;
   }
 }
 
@@ -236,25 +274,26 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-body, #root {
-  font-family: "Cairo", sans-serif;
-  font-size: 10px;
-  font-weight: 400;
+@layer base {
+  body, #root {
+    font-family: "Cairo", sans-serif;
+    font-size: var(--ui-control-text-size);
+    font-weight: 400;
+  }
+
+  input, button, select, textarea, label, option {
+    font-family: "Cairo", sans-serif;
+    font-weight: 400;
+  }
 }
 
-input, button, select, textarea, label, option {
-  font-family: "Cairo", sans-serif;
-  font-size: 10px;
-  font-weight: 400;
-}
-
-/* تناسب خطوط التوضيحات والشروحات مع كافة الشاشات وخاصة الصغيرة */
+/* تناسب خطوط التوضيحات والشروحات مع كافة الشاشات */
 .explanation-text,
 [data-explanation],
 .text-explanation,
 .badge-explanation {
-  font-size: 10px;
-  line-height: 1.45;
+  font-size: var(--ui-subtext-size);
+  line-height: 1.5;
   word-break: break-word;
 }
 
@@ -768,13 +807,19 @@ body {
 /* Support iOS & Android standalone, safe area insets, and system navigation bar controls */
 #global-nav-header, #reading-header {
   padding-top: env(safe-area-inset-top, 0px);
-  height: calc(3.5rem + env(safe-area-inset-top, 0px));
+  height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
 }
 
 #floating-bottom-menu {
   /* Extra bottom padding to stay clearly elevated above on-screen system navigation buttons (Back/Home/Recents) */
-  padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important;
   box-sizing: content-box !important;
+}
+
+@media (min-width: 768px) {
+  #floating-bottom-menu {
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
+  }
 }
 
 #floating-recitation-bar {
@@ -795,168 +840,70 @@ body:has(#index-screen-root) #library-scroll-to-top-button,
   opacity: 0 !important;
 }
 
-/* توحيد حجم الخط العام 10px لعناوين الأيقونات والحقول والهيدر العلوي وعناصر واجهة التطبيق */
-[data-top-header="true"],
-[data-top-header="true"] button,
-[data-top-header="true"] span,
-[data-top-header="true"] h1,
-[data-top-header="true"] h2,
-[data-top-header="true"] h3,
-[data-top-header="true"] p,
-#global-nav-header button,
-#global-nav-header span,
-#reading-header button,
-#reading-header span,
-#sheet-top-header button,
-#sheet-top-header span,
-#recitation-header h2,
-#recitation-header h3,
-#recitation-header p,
-#recitation-header button,
-#recitation-header span,
-#khatmah-title-card h2,
-#khatmah-title-card p,
-#khatmah-title-card button,
-#khatmah-title-card span,
-#favorites-header h2,
-#favorites-header p,
-#favorites-header button,
-#favorites-header span,
-#chat-header-action button,
-#chat-header-action span,
-#chat-header-action h2,
-#chat-header-action p,
-#floating-bottom-menu button,
-#floating-bottom-menu button > span:first-of-type,
-#index-tabs button,
-#index-tabs button span,
-#unified-service-drawer > div:first-child button,
-#unified-service-drawer > div:first-child button > span {
-  font-size: 10px;
+/* Responsive adaptive scaling for headers, icons, and UI chrome across all screen sizes */
+[data-top-header="true"] svg.lucide {
+  width: clamp(16px, 1.05rem + 0.35vw, 24px);
+  height: clamp(16px, 1.05rem + 0.35vw, 24px);
 }
 
-#settings-screen-root h2,
-#settings-screen-root h3,
-#settings-screen-root h4,
-#settings-screen-root p,
-#settings-screen-root span,
-#settings-screen-root button,
-#settings-screen-root input,
-#settings-screen-root select,
-#settings-screen-root textarea,
-#settings-screen-root label,
-#storage-screen-root h2,
-#storage-screen-root h3,
-#storage-screen-root h4,
-#storage-screen-root p,
-#storage-screen-root span,
-#storage-screen-root button,
-#storage-screen-root input,
-#storage-screen-root select,
-#storage-screen-root label,
-#recitation-screen-root h2,
-#recitation-screen-root h3,
-#recitation-screen-root h4,
-#recitation-screen-root p,
-#recitation-screen-root span:not(.font-quran):not(.font-uthmanic):not([data-quran-text]),
-#recitation-screen-root button,
-#recitation-screen-root input,
-#recitation-screen-root select,
-#recitation-screen-root label,
-#khatmah-screen-root h2,
-#khatmah-screen-root h3,
-#khatmah-screen-root h4,
-#khatmah-screen-root p,
-#khatmah-screen-root span:not(.text-xl):not(.text-2xl):not(.font-quran):not(.font-uthmanic),
-#khatmah-screen-root button,
-#khatmah-screen-root input,
-#khatmah-screen-root select,
-#khatmah-screen-root label,
-#favorites-screen-root h2,
-#favorites-screen-root h3,
-#favorites-screen-root h4,
-#favorites-screen-root p,
-#favorites-screen-root span:not(.font-quran):not(.font-uthmanic):not([data-quran-text]),
-#favorites-screen-root button,
-#favorites-screen-root input,
-#favorites-screen-root select,
-#index-screen-root #search-container input,
-#index-screen-root #sub-filters-container button {
-  font-size: 10px;
+#floating-bottom-menu svg.lucide {
+  width: clamp(18px, 1.1rem + 0.4vw, 26px);
+  height: clamp(18px, 1.1rem + 0.4vw, 26px);
 }
 
-div:nth-of-type(2) > div#unified-service-drawer:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div#index-screen-root:nth-of-type(1) > div#index-list-container:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1) {
-  font-size: 40px;
+#library-services-tab-strip svg.lucide {
+  width: clamp(15px, 0.9rem + 0.25vw, 20px);
+  height: clamp(15px, 0.9rem + 0.25vw, 20px);
 }
 
-div:nth-of-type(2) > div#unified-service-drawer:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div#index-screen-root:nth-of-type(1) > div#index-list-container:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) {
-  height: 45px;
+#unified-service-drawer > div:first-child svg.lucide {
+  width: clamp(15px, 0.95rem + 0.3vw, 21px);
+  height: clamp(15px, 0.95rem + 0.3vw, 21px);
 }
 
-div:nth-of-type(2) > div#unified-service-drawer:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div#index-screen-root:nth-of-type(1) > div#index-list-container:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) {
-  height: 52px;
+/* Responsive scaling for Mushaf page header & footer frames on tablets, laptops, and large monitors */
+#mushaf-svg-header-frame {
+  width: 100%;
+  max-width: 100%;
+  min-height: clamp(35.25px, 2.2rem + 0.9vw, 52px);
+  height: auto;
 }
 
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > main#app-viewport:nth-of-type(1) > div#tab-view-home:nth-of-type(1) > div#reading-screen-root:nth-of-type(1) > div#reading-canvas:nth-of-type(2) > div:nth-of-type(1) > div#mushaf-continuous-canvas:nth-of-type(1) > div#library-services-horizontal-bar:nth-of-type(2) > div#library-services-tab-strip:nth-of-type(3) {
-  font-size: 9px;
+#mushaf-svg-header-frame > div {
+  min-height: clamp(28.75px, 1.85rem + 0.7vw, 44px);
+  height: auto;
 }
 
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > main#app-viewport:nth-of-type(1) > div#tab-view-home:nth-of-type(1) > div#reading-screen-root:nth-of-type(1) > div#reading-canvas:nth-of-type(2) > div:nth-of-type(1) > div#mushaf-continuous-canvas:nth-of-type(1) > div#library-services-horizontal-bar:nth-of-type(2) > div#floating-surah-ayah-picker:nth-of-type(1) {
-  font-size: 9px;
+#mushaf-svg-header-frame .juz-header-glyph {
+  font-size: clamp(22px, 1.4rem + 0.65vw, 34px);
 }
 
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > nav#floating-bottom-menu:nth-of-type(1) > div:nth-of-type(1) > button#nav-tab-home:nth-of-type(1) > span:nth-of-type(1),
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > nav#floating-bottom-menu:nth-of-type(1) > div:nth-of-type(1) > button#nav-tab-tafsir:nth-of-type(2) > span:nth-of-type(1),
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > nav#floating-bottom-menu:nth-of-type(1) > div:nth-of-type(1) > button#nav-tab-recitation:nth-of-type(3) > span:nth-of-type(1),
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > nav#floating-bottom-menu:nth-of-type(1) > div:nth-of-type(1) > button#nav-tab-khatmah:nth-of-type(4) > span:nth-of-type(1),
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > nav#floating-bottom-menu:nth-of-type(1) > div:nth-of-type(1) > button#nav-tab-favorites:nth-of-type(5) > span:nth-of-type(1),
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > nav#floating-bottom-menu:nth-of-type(1) > div:nth-of-type(1) > button#nav-tab-share-ayah:nth-of-type(6) > span:nth-of-type(1) {
-  font-size: 10px;
+#mushaf-svg-header-frame .quarter-name-text {
+  font-size: clamp(9.5px, 0.6rem + 0.3vw, 15px);
 }
 
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > main#app-viewport:nth-of-type(1) > div#tab-view-home:nth-of-type(1) > div#reading-screen-root:nth-of-type(1) > div#reading-canvas:nth-of-type(2) > div:nth-of-type(1) > div#mushaf-continuous-canvas:nth-of-type(1) > div#library-services-horizontal-bar:nth-of-type(2) > div#library-services-tab-strip:nth-of-type(3) button,
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > main#app-viewport:nth-of-type(1) > div#tab-view-home:nth-of-type(1) > div#reading-screen-root:nth-of-type(1) > div#reading-canvas:nth-of-type(2) > div:nth-of-type(1) > div#mushaf-continuous-canvas:nth-of-type(1) > div#library-services-horizontal-bar:nth-of-type(2) > div#library-services-tab-strip:nth-of-type(3) button span {
-  font-size: 9px;
+#mushaf-svg-header-frame .hizb-number-text {
+  font-size: clamp(13.5px, 0.85rem + 0.35vw, 20px);
 }
 
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > main#app-viewport:nth-of-type(1) > div#tab-view-home:nth-of-type(1) > div#reading-screen-root:nth-of-type(1) > div#reading-canvas:nth-of-type(2) > div:nth-of-type(1) > div#mushaf-continuous-canvas:nth-of-type(1) > div#library-services-horizontal-bar:nth-of-type(2) > div#floating-surah-ayah-picker:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > select:nth-of-type(1) {
-  font-size: 9px;
+#mushaf-svg-header-frame .surah-header-glyph {
+  font-size: clamp(12px, 0.8rem + 0.4vw, 20px);
 }
 
-div:nth-of-type(2) > div#unified-service-drawer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) {
-  font-size: 10px;
+#mushaf-svg-footer-frame,
+.mushaf-svg-footer-frame {
+  width: 100%;
+  max-width: 100%;
+  min-height: clamp(35px, 2.2rem + 0.9vw, 52px);
+  height: auto;
 }
 
-div:nth-of-type(2) > div#unified-service-drawer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1) {
-  font-size: 10px;
+#mushaf-svg-footer-frame .mushaf-footer-page-num,
+.mushaf-svg-footer-frame .mushaf-footer-page-num {
+  font-size: clamp(16px, 1rem + 0.45vw, 24px);
 }
 
-div:nth-of-type(2) > div#unified-service-drawer:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div#index-screen-root:nth-of-type(1) > div#index-list-container:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div#quarter-row-2:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > p:nth-of-type(1) {
-  font-size: 11px;
-}
-
-div:nth-of-type(2) > div#unified-service-drawer:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div#index-screen-root:nth-of-type(1) > div#index-list-container:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div#quarter-row-1:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > p:nth-of-type(1) {
-  font-size: 11px;
-}
-
-div:nth-of-type(2) > div#unified-service-drawer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(2) > span:nth-of-type(1),
-div:nth-of-type(2) > div#unified-service-drawer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(3) > span:nth-of-type(1),
-div#root:nth-of-type(1) > div#app-wrapper-frame:nth-of-type(1) > main#app-viewport:nth-of-type(1) > div#tab-view-home:nth-of-type(1) > div#reading-screen-root:nth-of-type(1) > div#reading-header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button#btn-back-to-index:nth-of-type(1) > span:nth-of-type(1) {
-  font-size: 10px;
-}
-
-div:nth-of-type(3) > div:nth-of-type(2) > div#recitation-screen-root:nth-of-type(1) > div#recitation-header:nth-of-type(1) > div:nth-of-type(2) > button#tab-recitation-controls:nth-of-type(1) > span:nth-of-type(1),
-div:nth-of-type(3) > div:nth-of-type(2) > div#recitation-screen-root:nth-of-type(1) > div#recitation-header:nth-of-type(1) > div:nth-of-type(2) > button#tab-recitation-downloads:nth-of-type(3) > span:nth-of-type(1),
-div:nth-of-type(3) > div:nth-of-type(2) > div#recitation-screen-root:nth-of-type(1) > div#recitation-header:nth-of-type(1) > div:nth-of-type(2) > button#tab-recitation-reciters-list:nth-of-type(2) > span:nth-of-type(1),
-div:nth-of-type(3) > div:nth-of-type(2) > div#recitation-screen-root:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1),
-div:nth-of-type(3) > div:nth-of-type(2) > div#recitation-screen-root:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(2) > span:nth-of-type(1),
-div:nth-of-type(3) > div:nth-of-type(2) > div#recitation-screen-root:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > button:nth-of-type(1) > span:nth-of-type(1),
-div:nth-of-type(3) > div:nth-of-type(2) > div#recitation-screen-root:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1),
-div:nth-of-type(3) > div:nth-of-type(2) > div#recitation-screen-root:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1) {
-  font-size: 10px;
-}
-
-div:nth-of-type(3) > div:nth-of-type(2) > div#khatmah-screen-root:nth-of-type(1) > div#khatmah-title-card:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > h2:nth-of-type(1),
-div:nth-of-type(3) > div:nth-of-type(2) > div#khatmah-screen-root:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1) > span:nth-of-type(1) {
-  font-size: 10px;
+#mushaf-svg-footer-frame .mushaf-footer-side-label,
+.mushaf-svg-footer-frame .mushaf-footer-side-label {
+  font-size: clamp(12px, 0.78rem + 0.35vw, 18px);
 }

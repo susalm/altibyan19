@@ -446,7 +446,7 @@ export default function RecitationScreen({
             type="button"
             id="tab-recitation-controls"
             onClick={() => setActiveSubTab("controls")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeSubTab === "controls"
                 ? theme === "navy-velvet"
                   ? "bg-[#3F63C6] text-white shadow-sm"
@@ -458,7 +458,7 @@ export default function RecitationScreen({
                 : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <Repeat size={13} />
+            <Repeat size={14} />
             <span>التحكم</span>
           </button>
 
@@ -466,7 +466,7 @@ export default function RecitationScreen({
             type="button"
             id="tab-recitation-reciters-list"
             onClick={() => setActiveSubTab("reciters")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeSubTab === "reciters"
                 ? theme === "navy-velvet"
                   ? "bg-[#3F63C6] text-white shadow-sm"
@@ -478,7 +478,7 @@ export default function RecitationScreen({
                 : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <Users size={13} />
+            <Users size={14} />
             <span>القراء</span>
           </button>
 
@@ -486,7 +486,7 @@ export default function RecitationScreen({
             type="button"
             id="tab-recitation-downloads"
             onClick={() => setActiveSubTab("downloads")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeSubTab === "downloads"
                 ? theme === "navy-velvet"
                   ? "bg-[#3F63C6] text-white shadow-sm"
@@ -498,7 +498,7 @@ export default function RecitationScreen({
                 : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <Download size={13} />
+            <Download size={14} />
             <span>تحميل</span>
           </button>
         </div>
@@ -562,7 +562,7 @@ export default function RecitationScreen({
                       </span>
                     </h3>
                   </div>
-                  <p className={`text-[10px] sm:text-[10px] ${
+                  <p className={`text-xs sm:text-sm ${
                     theme === "emerald-velvet"
                       ? "text-[#c5a85c]/70"
                       : isDark
@@ -608,7 +608,7 @@ export default function RecitationScreen({
 
             {/* Repetition Indicators */}
             {playback?.isPlaying && (
-              <div className="mt-3 pt-3 border-t border-dashed border-slate-200/50 flex flex-wrap gap-x-4 gap-y-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400 justify-center">
+              <div className="mt-3 pt-3 border-t border-dashed border-slate-200/50 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 justify-center">
                 <span className="flex items-center gap-1">
                   <Repeat size={11} className="text-emerald-400 animate-spin-slow" />
                   تكرار الآية الحالية: <strong className={theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-600"}><span className="font-amiri text-xs font-bold">{toArabicNumerals(playback?.currentAyahPlayCount || 1)}</span> / <span className="font-amiri text-xs font-bold">{toArabicNumerals(playback?.ayahRepeatMax || 1)}</span></strong>
@@ -660,13 +660,13 @@ export default function RecitationScreen({
               {/* 2. Reciter Select with Quick Catalog Button */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className={`block text-[10px] font-bold ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                  <label className={`block text-xs font-bold ${isDark ? "text-slate-400" : "text-slate-500"}`}>
                     القارئ:
                   </label>
                   <button
                     type="button"
                     onClick={() => setActiveSubTab("reciters")}
-                    className={`text-[10px] font-bold flex items-center gap-1 hover:underline cursor-pointer ${
+                    className={`text-xs font-bold flex items-center gap-1 hover:underline cursor-pointer ${
                       theme === "emerald-velvet" || theme === "gold-velvet"
                         ? "text-[#c5a85c]"
                         : theme === "navy-velvet" ? "text-[#3F63C6]" : "text-emerald-600"
@@ -689,7 +689,7 @@ export default function RecitationScreen({
 
             {/* Recitation Mode Segmented Controls */}
             <div className="space-y-1.5">
-              <label className={`block text-[10px] font-bold flex items-center gap-1.5 ${isDark ? "text-slate-300" : "text-slate-500"}`}>
+              <label className={`block text-xs font-bold flex items-center gap-1.5 ${isDark ? "text-slate-300" : "text-slate-500"}`}>
                 <Compass size={13} className={theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-500"} />
                 <span>وضع الاستماع:</span>
               </label>
@@ -786,8 +786,8 @@ export default function RecitationScreen({
             {playback?.recitationMode === "range" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200/50 dark:border-emerald-500/20 animate-fade-in">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold flex items-center gap-1.5 text-slate-500 dark:text-emerald-400">
-                    <Repeat size={12} className="text-emerald-400 animate-spin-slow" />
+                  <label className="text-xs font-bold flex items-center gap-1.5 text-slate-500 dark:text-emerald-400">
+                    <Repeat size={13} className="text-emerald-400 animate-spin-slow" />
                     <span>تكرار الآية الواحدة (عدد المرات):</span>
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -798,7 +798,7 @@ export default function RecitationScreen({
                           key={num}
                           type="button"
                           onClick={() => playback?.setAyahRepeatMax(num)}
-                          className={`flex-1 h-8 flex items-center justify-center text-[10px] font-black rounded-xl transition-all cursor-pointer border ${
+                          className={`flex-1 h-9 sm:h-10 flex items-center justify-center text-xs font-black rounded-xl transition-all cursor-pointer border ${
                             isSelected
                               ? theme === "navy-velvet"
                                 ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-sm"
@@ -818,7 +818,7 @@ export default function RecitationScreen({
                                       : "bg-emerald-50/50 border-emerald-100/60 text-emerald-950 hover:bg-emerald-100/30"
                           }`}
                         >
-                          <span className="font-amiri text-sm font-bold leading-none">{toArabicNumerals(num)}</span>
+                          <span className="font-amiri text-sm sm:text-base font-bold leading-none">{toArabicNumerals(num)}</span>
                         </button>
                       );
                     })}
@@ -826,8 +826,8 @@ export default function RecitationScreen({
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold flex items-center gap-1.5 text-slate-500 dark:text-emerald-400">
-                    <InfinityIcon size={12} className="text-blue-400" />
+                  <label className="text-xs font-bold flex items-center gap-1.5 text-slate-500 dark:text-emerald-400">
+                    <InfinityIcon size={13} className="text-blue-400" />
                     <span>تكرار المقطع بأكمله:</span>
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -840,7 +840,7 @@ export default function RecitationScreen({
                           type="button"
                           disabled={isDisabled}
                           onClick={() => playback?.setRangeRepeatMax(num)}
-                          className={`flex-1 h-8 flex items-center justify-center text-[10px] font-black rounded-xl transition-all cursor-pointer border disabled:opacity-25 disabled:pointer-events-none ${
+                          className={`flex-1 h-9 sm:h-10 flex items-center justify-center text-xs font-black rounded-xl transition-all cursor-pointer border disabled:opacity-25 disabled:pointer-events-none ${
                             isSelected && !isDisabled
                               ? theme === "navy-velvet"
                                 ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-sm"
@@ -960,7 +960,7 @@ export default function RecitationScreen({
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id as ReciterCategory)}
-                    className={`px-3 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap transition-all cursor-pointer border shrink-0 flex items-center gap-1.5 ${
+                    className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer border shrink-0 flex items-center gap-1.5 ${
                       isSelected
                         ? theme === "navy-velvet"
                           ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-sm"
@@ -977,7 +977,7 @@ export default function RecitationScreen({
                     }`}
                   >
                     <span>{cat.label}</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-amiri font-bold ${
+                    <span className={`text-[11px] sm:text-xs px-1.5 py-0.5 rounded-full font-amiri font-bold ${
                       isSelected
                         ? "bg-black/20 text-white"
                         : isDark
@@ -1080,14 +1080,14 @@ export default function RecitationScreen({
                               {r.nameAr}
                             </h4>
                             {isCurrent && (
-                              <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md flex items-center gap-0.5 shrink-0 ${
+                              <span className={`text-[11px] sm:text-xs font-black px-1.5 py-0.5 rounded-md flex items-center gap-0.5 shrink-0 ${
                                 theme === "emerald-velvet" || theme === "gold-velvet"
                                   ? "bg-[#c5a85c] text-[#011a12]"
                                   : isDark
                                     ? "bg-emerald-500 text-[#011a12]"
                                     : theme === "navy-velvet" ? "bg-[#3F63C6] text-white" : "bg-emerald-600 text-white"
                               }`}>
-                                <Check size={10} className="stroke-[3]" />
+                                <Check size={11} className="stroke-[3]" />
                                 <span>المختار</span>
                               </span>
                             )}
@@ -1208,7 +1208,7 @@ export default function RecitationScreen({
                 </label>
 
                 <div className="flex items-center gap-1.5">
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
+                  <span className={`text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-bold border ${
                     theme === "emerald-velvet"
                       ? "bg-[#c5a85c]/15 text-[#f5d77f] border-[#c5a85c]/30"
                       : isDark
@@ -1317,8 +1317,8 @@ export default function RecitationScreen({
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <div>
-                    <p className="text-xs font-black">سورة {downloadSurahInfo.name} محفوظة بالكامل أوفلاين</p>
-                    <p className="text-[10px] opacity-80">جميع آياتها ({downloadSurahInfo.numberOfAyahs} آية) جاهزة للاستماع بدون إنترنت بصوت {currentReciter.nameAr}.</p>
+                    <p className="text-xs sm:text-sm font-black">سورة {downloadSurahInfo.name} محفوظة بالكامل أوفلاين</p>
+                    <p className="text-[11px] sm:text-xs opacity-80">جميع آياتها ({downloadSurahInfo.numberOfAyahs} آية) جاهزة للاستماع بدون إنترنت بصوت {currentReciter.nameAr}.</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -1348,7 +1348,7 @@ export default function RecitationScreen({
             {downloadType === "surah" && !surahOfflineInfo.isComplete && surahOfflineInfo.cachedCount > 0 && (
               <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2 text-amber-800 dark:text-amber-300 text-xs">
                 <span>محفوظة جزئياً: {surahOfflineInfo.cachedCount} من {downloadSurahInfo.numberOfAyahs} آية ({surahOfflineInfo.percent}%)</span>
-                <span className="text-[10px] opacity-75">اضغط زر التحميل أدناه لاكتمال حفظ السورة</span>
+                <span className="text-[11px] sm:text-xs opacity-75">اضغط زر التحميل أدناه لاكتمال حفظ السورة</span>
               </div>
             )}
 
@@ -1458,7 +1458,7 @@ export default function RecitationScreen({
                       <span>جاري حفظ ملفات التلاوة في الذاكرة المحلية...</span>
                     )}
                   </h4>
-                  <span className="text-[10px] opacity-75">{downloadSpeed}</span>
+                  <span className="text-[11px] sm:text-xs opacity-75">{downloadSpeed}</span>
                 </div>
 
                 {/* Progress bar */}
@@ -1475,7 +1475,7 @@ export default function RecitationScreen({
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] opacity-80">
+                <div className="flex items-center justify-between text-[11px] sm:text-xs opacity-80">
                   <span>{downloadError || downloadStage}</span>
                   <span>{downloadEta}</span>
                 </div>

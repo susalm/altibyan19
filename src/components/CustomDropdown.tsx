@@ -121,7 +121,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
                 >
                   <span className="truncate">{opt.label}</span>
                   {opt.subLabel && (
-                    <span className="text-[10px] opacity-60 mr-2 shrink-0">{opt.subLabel}</span>
+                    <span className="text-[11px] sm:text-xs opacity-60 mr-2 shrink-0">{opt.subLabel}</span>
                   )}
                 </button>
               ))

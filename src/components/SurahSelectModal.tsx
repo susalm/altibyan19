@@ -237,7 +237,7 @@ export const SurahSelectModal: React.FC<SurahSelectDropdownProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-3 overflow-visible py-0.5">
-                    <span className={`flex h-7 w-7 rounded-lg items-center justify-center font-amiri font-bold text-xs border shrink-0 ${
+                    <span className={`flex h-7 w-7 sm:h-8 sm:w-8 rounded-lg items-center justify-center font-amiri font-bold text-xs sm:text-sm border shrink-0 ${
                       isSelected
                         ? "bg-emerald-500 text-white border-emerald-400"
                         : theme === "emerald-velvet"
@@ -251,13 +251,13 @@ export const SurahSelectModal: React.FC<SurahSelectDropdownProps> = ({
                       {toArabicNumerals(surah.number)}
                     </span>
                     <span
-                      className="text-sm font-normal leading-relaxed select-none py-0.5 -translate-y-0.5 inline-block"
+                      className="text-xl sm:text-2xl font-normal leading-relaxed select-none py-0.5 -translate-y-0.5 inline-block"
                       style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}
                     >
                       {getSurahHeaderGlyph(surah.number, surah.name) || surah.name}
                     </span>
                   </div>
-                  {isSelected && <Check size={16} className="text-emerald-500 shrink-0 mr-1" />}
+                  {isSelected && <Check size={16} className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500 shrink-0 mr-1" />}
                 </button>
               );
             })

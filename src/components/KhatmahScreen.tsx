@@ -445,8 +445,8 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
                               : isDark ? "bg-slate-900 border border-slate-700 text-slate-300 hover:border-slate-500 hover:text-slate-100" : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400"
                     }`}
                   >
-                    <span className="text-xs font-bold">{opt.label}</span>
-                    <span className="text-[9px] opacity-75 font-semibold">{opt.desc}</span>
+                    <span className="text-xs sm:text-sm font-bold">{opt.label}</span>
+                    <span className="text-[11px] sm:text-xs opacity-75 font-semibold">{opt.desc}</span>
                   </button>
                 ))}
               </div>
@@ -547,7 +547,7 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
                   }`}>
                     شريط تقدم ختم القرآن الكريم
                   </h3>
-                  <p className="text-[10px] text-slate-400 font-semibold">
+                  <p className="text-[11px] sm:text-xs text-slate-400 font-semibold">
                     النسبة المئوية المنجزة من المصحف بناءً على الصفحات المقروءة ({toArabicNumerals(completedPages)} من ٦٠٤ صفحة)
                   </p>
                 </div>
@@ -562,7 +562,7 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
                 }`}>
                   {toArabicNumerals(quranCompletionPercent)}%
                 </span>
-                <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold ${
+                <span className={`text-[11px] sm:text-xs px-2.5 py-1 rounded-full font-bold ${
                   completedPages === 604
                     ? "bg-emerald-500/20 text-emerald-600 border border-emerald-500/40"
                     : theme === "emerald-velvet" ? "bg-[#c5a85c]/15 text-[#c5a85c]" :
@@ -599,7 +599,7 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
               </div>
 
               {/* Progress Milestones Markers */}
-              <div className="relative flex justify-between text-[9px] font-bold text-slate-400 px-1 pt-0.5">
+              <div className="relative flex justify-between text-[10px] sm:text-xs font-bold text-slate-400 px-1 pt-0.5">
                 <span className={completedPages >= 1 ? (theme === "emerald-velvet" ? "text-[#c5a85c]" : "text-emerald-600 font-extrabold") : ""}>البداية (ص١)</span>
                 <span className={completedPages >= 151 ? (theme === "emerald-velvet" ? "text-[#c5a85c]" : "text-emerald-600 font-extrabold") : ""}>الربع (ص١٥١)</span>
                 <span className={completedPages >= 302 ? (theme === "emerald-velvet" ? "text-[#c5a85c]" : "text-emerald-600 font-extrabold") : ""}>النصف (ص٣٠٢)</span>
@@ -616,8 +616,8 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
                 theme === "gold-velvet" ? "bg-[#c5a85c]/10" :
                 "bg-slate-50 dark:bg-slate-800/50"
               }`}>
-                <span className="text-[10px] text-slate-400 block font-semibold">الصفحات المقروءة</span>
-                <span className="text-xs font-bold font-mono">{toArabicNumerals(completedPages)} ص</span>
+                <span className="text-[11px] sm:text-xs text-slate-400 block font-semibold">الصفحات المقروءة</span>
+                <span className="text-xs sm:text-sm font-bold font-mono">{toArabicNumerals(completedPages)} ص</span>
               </div>
               <div className={`p-2 rounded-xl text-center ${
                 theme === "emerald-velvet" ? "bg-[#012519]/70" :
@@ -625,8 +625,8 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
                 theme === "gold-velvet" ? "bg-[#c5a85c]/10" :
                 "bg-slate-50 dark:bg-slate-800/50"
               }`}>
-                <span className="text-[10px] text-slate-400 block font-semibold">المتبقي للختم</span>
-                <span className="text-xs font-bold font-mono">{toArabicNumerals(remainingPages)} ص</span>
+                <span className="text-[11px] sm:text-xs text-slate-400 block font-semibold">المتبقي للختم</span>
+                <span className="text-xs sm:text-sm font-bold font-mono">{toArabicNumerals(remainingPages)} ص</span>
               </div>
               <div className={`p-2 rounded-xl text-center ${
                 theme === "emerald-velvet" ? "bg-[#012519]/70" :
@@ -634,8 +634,8 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
                 theme === "gold-velvet" ? "bg-[#c5a85c]/10" :
                 "bg-slate-50 dark:bg-slate-800/50"
               }`}>
-                <span className="text-[10px] text-slate-400 block font-semibold">الأجزاء المقروءة</span>
-                <span className="text-xs font-bold font-mono">{toArabicNumerals((completedPages / 20.133).toFixed(1))} / ٣٠</span>
+                <span className="text-[11px] sm:text-xs text-slate-400 block font-semibold">الأجزاء المقروءة</span>
+                <span className="text-xs sm:text-sm font-bold font-mono">{toArabicNumerals((completedPages / 20.133).toFixed(1))} / ٣٠</span>
               </div>
               <div className={`p-2 rounded-xl text-center ${
                 theme === "emerald-velvet" ? "bg-[#012519]/70" :
@@ -643,8 +643,8 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
                 theme === "gold-velvet" ? "bg-[#c5a85c]/10" :
                 "bg-slate-50 dark:bg-slate-800/50"
               }`}>
-                <span className="text-[10px] text-slate-400 block font-semibold">الأيام المكتملة</span>
-                <span className="text-xs font-bold font-mono">{toArabicNumerals(completedDaysCount)} / {toArabicNumerals(planDuration)} ي</span>
+                <span className="text-[11px] sm:text-xs text-slate-400 block font-semibold">الأيام المكتملة</span>
+                <span className="text-xs sm:text-sm font-bold font-mono">{toArabicNumerals(completedDaysCount)} / {toArabicNumerals(planDuration)} ي</span>
               </div>
             </div>
           </div>
@@ -661,7 +661,7 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
             }`}>
               <div className="flex justify-between items-start">
                 <div>
-                  <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold ${
+                  <span className={`text-[11px] sm:text-xs px-2.5 py-1 rounded-full font-bold ${
                     theme === "emerald-velvet" ? "bg-[#c5a85c]/15 text-[#c5a85c] border border-[#c5a85c]/30" :
                     theme === "navy-velvet" ? "bg-[#3F63C6]/10 text-[#3F63C6]" :
                     theme === "gold-velvet" ? "bg-[#c5a85c]/15 text-[#011c14]" : 
@@ -669,20 +669,20 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
                   }`}>
                     الخطة نشطة
                   </span>
-                  <h3 className={`text-sm font-bold mt-2 ${
+                  <h3 className={`text-sm sm:text-base font-bold mt-2 ${
                     theme === "emerald-velvet" ? "text-[#FAF8F5]" :
                     theme === "navy-velvet" ? "text-slate-900" :
                     theme === "gold-velvet" ? "text-[#011c14]" :
                     isDark ? "text-slate-100" : "text-slate-800"
                   }`}>{activePlan.name}</h3>
-                  <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                  <p className="text-[11px] sm:text-xs text-slate-400 font-semibold mt-0.5">
                     بدأت في: {new Date(activePlan.startDate).toLocaleDateString("ar-EG", { year: 'numeric', month: 'long', day: 'numeric' })}
                   </p>
                 </div>
                 
                 <div className="text-left" dir="ltr">
                   <span className={`text-xl font-bold font-mono ${theme === "emerald-velvet" ? "text-[#c5a85c]" : theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "gold-velvet" ? "text-[#c5a85c]" : "text-emerald-600 dark:text-emerald-400"}`}>{toArabicNumerals(progressPercent)}%</span>
-                  <p className="text-[9px] text-slate-400 font-bold uppercase">معدل الإنجاز</p>
+                  <p className="text-[11px] sm:text-xs text-slate-400 font-bold uppercase">معدل الإنجاز</p>
                 </div>
               </div>
 
@@ -747,7 +747,7 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
               isDark ? "bg-slate-900 border-slate-850" : "bg-[#f4fdf8] border-emerald-100/80 shadow-[0_12px_40px_rgba(15,76,58,0.04)]"
             }`}>
               <div className="space-y-1.5">
-                <span className="text-[9px] text-slate-400 font-bold uppercase block">الورد اليومي المطلوب</span>
+                <span className="text-[11px] sm:text-xs text-slate-400 font-bold uppercase block">الورد اليومي المطلوب</span>
                 <h4 className={`text-md font-bold ${
                   theme === "emerald-velvet" ? "text-[#c5a85c]" :
                   theme === "navy-velvet" ? "text-[#3F63C6]" :
@@ -802,7 +802,7 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
               isDark ? "text-slate-200" : "text-slate-700"
             }`}>
               <span>جدول الأيام والأوراد المحددة</span>
-              <span className="text-[10px] font-semibold text-slate-400 font-mono">الخطة الزمنية التفصيلية</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-slate-400 font-mono">الخطة الزمنية التفصيلية</span>
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
@@ -900,7 +900,7 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
                     <button
                       type="button"
                       onClick={() => onSelectSurah(dayPortion.startSurah, dayPortion.startAyah)}
-                      className={`p-2 rounded-lg border-2 transition-all cursor-pointer flex items-center gap-1 text-[10px] font-black ${
+                      className={`p-2 rounded-lg border-2 transition-all cursor-pointer flex items-center gap-1 text-[11px] sm:text-xs font-black ${
                         isCompleted
                           ? "bg-slate-100 border-slate-350 hover:bg-slate-200 text-slate-700"
                           : theme === "emerald-velvet"
@@ -984,7 +984,7 @@ export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }
                     theme === "gold-velvet" ? "text-[#011c14]" :
                     "text-emerald-700 dark:text-emerald-350"
                   }`}>تأكيد حذف الختمة</h3>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">إجراء نهائي لا يمكن التراجع عنه</p>
+                  <p className="text-[11px] sm:text-xs text-slate-400 dark:text-slate-500 font-bold">إجراء نهائي لا يمكن التراجع عنه</p>
                 </div>
               </div>
 

@@ -5,20 +5,24 @@ import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import { Readable } from "stream";
-import { getOfflineMutashabihat } from "./src/utils/mutashabihatBook";
-import { getOfflineTdabr, parseTadabburWaAmalForAyah } from "./src/utils/tdabrBook";
-import { getOfflineSarf, normalizeAuthenticIrabText } from "./src/utils/sarfBook";
-import { getOfflineGharib, normalizeGharibLines } from "./src/utils/gharibBook";
-import { getOfflineAsbabStrict, NO_ASBAB_NOTICE } from "./src/utils/asbabBook";
-import { 
-  getOfflineSaadiTafsir,
-  getOfflineMuyassarTafsir,
-  generateOfflineSaadi, 
-  generateOfflineMuyassar,
-  isCorruptAyahOnlyText
-} from "./src/utils/libraryOfflineEngine";
-import { getOfflineMukhtasarTafsir } from "./src/utils/mukhtasarBook";
-import { getOfflineEnglishTranslation, getOfflineHilaliKhanTranslation } from "./src/utils/englishTranslation";
+// Lazy-loaded offline scholarly book engines (prevents multi-hundred-MB startup bloat in dev mode)
+let _mutashabihatMod: Promise<typeof import("./src/utils/mutashabihatBook")> | null = null;
+let _tdabrMod: Promise<typeof import("./src/utils/tdabrBook")> | null = null;
+let _sarfMod: Promise<typeof import("./src/utils/sarfBook")> | null = null;
+let _gharibMod: Promise<typeof import("./src/utils/gharibBook")> | null = null;
+let _asbabMod: Promise<typeof import("./src/utils/asbabBook")> | null = null;
+let _libraryEngineMod: Promise<typeof import("./src/utils/libraryOfflineEngine")> | null = null;
+let _mukhtasarMod: Promise<typeof import("./src/utils/mukhtasarBook")> | null = null;
+let _englishTransMod: Promise<typeof import("./src/utils/englishTranslation")> | null = null;
+
+const loadMutashabihatBook = () => (_mutashabihatMod ??= import("./src/utils/mutashabihatBook"));
+const loadTdabrBook = () => (_tdabrMod ??= import("./src/utils/tdabrBook"));
+const loadSarfBook = () => (_sarfMod ??= import("./src/utils/sarfBook"));
+const loadGharibBook = () => (_gharibMod ??= import("./src/utils/gharibBook"));
+const loadAsbabBook = () => (_asbabMod ??= import("./src/utils/asbabBook"));
+const loadLibraryEngine = () => (_libraryEngineMod ??= import("./src/utils/libraryOfflineEngine"));
+const loadMukhtasarBook = () => (_mukhtasarMod ??= import("./src/utils/mukhtasarBook"));
+const loadEnglishTrans = () => (_englishTransMod ??= import("./src/utils/englishTranslation"));
 
 dotenv.config();
 
@@ -311,6 +315,7 @@ async function getEarabFullMap(): Promise<Map<string, string>> {
         if (res.ok) {
           const arr = await res.json();
           if (Array.isArray(arr)) {
+            const { normalizeAuthenticIrabText } = await loadSarfBook();
             for (const item of arr) {
               if (item?.sura && item?.aya && item?.text) {
                 const formatted = normalizeAuthenticIrabText(item.text);
@@ -692,6 +697,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
 
     if (isTranslation) {
       if (type === "translation_hilali_khan" || type === "english_hilali_khan" || type === "hilali_khan") {
+        const { getOfflineHilaliKhanTranslation } = await loadEnglishTrans();
         const offlineHilali = getOfflineHilaliKhanTranslation(Number(surahNumber), Number(ayahNumber));
         if (offlineHilali) {
           const hilaliName = translationApis[type]?.name || "ترجمة د. تقي الدين الهلالي ومحسن خان";
@@ -800,6 +806,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
       }
 
       // 5. Offline English fallback if applicable
+      const { getOfflineEnglishTranslation } = await loadEnglishTrans();
       const offlineEn = getOfflineEnglishTranslation(Number(surahNumber), Number(ayahNumber));
       if (offlineEn) {
         tafsirMemoryCache.set(cacheKey, { result: offlineEn, source: transCfg.name });
@@ -816,6 +823,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
 
     // 0. Instant offline resolution for Tafsir Mukhtasar, Muyassar, and Saadi
     if (type === "tafsir_mukhtasar" || type === "mukhtasar") {
+      const { getOfflineMukhtasarTafsir } = await loadMukhtasarBook();
       const localMukhtasar = getOfflineMukhtasarTafsir(Number(surahNumber), Number(ayahNumber));
       if (localMukhtasar) {
         tafsirMemoryCache.set(cacheKey, { result: localMukhtasar, source: "المختصر في التفسير (مركز تفسير للدراسات القرآنية)" });
@@ -827,6 +835,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
     }
 
     if (type === "tafsir_muyassar" || type === "ar.muyassar") {
+      const { getOfflineMuyassarTafsir, generateOfflineMuyassar } = await loadLibraryEngine();
       const localMuyassar = getOfflineMuyassarTafsir(Number(surahNumber), Number(ayahNumber)) || generateOfflineMuyassar(Number(surahNumber), Number(ayahNumber));
       if (localMuyassar) {
         tafsirMemoryCache.set(cacheKey, { result: localMuyassar, source: "التفسير الميسر (مجمع الملك فهد لطباعة المصحف الشريف)" });
@@ -838,6 +847,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
     }
 
     if (type === "tafsir_sadi" || type === "ar.saadi") {
+      const { getOfflineSaadiTafsir, isCorruptAyahOnlyText } = await loadLibraryEngine();
       const localSaadi = getOfflineSaadiTafsir(Number(surahNumber), Number(ayahNumber));
       if (localSaadi && !isCorruptAyahOnlyText(localSaadi, ayahText)) {
         tafsirMemoryCache.set(cacheKey, { result: localSaadi, source: "تيسير الكريم الرحمن في تفسير كلام المنان (تفسير السعدي)" });
@@ -849,6 +859,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
     }
 
     if (authenticApis[type]) {
+      const { isCorruptAyahOnlyText } = await loadLibraryEngine();
       const cfg = authenticApis[type];
       const cleanHtml = (html: string): string => {
         if (!html) return "";
@@ -942,6 +953,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
 
     // 2. Authentic Verified Datasets & HTTPS APIs (Strict scholarly sources, never fall through to AI)
     if (type === "suraj_garib_quran" || type === "siraj_garib_quran" || type === "garib_quran_dinawari" || type === "mujam_alfaz" || type === "gharib") {
+      const { getOfflineGharib, normalizeGharibLines } = await loadGharibBook();
       const localGharib = getOfflineGharib(Number(surahNumber), Number(ayahNumber), surahName, ayahText, false);
       if (localGharib) {
         tafsirMemoryCache.set(cacheKey, {
@@ -984,6 +996,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
     }
 
     if (type === "muharrar_asbab" || type === "asbab_nuzul_wahidi" || type === "asbab_nuzool" || type === "asbab") {
+      const { getOfflineAsbabStrict, NO_ASBAB_NOTICE } = await loadAsbabBook();
       const localAsbab = getOfflineAsbabStrict(Number(surahNumber), Number(ayahNumber));
       if (localAsbab) {
         tafsirMemoryCache.set(cacheKey, { result: localAsbab, source: "المحرر في أسباب النزول / قاعدة أسباب النزول" });
@@ -1004,6 +1017,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
     }
 
     if (type === "book_jadwal_safi" || type === "book_irab" || type === "book_sarf" || type === "book_balagha" || type === "eerab" || type === "irab" || type === "sarf" || type === "balagha") {
+      const { getOfflineSarf, normalizeAuthenticIrabText } = await loadSarfBook();
       const localSarf = getOfflineSarf(Number(surahNumber), Number(ayahNumber), surahName, ayahText, type, false);
       if (localSarf) {
         tafsirMemoryCache.set(cacheKey, { result: localSarf, source: "إعراب القرآن الكريم" });
@@ -1055,6 +1069,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
       type === "book_durrat_tanzil" ||
       type === "book_malak_tawil"
     ) {
+      const { getOfflineMutashabihat } = await loadMutashabihatBook();
       const localMutashabihat = getOfflineMutashabihat(Number(surahNumber), Number(ayahNumber), surahName, ayahText, type);
       if (localMutashabihat) {
         tafsirMemoryCache.set(cacheKey, { result: localMutashabihat });
@@ -1079,6 +1094,7 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
       type === "book_fawaid_tadabbur" ||
       type === "book_lubab"
     ) {
+      const { getOfflineTdabr, parseTadabburWaAmalForAyah } = await loadTdabrBook();
       const isSpecificGroup = /^book_tadabbur_[1-5]$/.test(type) || /_[1-5]$/.test(type);
       const localTdabr = getOfflineTdabr(Number(surahNumber), Number(ayahNumber), surahName, ayahText, type, isSpecificGroup);
       if (isSpecificGroup && localTdabr) {
@@ -1432,6 +1448,344 @@ app.all("/api/alquran-cloud/*", async (req: express.Request, res: express.Respon
   }
 });
 
+// --- Full-Quran Normalized Search Engine (/api/quran-search) ---
+interface QuranSearchRecord {
+  s: number;   // surahNumber
+  sn: string;  // clean Arabic surah name
+  a: number;   // ayahNumber (numberInSurah)
+  p: number;   // exact Medina Mushaf page (1..604)
+  t: string;   // display verse text
+  n?: string;  // normalized searchable text (computed in-memory)
+}
+
+function normalizeArabicSearchText(text: string): string {
+  if (!text) return "";
+  return text
+    .replace(/\uFEFF/g, "")
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u06DE]/g, "")
+    .replace(/\u0640/g, "")
+    .replace(/[إأآٱٲٳٵ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/[،؛؟.,!:"'()\[\]{}«»\-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+function expandUthmaniAliases(norm: string): string {
+  return (` ${norm} `)
+    .replace(/ يايها /g, " يا ايها ")
+    .replace(/ (و|ف|ب|ل|ك)?(ال)?صلوه(?=$| )/g, " $1$2صلاه")
+    .replace(/ (و|ف|ب|ل|ك)?(ال)?زكوه(?=$| )/g, " $1$2زكاه")
+    .replace(/ (و|ف|ب|ل|ك)?(ال)?حيوه(?=$| )/g, " $1$2حياه")
+    .replace(/ (و|ف|ب|ل|ك)?(ال)?سموات(?=$| )/g, " $1$2سماوات")
+    .replace(/ (و|ف|ب|ل|ك)?(ال)?علمين(?=$| )/g, " $1$2عالمين")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+let quranSearchIndexCache: QuranSearchRecord[] | null = null;
+let quranSearchMapCache: Map<string, QuranSearchRecord> | null = null;
+let quranSearchLoadPromise: Promise<{ list: QuranSearchRecord[]; byKey: Map<string, QuranSearchRecord> }> | null = null;
+
+async function getQuranSearchData(): Promise<{ list: QuranSearchRecord[]; byKey: Map<string, QuranSearchRecord> }> {
+  if (quranSearchIndexCache && quranSearchMapCache) {
+    return { list: quranSearchIndexCache, byKey: quranSearchMapCache };
+  }
+  if (!quranSearchLoadPromise) {
+    quranSearchLoadPromise = (async () => {
+      const cacheDir = path.join(process.cwd(), ".cache");
+      const cacheFile = path.join(cacheDir, "quran_search_index_v1.json");
+      let rawRecords: QuranSearchRecord[] | null = null;
+
+      if (fs.existsSync(cacheFile)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(cacheFile, "utf-8"));
+          if (
+            Array.isArray(parsed) &&
+            parsed.length >= 6236 &&
+            parsed.every(
+              (r: any) =>
+                r &&
+                typeof r.s === "number" &&
+                r.s >= 1 &&
+                r.s <= 114 &&
+                typeof r.a === "number" &&
+                r.a >= 1 &&
+                typeof r.t === "string" &&
+                r.t.trim().length > 0
+            )
+          ) {
+            rawRecords = parsed;
+          }
+        } catch {
+          rawRecords = null;
+        }
+      }
+
+      if (!rawRecords) {
+        let qcf4Verses: Record<string, { page?: number }> = {};
+        try {
+          const qcf4Path = path.join(process.cwd(), "node_modules", "quran-qcf4", "verses.json");
+          if (fs.existsSync(qcf4Path)) {
+            qcf4Verses = JSON.parse(fs.readFileSync(qcf4Path, "utf-8"));
+          }
+        } catch {}
+
+        const { surahsList } = await import("./src/data/surahList");
+        const surahNameMap = new Map<number, string>(surahsList.map((s) => [s.number, s.name]));
+
+        const res = await fetch("https://api.alquran.cloud/v1/quran/quran-simple-clean", {
+          headers: { "User-Agent": "AlTibyanQuran/1.0" },
+          signal: AbortSignal.timeout(20000),
+        });
+        if (!res.ok) {
+          throw new Error(`Failed to load Quran text (HTTP ${res.status})`);
+        }
+        const json = await res.json();
+        const edition = json?.data?.edition;
+        if (edition && (edition.type !== "quran" || edition.identifier !== "quran-simple-clean")) {
+          throw new Error("Rejected non-Quran dataset for search index");
+        }
+        const surahs = json?.data?.surahs;
+        if (!Array.isArray(surahs) || surahs.length < 114) {
+          throw new Error("Invalid Quran dataset received from upstream API");
+        }
+
+        const built: QuranSearchRecord[] = [];
+        for (const surah of surahs) {
+          const sNum = Number(surah.number);
+          const cleanSurahName =
+            surahNameMap.get(sNum) ||
+            String(surah.name || "")
+              .replace(/^سُورَةُ\s*/, "")
+              .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+              .replace(/ٱ/g, "ا")
+              .trim();
+
+          for (const ayah of surah.ayahs || []) {
+            const aNum = Number(ayah.numberInSurah);
+            let cleanText = String(ayah.text || "")
+              .replace(/\uFEFF/g, "")
+              .replace(/\s*\u06DE\s*/g, " ")
+              .replace(/\s+/g, " ")
+              .trim();
+
+            if (sNum !== 1 && sNum !== 9 && aNum === 1 && cleanText.startsWith("بسم الله الرحمن الرحيم ")) {
+              cleanText = cleanText.slice("بسم الله الرحمن الرحيم ".length).trim();
+            }
+
+            const qcfPage = qcf4Verses[`${sNum}:${aNum}`]?.page;
+            const pageNum = Number(qcfPage || ayah.page || 1);
+
+            built.push({
+              s: sNum,
+              sn: cleanSurahName,
+              a: aNum,
+              p: pageNum,
+              t: cleanText,
+            });
+          }
+        }
+
+        rawRecords = built;
+        try {
+          if (!fs.existsSync(cacheDir)) {
+            fs.mkdirSync(cacheDir, { recursive: true });
+          }
+          fs.writeFileSync(cacheFile, JSON.stringify(rawRecords), "utf-8");
+        } catch (saveErr) {
+          console.warn("[quran-search] Could not persist cache file:", saveErr);
+        }
+      }
+
+      const byKey = new Map<string, QuranSearchRecord>();
+      for (const rec of rawRecords) {
+        rec.n = normalizeArabicSearchText(rec.t);
+        byKey.set(`${rec.s}:${rec.a}`, rec);
+      }
+
+      quranSearchIndexCache = rawRecords;
+      quranSearchMapCache = byKey;
+      return { list: rawRecords, byKey };
+    })().catch((err) => {
+      quranSearchLoadPromise = null;
+      throw err;
+    });
+  }
+  return quranSearchLoadPromise;
+}
+
+app.get("/api/quran-search", async (req: express.Request, res: express.Response) => {
+  try {
+    const rawQuery = String(req.query.q || "").trim();
+    const limitParam = parseInt(String(req.query.limit || "80"), 10);
+    const limit = isNaN(limitParam) ? 80 : Math.min(200, Math.max(1, limitParam));
+
+    if (!rawQuery) {
+      return res.json({ success: true, total: 0, matches: [] });
+    }
+
+    const { list, byKey } = await getQuranSearchData();
+    const { surahsList } = await import("./src/data/surahList");
+
+    const asciiDigitsQuery = rawQuery
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
+      .trim();
+
+    // 1. Direct "Surah:Ayah" or "Surah Ayah" numeric reference (e.g., 2:255 or ٢:٢٥٥)
+    const surahAyahNumMatch = asciiDigitsQuery.match(/^(\d{1,3})\s*[:\/\s-]\s*(\d{1,3})$/);
+    if (surahAyahNumMatch) {
+      const sNum = parseInt(surahAyahNumMatch[1], 10);
+      const aNum = parseInt(surahAyahNumMatch[2], 10);
+      const exact = byKey.get(`${sNum}:${aNum}`);
+      if (exact) {
+        return res.json({
+          success: true,
+          total: 1,
+          matches: [
+            {
+              id: `${exact.s}:${exact.a}`,
+              surahNumber: exact.s,
+              surahName: exact.sn,
+              ayahNumber: exact.a,
+              pageNumber: exact.p,
+              text: exact.t,
+            },
+          ],
+        });
+      }
+    }
+
+    // 2. Direct "SurahName AyahNum" or "سورة SurahName AyahNum"
+    const normQueryRaw = normalizeArabicSearchText(rawQuery);
+    const normQuery = expandUthmaniAliases(normQueryRaw);
+    const strippedSurahPrefix = normQuery.replace(/^سوره\s+/, "").trim();
+
+    for (const s of surahsList) {
+      const normSurah = normalizeArabicSearchText(s.name);
+      if (strippedSurahPrefix.startsWith(normSurah)) {
+        const rest = strippedSurahPrefix.slice(normSurah.length).trim();
+        if (/^\d{1,3}$/.test(rest)) {
+          const aNum = parseInt(rest, 10);
+          const exact = byKey.get(`${s.number}:${aNum}`);
+          if (exact) {
+            return res.json({
+              success: true,
+              total: 1,
+              matches: [
+                {
+                  id: `${exact.s}:${exact.a}`,
+                  surahNumber: exact.s,
+                  surahName: exact.sn,
+                  ayahNumber: exact.a,
+                  pageNumber: exact.p,
+                  text: exact.t,
+                },
+              ],
+            });
+          }
+        }
+      }
+    }
+
+    // Allow single-char search only if it's a Muqatta'at surah/verse (e.g. ص, ق, ن)
+    if (normQuery.length < 2 && !["ص", "ق", "ن"].includes(normQuery)) {
+      return res.json({ success: true, total: 0, matches: [] });
+    }
+
+    // 3. Full-Quran search with relevance scoring
+    const words = normQuery.split(" ").filter(Boolean);
+    const escapedPhrase = normQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const wholePhraseRegex = new RegExp(`(?:^| )${escapedPhrase}(?:$| )`);
+    const wordWholeRegexes = words.map(
+      (w) => new RegExp(`(?:^| )${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$| )`)
+    );
+
+    const scored: Array<{ rec: QuranSearchRecord; score: number }> = [];
+
+    for (const rec of list) {
+      const normText = rec.n || "";
+      let score = 0;
+
+      if (normText.includes(normQuery)) {
+        score = wholePhraseRegex.test(normText) ? 100 : 75;
+      } else if (words.length > 1) {
+        let allPresent = true;
+        let wholeWordCount = 0;
+        let lastPos = -1;
+        let inOrder = true;
+
+        for (let i = 0; i < words.length; i++) {
+          const w = words[i];
+          const pos = normText.indexOf(w);
+          if (pos === -1) {
+            allPresent = false;
+            break;
+          }
+          if (pos < lastPos) inOrder = false;
+          lastPos = pos;
+          if (wordWholeRegexes[i].test(normText)) {
+            wholeWordCount++;
+          }
+        }
+
+        if (allPresent) {
+          score = 30 + (inOrder ? 15 : 0) + (wholeWordCount === words.length ? 15 : wholeWordCount * 3);
+        }
+      }
+
+      if (score > 0) {
+        scored.push({ rec, score });
+      }
+    }
+
+    // If user explicitly searched "سورة <name>" with no ayah number and few/no verse hits, prepend ayah 1 of that surah
+    if (normQueryRaw.startsWith("سوره ")) {
+      for (const s of surahsList) {
+        const normSurah = normalizeArabicSearchText(s.name);
+        if (strippedSurahPrefix === normSurah) {
+          const firstAyah = byKey.get(`${s.number}:1`);
+          if (firstAyah && !scored.some((item) => item.rec.s === firstAyah.s && item.rec.a === 1)) {
+            scored.unshift({ rec: firstAyah, score: 120 });
+          }
+          break;
+        }
+      }
+    }
+
+    scored.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.rec.s !== b.rec.s) return a.rec.s - b.rec.s;
+      return a.rec.a - b.rec.a;
+    });
+
+    const matches = scored.slice(0, limit).map(({ rec }) => ({
+      id: `${rec.s}:${rec.a}`,
+      surahNumber: rec.s,
+      surahName: rec.sn,
+      ayahNumber: rec.a,
+      pageNumber: rec.p,
+      text: rec.t,
+    }));
+
+    return res.json({
+      success: true,
+      total: scored.length,
+      matches,
+    });
+  } catch (error: any) {
+    console.error("[api/quran-search] Error:", error);
+    return res.status(500).json({ error: error?.message || "Failed to search Quran verses" });
+  }
+});
+
 // Memory cache for EveryAyah audio buffers to ensure near-zero latency streaming and gapless playback
 const everyAyahAudioCache = new Map<string, { buffer: Buffer; contentType: string }>();
 const MAX_AUDIO_CACHE_ENTRIES = 300;
@@ -1748,16 +2102,44 @@ process.on("unhandledRejection", (reason) => {
 });
 
 async function startServer() {
+  let viteServer: Awaited<ReturnType<typeof createViteServer>> | null = null;
+  let httpServer: ReturnType<typeof app.listen> | null = null;
+
   try {
     const isProd = process.env.NODE_ENV === "production" && fs.existsSync(path.join(process.cwd(), "dist", "index.html"));
+    const hmrDisabled = process.env.DISABLE_HMR === "true";
 
     if (!isProd) {
       // Vite Dev Mode setup
-      const vite = await createViteServer({
-        server: { middlewareMode: true },
+      viteServer = await createViteServer({
+        server: {
+          middlewareMode: true,
+          ...(hmrDisabled ? { hmr: false, ws: false } : {}),
+        },
         appType: "spa",
       });
-      app.use(vite.middlewares);
+
+      if (hmrDisabled) {
+        const vite = viteServer;
+        app.get("/@vite/client", async (_req: express.Request, res: express.Response, next: express.NextFunction) => {
+          try {
+            const transformed = await vite.transformRequest("/@vite/client");
+            if (transformed?.code) {
+              const patchedCode = transformed.code.replace(
+                "transport.connect(createHMRHandler(handleMessage));",
+                "// HMR WebSocket connection disabled when DISABLE_HMR=true"
+              );
+              res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+              return res.status(200).send(patchedCode);
+            }
+          } catch {
+            // Fall through to default Vite middleware on unexpected error
+          }
+          return next();
+        });
+      }
+
+      app.use(viteServer.middlewares);
     } else {
       // Production Mode serving compiled SPA
       const distPath = path.join(process.cwd(), "dist");
@@ -1768,9 +2150,45 @@ async function startServer() {
     }
 
     const listenPort = Number(PORT) || 3000;
-    app.listen(listenPort, "0.0.0.0", () => {
-      console.log(`[Quran Companion Server] Running on http://0.0.0.0:${listenPort} (mode: ${isProd ? "production" : "development"})`);
-    });
+    let retries = 0;
+
+    const listenWithRetry = () => {
+      httpServer = app.listen(listenPort, "0.0.0.0", () => {
+        console.log(`[Quran Companion Server] Running on http://0.0.0.0:${listenPort} (mode: ${isProd ? "production" : "development"})`);
+      });
+
+      httpServer.on("error", (err: NodeJS.ErrnoException) => {
+        if (err.code === "EADDRINUSE" && retries < 5) {
+          retries++;
+          console.warn(`[Quran Companion Server] Port ${listenPort} busy, retrying (${retries}/5)...`);
+          setTimeout(() => {
+            try {
+              httpServer?.close();
+            } catch {}
+            listenWithRetry();
+          }, 500);
+        } else {
+          console.error("[Server Listen Error]:", err);
+        }
+      });
+    };
+
+    listenWithRetry();
+
+    const shutdown = async () => {
+      try {
+        if (httpServer) {
+          httpServer.close();
+        }
+        if (viteServer) {
+          await viteServer.close();
+        }
+      } catch {}
+      process.exit(0);
+    };
+
+    process.once("SIGTERM", shutdown);
+    process.once("SIGINT", shutdown);
   } catch (err) {
     console.error("[Server Boot Error]:", err);
   }

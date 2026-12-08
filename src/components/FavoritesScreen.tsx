@@ -185,10 +185,10 @@ export default function FavoritesScreen({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${catInfo.badge}`}>
+                        <span className={`text-[11px] sm:text-xs px-2 py-0.5 rounded-md font-bold ${catInfo.badge}`}>
                           {catInfo.label}
                         </span>
-                        <h3 className={`text-sm font-bold ${
+                        <h3 className={`text-sm sm:text-base font-bold ${
                           theme === "emerald-velvet"
                             ? "text-[#FAF8F5]"
                             : isDark ? "text-slate-100" : "text-slate-850"
@@ -216,8 +216,8 @@ export default function FavoritesScreen({
                   {/* Actions / Timestamp */}
                   <div className="flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
                     <div className="text-left space-y-0.5">
-                      <p className="text-[10px] text-slate-400 font-bold flex items-center gap-1 justify-end">
-                        <Clock size={10} />
+                      <p className="text-[11px] sm:text-xs text-slate-400 font-bold flex items-center gap-1 justify-end">
+                        <Clock size={12} />
                         <span>{b.timestamp}</span>
                       </p>
                     </div>
