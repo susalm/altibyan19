@@ -24,7 +24,7 @@ export default function FavoritesScreen({
   const [showConfirmClear, setShowConfirmClear] = useState(false);
 
   return (
-    <div id="favorites-screen-root" className="w-full max-w-full px-3 sm:px-6 py-4 space-y-6 text-right font-sans">
+    <div id="favorites-screen-root" className="w-full max-w-full min-h-full flex flex-col px-3 sm:px-6 py-4 space-y-6 text-right font-sans">
       {/* Title Header */}
       <div id="favorites-header" className={`flex items-center justify-between border-b pb-4 ${
         theme === "emerald-velvet"
@@ -108,7 +108,20 @@ export default function FavoritesScreen({
       </div>
 
       {/* Bookmarks List Container */}
-      <div id="favorites-list-container" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+      <div
+        id="favorites-list-container"
+        className={
+          bookmarks.length === 0
+            ? "flex-1 w-full flex items-center justify-center py-6"
+            : bookmarks.length === 1
+              ? "w-full max-w-lg mx-auto grid grid-cols-1 gap-3.5"
+              : bookmarks.length === 2
+                ? "w-full max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3.5"
+                : bookmarks.length === 3
+                  ? "w-full max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"
+                  : "w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"
+        }
+      >
         {bookmarks.length > 0 ? (
           <AnimatePresence mode="popLayout">
             {bookmarks.map((b) => {
@@ -248,7 +261,7 @@ export default function FavoritesScreen({
             })}
           </AnimatePresence>
         ) : (
-          <div className={`text-center py-20 rounded-3xl border ${
+          <div className={`w-full max-w-lg mx-auto text-center py-16 sm:py-20 px-6 rounded-3xl border flex flex-col items-center justify-center ${
             theme === "emerald-velvet"
               ? "bg-[#011a12] border-[#c5a85c]/25 text-[#FAF8F5]/85"
               : isDark ? "bg-slate-900 border-slate-850" : "bg-white border-slate-100 shadow-xs"

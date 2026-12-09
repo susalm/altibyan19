@@ -2236,6 +2236,7 @@ export default function ReadingScreen({
   };
 
   const [showMyFilesDrawer, setShowMyFilesDrawer] = useState<boolean>(false);
+  const pendingHeaderDrawerRef = useRef<"index" | "files" | "search" | "settings" | null>(null);
 
   const [showSettingsDrawerState, setShowSettingsDrawerState] = useState<boolean>(false);
   const showSettingsDrawer = serviceDrawerTab === "settings" || showSettingsDrawerState;
@@ -4205,6 +4206,7 @@ export default function ReadingScreen({
   // When serviceDrawerTab is opened (Files, Search, Settings, Index)
   useEffect(() => {
     if (serviceDrawerTab) {
+      if (showMyFilesDrawer) setShowMyFilesDrawer(false);
       if (showReciterPanel) setShowReciterPanel(false);
       if (tafsirModalAyah) setTafsirModalAyah(null);
       if (showSettingsDrawerState) setShowSettingsDrawerState(false);
@@ -4272,6 +4274,7 @@ export default function ReadingScreen({
   useEffect(() => {
     if (mushafClickTrigger !== undefined) {
       setServiceDrawerTab(null);
+      setShowMyFilesDrawer(false);
       setShowBottomSheet(false);
       if (effectivePageMode !== "continuous" || !initialAyahNumber) {
         setSelectedAyah(null);
@@ -4288,14 +4291,15 @@ export default function ReadingScreen({
   }, [mushafClickTrigger]);
 
   useEffect(() => {
-    if (serviceDrawerTab !== null) {
+    if (serviceDrawerTab !== null || showMyFilesDrawer) {
       onShowBarsChange?.(true);
     }
-  }, [serviceDrawerTab, onShowBarsChange]);
+  }, [serviceDrawerTab, showMyFilesDrawer, onShowBarsChange]);
 
   useEffect(() => {
     if (activeTab === "home") {
-      setServiceDrawerTab(null);
+      const pendingDrawer = pendingHeaderDrawerRef.current;
+      pendingHeaderDrawerRef.current = null;
       setShowBottomSheet(false);
       if (effectivePageMode !== "continuous" || !initialAyahNumber) {
         setSelectedAyah(null);
@@ -4308,12 +4312,30 @@ export default function ReadingScreen({
       setBookmarkMenu(null);
       setShowAddNoteForm(false);
       setShowAddBookmarkForm(false);
+      if (pendingDrawer === "index") {
+        setShowMyFilesDrawer(false);
+        setIndexSubTab("surahs");
+        setServiceDrawerTab("index");
+      } else if (pendingDrawer === "files") {
+        setServiceDrawerTab(null);
+        setShowMyFilesDrawer(true);
+      } else if (pendingDrawer === "search") {
+        setShowMyFilesDrawer(false);
+        setServiceDrawerTab("search");
+      } else if (pendingDrawer === "settings") {
+        setShowMyFilesDrawer(false);
+        setServiceDrawerTab("settings");
+      } else {
+        setServiceDrawerTab(null);
+        setShowMyFilesDrawer(false);
+      }
     }
   }, [activeTab, effectivePageMode, initialAyahNumber]);
 
   // Close open overlays/drawers when index is opened externally
   useEffect(() => {
     if (isIndexOpen) {
+      if (showMyFilesDrawer) setShowMyFilesDrawer(false);
       if (showSettingsDrawerState) setShowSettingsDrawerState(false);
       if (selectedAyah) setSelectedAyah(null);
       if (showReciterPanel) setShowReciterPanel(false);
@@ -5615,9 +5637,11 @@ export default function ReadingScreen({
 
   const paddingTopClass = (effectivePageMode === "mushaf-svg" || effectivePageMode === "qcf4" || settings.mushafProvider === "qcf4") 
     ? "pt-2 sm:pt-3" 
-    : showBars 
-      ? "pt-16 md:pt-20" 
-      : "pt-2 sm:pt-4";
+    : effectivePageMode === "continuous"
+      ? "pt-[calc(var(--header-height)+env(safe-area-inset-top,0px))]"
+      : showBars 
+        ? "pt-16 md:pt-20" 
+        : "pt-2 sm:pt-4";
 
   return (
     <div 
@@ -5647,7 +5671,7 @@ export default function ReadingScreen({
             max-width: none !important;
             padding-left: 0px !important;
             padding-right: 0px !important;
-            padding-top: 4px !important;
+            padding-top: ${effectivePageMode === "continuous" ? "calc(var(--header-height) + env(safe-area-inset-top, 0px) + 4px)" : "4px"} !important;
             padding-bottom: ${
               showBars 
                 ? isPlayerActive ? "120px" : "64px" 
@@ -5753,12 +5777,14 @@ export default function ReadingScreen({
       `}</style>
 
       {/* Top Header Controls with back button and global bookmark */}
+      {((activeTab === "home" && (!isIndexOpen || showMyFilesDrawer || serviceDrawerTab !== null)) || activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation") && createPortal(
       <div 
         id="reading-header" 
         data-top-header="true"
+        dir={(settings.language || "ar") === "ar" ? "rtl" : "ltr"}
         onClick={(e) => e.stopPropagation()}
         className={`fixed top-0 left-0 right-0 w-full z-[350] shadow-md select-none transition-all duration-300 transform ${
-          showBars || serviceDrawerTab !== null ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
+          showBars || serviceDrawerTab !== null || showMyFilesDrawer || activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation" || (activeTab === "home" && effectivePageMode === "continuous") ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
         } ${
           theme === "emerald-velvet"
             ? "bg-[#011a12] border-b border-[#c5a85c]/30 text-[#FAF8F5]"
@@ -5780,6 +5806,11 @@ export default function ReadingScreen({
               onClick={() => {
                 if (audioRef.current) audioRef.current.pause();
                 setSelectedAyah(null);
+                if (activeTab !== "home" && onActiveTabChange) {
+                  pendingHeaderDrawerRef.current = "index";
+                  onActiveTabChange("home");
+                  return;
+                }
                 if (serviceDrawerTab === "index") {
                   setServiceDrawerTab(null);
                 } else {
@@ -5824,6 +5855,11 @@ export default function ReadingScreen({
               <button
                 id="my-files-trigger-btn"
                 onClick={() => {
+                  if (activeTab !== "home" && onActiveTabChange) {
+                    pendingHeaderDrawerRef.current = "files";
+                    onActiveTabChange("home");
+                    return;
+                  }
                   setServiceDrawerTab(null);
                   setShowMyFilesDrawer(prev => !prev);
                 }}
@@ -5859,6 +5895,11 @@ export default function ReadingScreen({
               <button
                 id="quick-ayah-bookmark"
                 onClick={() => {
+                  if (activeTab !== "home" && onActiveTabChange) {
+                    pendingHeaderDrawerRef.current = "search";
+                    onActiveTabChange("home");
+                    return;
+                  }
                   setShowMyFilesDrawer(false);
                   setServiceDrawerTab(serviceDrawerTab === "search" ? null : "search");
                 }}
@@ -5893,6 +5934,11 @@ export default function ReadingScreen({
             <button
               id="reading-settings-trigger"
               onClick={() => {
+                if (activeTab !== "home" && onActiveTabChange) {
+                  pendingHeaderDrawerRef.current = "settings";
+                  onActiveTabChange("home");
+                  return;
+                }
                 setShowMyFilesDrawer(false);
                 setServiceDrawerTab(serviceDrawerTab === "settings" ? null : "settings");
               }}
@@ -5923,7 +5969,9 @@ export default function ReadingScreen({
             </button>
           </div>
         </div>
-      </div>
+      </div>,
+      document.body
+      )}
 
       {/* Unified Services Drawer (Index, My Files, Search, Settings) */}
       {createPortal(
@@ -6924,7 +6972,10 @@ export default function ReadingScreen({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0 }}
-              className="fixed inset-0 z-[400] p-0 cursor-default bg-transparent"
+              style={{
+                top: "calc(var(--header-height) + env(safe-area-inset-top, 0px))",
+              }}
+              className="fixed left-0 right-0 bottom-0 z-[300] p-0 cursor-default bg-transparent"
               onClick={(e) => {
                 e.stopPropagation();
                 setShowMyFilesDrawer(false);
@@ -6938,7 +6989,11 @@ export default function ReadingScreen({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0 }}
                 onClick={(e) => e.stopPropagation()}
-                className={`fixed inset-0 w-full h-full max-w-full rounded-none border-0 z-[400] overflow-hidden flex flex-col transition-colors duration-300 ${
+                style={{
+                  top: "calc(var(--header-height) + env(safe-area-inset-top, 0px))",
+                  height: "calc(100dvh - var(--header-height) - env(safe-area-inset-top, 0px))",
+                }}
+                className={`fixed left-0 right-0 bottom-0 w-full max-w-full rounded-none border-0 z-[310] overflow-hidden flex flex-col transition-colors duration-300 ${
                   theme === "emerald-velvet"
                     ? "bg-[#011a12] text-[#FAF8F5]"
                     : theme === "navy-velvet"
@@ -9803,7 +9858,7 @@ export default function ReadingScreen({
                 <div className="w-full h-28 sm:h-32 md:h-36 lg:h-40 mb-3 pointer-events-none select-none" />
 
                 {/* الشريط الموحد: يجمع اختيار السورة والآية في السطر العلوي فوق سطر التفاسير */}
-                {activeTab === "home" && !isIndexOpen && serviceDrawerTab === null && (
+                {activeTab === "home" && !isIndexOpen && serviceDrawerTab === null && !showMyFilesDrawer && (
                 <div 
                   id="library-services-horizontal-bar"
                   dir="rtl"
@@ -9812,9 +9867,9 @@ export default function ReadingScreen({
                     touchAction: "pan-x", 
                     overscrollBehavior: "none",
                     userSelect: "none",
-                    top: "0px"
+                    top: "calc(var(--header-height) + env(safe-area-inset-top, 0px))"
                   }}
-                  className={`fixed top-0 left-0 right-0 sm:left-2 sm:right-2 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[calc(100%-2rem)] max-w-6xl xl:max-w-7xl z-[360] flex flex-col gap-1.5 sm:gap-2 p-2 sm:p-2.5 lg:p-3 rounded-b-2xl border-b border-x border-t-0 shadow-xl backdrop-blur-md select-none pointer-events-auto ${
+                  className={`fixed left-0 right-0 sm:left-2 sm:right-2 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[calc(100%-2rem)] max-w-6xl xl:max-w-7xl z-[340] flex flex-col gap-1.5 sm:gap-2 p-2 sm:p-2.5 lg:p-3 rounded-b-2xl border-b border-x border-t-0 shadow-xl backdrop-blur-md select-none pointer-events-auto ${
                     theme === "navy-velvet"
                       ? "bg-white/95 border-[#3F63C6]/30 shadow-[#3F63C6]/15 text-slate-900"
                       : theme === "gold-velvet"

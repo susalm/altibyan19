@@ -1079,7 +1079,14 @@ export default function App() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0 }}
-                        className="fixed inset-0 bg-black/50 backdrop-blur-xs z-[480] cursor-pointer"
+                        style={
+                          activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation"
+                            ? { top: "calc(var(--header-height) + env(safe-area-inset-top, 0px))" }
+                            : undefined
+                        }
+                        className={`fixed left-0 right-0 bottom-0 bg-black/50 backdrop-blur-xs cursor-pointer ${
+                          activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation" ? "z-[300]" : "top-0 z-[480]"
+                        }`}
                         onClick={() => setActiveTab("home")}
                       />
 
@@ -1091,7 +1098,17 @@ export default function App() {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0 }}
                         onClick={(e) => e.stopPropagation()}
-                        className={`fixed inset-0 h-full w-full shadow-2xl flex flex-col z-[490] overflow-hidden ${
+                        style={
+                          activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation"
+                            ? {
+                                top: "calc(var(--header-height) + env(safe-area-inset-top, 0px))",
+                                height: "calc(100dvh - var(--header-height) - env(safe-area-inset-top, 0px))",
+                              }
+                            : undefined
+                        }
+                        className={`fixed left-0 right-0 bottom-0 w-full shadow-2xl flex flex-col overflow-hidden ${
+                          activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation" ? "z-[310]" : "top-0 h-full z-[490]"
+                        } ${
                           theme === "emerald-velvet"
                             ? "bg-[#011a12] text-[#FAF8F5]"
                             : theme === "gold-velvet"
@@ -1108,7 +1125,7 @@ export default function App() {
                           id="sheet-top-header"
                           data-top-header="true"
                           className={`app-sheet-top-header px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 border-b flex items-center justify-between gap-2 sm:gap-4 shrink-0 transition-all duration-300 transform ${
-                            showBars ? "translate-y-0 opacity-100 max-h-20" : "-translate-y-full opacity-0 max-h-0 py-0 overflow-hidden pointer-events-none border-transparent"
+                            showBars || activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation" ? "translate-y-0 opacity-100 max-h-20" : "-translate-y-full opacity-0 max-h-0 py-0 overflow-hidden pointer-events-none border-transparent"
                           } ${
                           theme === "emerald-velvet"
                             ? "bg-[#012519] border-[#10b981]/30 text-[#FAF8F5]"
