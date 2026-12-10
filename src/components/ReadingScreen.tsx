@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Surah, Ayah, Bookmark, QuranSettings } from "../types";
 import { popularSurahs } from "../data/popularSurahs";
@@ -3363,6 +3363,19 @@ export default function ReadingScreen({
 
   const [pageAyahs, setPageAyahs] = useState<any[]>([]);
   const [pageLoading, setPageLoading] = useState<boolean>(false);
+  const [continuousPagesMap, setContinuousPagesMap] = useState<Record<number, any[]>>({});
+  const [continuousStartPage, setContinuousStartPage] = useState<number>(currentPage);
+  const [continuousEndPage, setContinuousEndPage] = useState<number>(() => Math.min(604, currentPage + 1));
+  const continuousScrollSyncPageRef = useRef<number | null>(null);
+  const continuousPendingPrependRef = useRef<{ targetPage: number; prevScrollHeight: number } | null>(null);
+  const continuousBottomSentinelRef = useRef<HTMLDivElement | null>(null);
+  const continuousFetchingPagesRef = useRef<Set<number>>(new Set());
+  const continuousTopTouchStartYRef = useRef<number | null>(null);
+  const continuousWindowBoundsRef = useRef<{ start: number; end: number }>({
+    start: currentPage,
+    end: Math.min(604, currentPage + 1),
+  });
+  continuousWindowBoundsRef.current = { start: continuousStartPage, end: continuousEndPage };
 
   // تمكين تحريك صفحة المصحف آية آية لأعلى وأسفل بسلاسة تامة دون قفزات أو ارتداد
   const navigateAyahStep = useCallback((direction: "up" | "down") => {
@@ -4533,73 +4546,110 @@ export default function ReadingScreen({
     }
   }, [ayahs, initialAyahNumber, initialPageNumber]);
 
+  const buildOfflinePageFallbackForPage = useCallback(async (targetPage: number): Promise<any[]> => {
+    const svgSource = pagesSvg[targetPage] || (targetPage === currentPage ? svgContent : null) || (await getCachedPageSvg(targetPage).catch(() => null));
+    if (svgSource && typeof DOMParser !== "undefined") {
+      try {
+        const doc = new DOMParser().parseFromString(svgSource, "image/svg+xml");
+        const nodes = Array.from(doc.querySelectorAll(".ayahPolygon"));
+        const seenKeys = new Set<string>();
+        const pairs: Array<{ surah: number; ayah: number; number: number }> = [];
+        for (const node of nodes) {
+          const s = parseInt(node.getAttribute("surah") || "", 10);
+          const a = parseInt(node.getAttribute("ayah") || "", 10);
+          if (!s || !a) continue;
+          const key = `${s}:${a}`;
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            const absId = parseInt((node.getAttribute("id") || "").replace("verse-", ""), 10) || a;
+            pairs.push({ surah: s, ayah: a, number: absId });
+          }
+        }
+        if (pairs.length > 0) {
+          const surahCacheMap = new Map<number, any[]>();
+          const uniqueSurahs = Array.from(new Set(pairs.map(p => p.surah)));
+          for (const sNum of uniqueSurahs) {
+            if (popularSurahs[sNum]) {
+              surahCacheMap.set(sNum, popularSurahs[sNum]);
+            } else if (sNum === surahNumber && ayahsSurah === surahNumber && ayahs.length > 0) {
+              surahCacheMap.set(sNum, ayahs);
+            } else {
+              const cachedSurah = await getCachedSurahAyahs(sNum).catch(() => null);
+              if (cachedSurah) surahCacheMap.set(sNum, cachedSurah);
+            }
+          }
+          return pairs.map((p) => {
+            const sMeta = surahsList.find((s) => s.number === p.surah);
+            const sAyahs = surahCacheMap.get(p.surah) || [];
+            const found = sAyahs.find((x: any) => x.numberInSurah === p.ayah);
+            return {
+              number: found?.number || p.number,
+              numberInSurah: p.ayah,
+              text: found?.text || `سورة ${sMeta?.name || ""} - الآية ${toArabicNumerals(p.ayah)}`,
+              translationEn: found?.translationEn || getOfflineEnglishTranslation(p.surah, p.ayah) || "",
+              surah: { number: p.surah, name: sMeta?.name || `سورة ${p.surah}` },
+              page: targetPage,
+            };
+          });
+        }
+      } catch {}
+    }
+
+    if (ayahs.length > 0 && ayahsSurah === surahNumber) {
+      const matched = ayahs.filter((a) => a.page === targetPage);
+      if (matched.length > 0) {
+        const sMeta = surahsList.find((s) => s.number === surahNumber);
+        return matched.map((a) => ({
+          ...a,
+          surah: (a as any).surah || { number: surahNumber, name: sMeta?.name || "" },
+          page: targetPage,
+        }));
+      }
+    }
+    return [];
+  }, [pagesSvg, currentPage, svgContent, surahNumber, ayahsSurah, ayahs]);
+
+  const fetchAndCacheSinglePage = useCallback(async (targetPage: number): Promise<any[]> => {
+    const cachedPage = getCachedPageAyahsSync(targetPage);
+    if (cachedPage && cachedPage.length > 0) {
+      return cachedPage;
+    }
+
+    try {
+      const data = await fetchAlquranCloud(`v1/page/${targetPage}/quran-simple`);
+
+      let trAyahs: any[] = [];
+      try {
+        const trData = await fetchAlquranCloud(`v1/page/${targetPage}/en.pickthall`);
+        if (trData?.data?.ayahs) {
+          trAyahs = trData.data.ayahs;
+        }
+      } catch {
+        // optional translation
+      }
+
+      if (data?.data?.ayahs) {
+        const mapped = data.data.ayahs.map((a: any, idx: number) => ({
+          number: a.number,
+          numberInSurah: a.numberInSurah,
+          text: a.text,
+          translationEn: trAyahs[idx]?.text || getOfflineEnglishTranslation(a.surah?.number || surahNumber, a.numberInSurah) || "",
+          surah: a.surah,
+          page: targetPage,
+        }));
+        saveCachedPageAyahs(targetPage, mapped).catch(() => {});
+        return mapped;
+      }
+    } catch (e) {
+      console.warn("Notice: could not load online page data, attempting offline fallback:", e);
+    }
+
+    return buildOfflinePageFallbackForPage(targetPage);
+  }, [surahNumber, buildOfflinePageFallbackForPage]);
+
   // Fetch & cache page details for currentPage across all Mushaf modes including Ayah-by-Ayah (continuous)
   useEffect(() => {
     let isMounted = true;
-    const buildOfflinePageFallback = async (): Promise<any[]> => {
-      // 1. Check SVG polygons on the open Mushaf SVG page to get exact (surah, ayah) pairs
-      const svgSource = pagesSvg[currentPage] || svgContent || (await getCachedPageSvg(currentPage).catch(() => null));
-      if (svgSource && typeof DOMParser !== "undefined") {
-        try {
-          const doc = new DOMParser().parseFromString(svgSource, "image/svg+xml");
-          const nodes = Array.from(doc.querySelectorAll(".ayahPolygon"));
-          const seenKeys = new Set<string>();
-          const pairs: Array<{ surah: number; ayah: number; number: number }> = [];
-          for (const node of nodes) {
-            const s = parseInt(node.getAttribute("surah") || "", 10);
-            const a = parseInt(node.getAttribute("ayah") || "", 10);
-            if (!s || !a) continue;
-            const key = `${s}:${a}`;
-            if (!seenKeys.has(key)) {
-              seenKeys.add(key);
-              const absId = parseInt((node.getAttribute("id") || "").replace("verse-", ""), 10) || a;
-              pairs.push({ surah: s, ayah: a, number: absId });
-            }
-          }
-          if (pairs.length > 0) {
-            const surahCacheMap = new Map<number, any[]>();
-            const uniqueSurahs = Array.from(new Set(pairs.map(p => p.surah)));
-            for (const sNum of uniqueSurahs) {
-              if (popularSurahs[sNum]) {
-                surahCacheMap.set(sNum, popularSurahs[sNum]);
-              } else if (sNum === surahNumber && ayahsSurah === surahNumber && ayahs.length > 0) {
-                surahCacheMap.set(sNum, ayahs);
-              } else {
-                const cachedSurah = await getCachedSurahAyahs(sNum).catch(() => null);
-                if (cachedSurah) surahCacheMap.set(sNum, cachedSurah);
-              }
-            }
-            return pairs.map((p) => {
-              const sMeta = surahsList.find((s) => s.number === p.surah);
-              const sAyahs = surahCacheMap.get(p.surah) || [];
-              const found = sAyahs.find((x: any) => x.numberInSurah === p.ayah);
-              return {
-                number: found?.number || p.number,
-                numberInSurah: p.ayah,
-                text: found?.text || `سورة ${sMeta?.name || ""} - الآية ${toArabicNumerals(p.ayah)}`,
-                translationEn: found?.translationEn || getOfflineEnglishTranslation(p.surah, p.ayah) || "",
-                surah: { number: p.surah, name: sMeta?.name || `سورة ${p.surah}` },
-                page: currentPage,
-              };
-            });
-          }
-        } catch {}
-      }
-
-      // 2. Fallback from already loaded/cached surah ayahs matching currentPage
-      if (ayahs.length > 0 && ayahsSurah === surahNumber) {
-        const matched = ayahs.filter((a) => a.page === currentPage);
-        if (matched.length > 0) {
-          const sMeta = surahsList.find((s) => s.number === surahNumber);
-          return matched.map((a) => ({
-            ...a,
-            surah: (a as any).surah || { number: surahNumber, name: sMeta?.name || "" },
-            page: currentPage,
-          }));
-        }
-      }
-      return [];
-    };
 
     const fetchPageData = async () => {
       const cachedPage = getCachedPageAyahsSync(currentPage);
@@ -4607,53 +4657,198 @@ export default function ReadingScreen({
         if (isMounted) {
           setPageAyahs(cachedPage);
           setPageLoading(false);
+          setContinuousPagesMap((prev) => (prev[currentPage] ? prev : { ...prev, [currentPage]: cachedPage }));
         }
         return;
       }
 
       setPageLoading(true);
-      try {
-        const data = await fetchAlquranCloud(`v1/page/${currentPage}/quran-simple`);
-
-        let trAyahs: any[] = [];
-        try {
-          const trData = await fetchAlquranCloud(`v1/page/${currentPage}/en.pickthall`);
-          if (trData?.data?.ayahs) {
-            trAyahs = trData.data.ayahs;
-          }
-        } catch {
-          // optional translation
-        }
-
-        if (isMounted && data?.data?.ayahs) {
-          const mapped = data.data.ayahs.map((a: any, idx: number) => ({
-            number: a.number,
-            numberInSurah: a.numberInSurah,
-            text: a.text,
-            translationEn: trAyahs[idx]?.text || getOfflineEnglishTranslation(a.surah?.number || surahNumber, a.numberInSurah) || "",
-            surah: a.surah,
-            page: currentPage,
-          }));
-          saveCachedPageAyahs(currentPage, mapped).catch(() => {});
-          setPageAyahs(mapped);
-          setPageLoading(false);
-          return;
-        }
-      } catch (e) {
-        console.warn("Notice: could not load online page data, attempting offline fallback:", e);
-      }
-
-      const offlineMapped = await buildOfflinePageFallback();
+      const result = await fetchAndCacheSinglePage(currentPage);
       if (isMounted) {
-        setPageAyahs(offlineMapped);
+        setPageAyahs(result);
         setPageLoading(false);
+        if (result.length > 0) {
+          setContinuousPagesMap((prev) => (prev[currentPage] ? prev : { ...prev, [currentPage]: result }));
+        }
       }
     };
     fetchPageData();
     return () => { isMounted = false; };
+  }, [currentPage, effectivePageMode, fetchAndCacheSinglePage]);
+
+  // Synchronize consecutive page window in Ayah-by-Ayah (continuous) mode when jumping externally
+  useEffect(() => {
+    if (effectivePageMode !== "continuous") {
+      continuousScrollSyncPageRef.current = null;
+      return;
+    }
+    if (continuousScrollSyncPageRef.current === currentPage) {
+      return;
+    }
+    setContinuousStartPage(currentPage);
+    setContinuousEndPage(Math.min(604, currentPage + 1));
   }, [currentPage, effectivePageMode]);
 
+  // Prefetch and populate all pages in [continuousStartPage - 1 .. continuousEndPage] for seamless continuous scrolling
+  useEffect(() => {
+    if (effectivePageMode !== "continuous") return;
+    let isMounted = true;
+    const minP = Math.max(1, continuousStartPage - 1);
+    const maxP = Math.min(604, continuousEndPage);
+
+    const loadMissingPages = async () => {
+      for (let p = continuousStartPage; p <= maxP; p++) {
+        if (!isMounted) return;
+        if (continuousPagesMap[p] && continuousPagesMap[p].length > 0) continue;
+        const syncCached = getCachedPageAyahsSync(p);
+        if (syncCached && syncCached.length > 0) {
+          setContinuousPagesMap((prev) => ({ ...prev, [p]: syncCached }));
+          continue;
+        }
+        if (continuousFetchingPagesRef.current.has(p)) continue;
+        continuousFetchingPagesRef.current.add(p);
+        try {
+          const loaded = await fetchAndCacheSinglePage(p);
+          if (isMounted && loaded.length > 0) {
+            setContinuousPagesMap((prev) => ({ ...prev, [p]: loaded }));
+          }
+        } finally {
+          continuousFetchingPagesRef.current.delete(p);
+        }
+      }
+      // Background pre-cache previous page for instant upward scroll/pull
+      if (isMounted && minP < continuousStartPage && !continuousPagesMap[minP] && !continuousFetchingPagesRef.current.has(minP)) {
+        const syncPrev = getCachedPageAyahsSync(minP);
+        if (syncPrev && syncPrev.length > 0) {
+          setContinuousPagesMap((prev) => ({ ...prev, [minP]: syncPrev }));
+        } else {
+          continuousFetchingPagesRef.current.add(minP);
+          fetchAndCacheSinglePage(minP)
+            .then((loaded) => {
+              if (isMounted && loaded.length > 0) {
+                setContinuousPagesMap((prev) => ({ ...prev, [minP]: loaded }));
+              }
+            })
+            .finally(() => {
+              continuousFetchingPagesRef.current.delete(minP);
+            });
+        }
+      }
+    };
+
+    loadMissingPages();
+    return () => { isMounted = false; };
+  }, [effectivePageMode, continuousStartPage, continuousEndPage, continuousPagesMap, fetchAndCacheSinglePage]);
+
+  const handleLoadPreviousContinuousPage = useCallback(() => {
+    if (effectivePageMode !== "continuous") return;
+    if (continuousWindowBoundsRef.current.start <= 1 || continuousPendingPrependRef.current) return;
+    const targetPage = continuousWindowBoundsRef.current.start - 1;
+    continuousPendingPrependRef.current = {
+      targetPage,
+      prevScrollHeight: document.documentElement.scrollHeight,
+    };
+    setContinuousStartPage(targetPage);
+  }, [effectivePageMode]);
+
+  useLayoutEffect(() => {
+    const pending = continuousPendingPrependRef.current;
+    if (!pending || effectivePageMode !== "continuous") return;
+    if (continuousStartPage <= pending.targetPage) {
+      const hasData = Boolean(continuousPagesMap[pending.targetPage] && continuousPagesMap[pending.targetPage].length > 0);
+      const newHeight = document.documentElement.scrollHeight;
+      const delta = newHeight - pending.prevScrollHeight;
+      if (delta > 0) {
+        window.scrollBy(0, delta);
+        pending.prevScrollHeight = newHeight;
+      }
+      if (hasData) {
+        continuousPendingPrependRef.current = null;
+      }
+    }
+  }, [continuousStartPage, continuousPagesMap, effectivePageMode]);
+
+  // Auto-append consecutive pages on scroll and synchronize currentPage with the page in view
+  useEffect(() => {
+    if (effectivePageMode !== "continuous") return;
+
+    const handleContinuousScroll = () => {
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const winHeight = window.innerHeight || 800;
+      const docHeight = document.documentElement.scrollHeight;
+
+      if (docHeight - (scrollY + winHeight) < 900) {
+        setContinuousEndPage((prev) => (prev < 604 ? Math.min(604, prev + 2) : prev));
+      }
+
+      const pageEls = document.querySelectorAll<HTMLElement>("[data-continuous-page]");
+      if (pageEls.length === 0) return;
+
+      const anchorY = 190;
+      let detectedPage = currentPage;
+      let bestTop = -Infinity;
+      let fallbackClosest = currentPage;
+      let closestDist = Infinity;
+
+      pageEls.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const pNum = Number(el.getAttribute("data-continuous-page"));
+        if (!pNum) return;
+        const dist = Math.abs(rect.top - anchorY);
+        if (dist < closestDist) {
+          closestDist = dist;
+          fallbackClosest = pNum;
+        }
+        if (rect.top <= anchorY && rect.bottom > anchorY && rect.top > bestTop) {
+          bestTop = rect.top;
+          detectedPage = pNum;
+        }
+      });
+
+      if (bestTop === -Infinity) {
+        detectedPage = fallbackClosest;
+      }
+
+      if (detectedPage !== currentPage && detectedPage >= 1 && detectedPage <= 604) {
+        continuousScrollSyncPageRef.current = detectedPage;
+        setCurrentPage(detectedPage);
+        try {
+          localStorage.setItem("quran_last_opened_page", String(detectedPage));
+        } catch {}
+        const pageData = continuousPagesMap[detectedPage];
+        const firstA = pageData?.[0];
+        if (firstA && onPageChange) {
+          const sNum = (firstA as any).surah?.number || surahNumber;
+          onPageChange(detectedPage, sNum, firstA.numberInSurah);
+        }
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined" && continuousBottomSentinelRef.current) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            setContinuousEndPage((prev) => (prev < 604 ? Math.min(604, prev + 2) : prev));
+          }
+        },
+        { rootMargin: "900px 0px" }
+      );
+      observer.observe(continuousBottomSentinelRef.current);
+    }
+
+    window.addEventListener("scroll", handleContinuousScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleContinuousScroll);
+      if (observer) observer.disconnect();
+    };
+  }, [effectivePageMode, currentPage, continuousPagesMap, onPageChange, surahNumber]);
+
   const continuousDisplayAyahs = useMemo(() => {
+    const mappedPage = continuousPagesMap[currentPage];
+    if (mappedPage && mappedPage.length > 0) {
+      return mappedPage;
+    }
     if (pageAyahs.length > 0 && pageAyahs.every((a) => !a.page || a.page === currentPage)) {
       return pageAyahs;
     }
@@ -4668,7 +4863,7 @@ export default function ReadingScreen({
       }
     }
     return pageLoading ? [] : ayahs;
-  }, [pageAyahs, currentPage, ayahs, ayahsSurah, surahNumber, pageLoading]);
+  }, [continuousPagesMap, pageAyahs, currentPage, ayahs, ayahsSurah, surahNumber, pageLoading]);
 
   const playPageAyah = (a: any) => {
     if (audioRef.current) {
@@ -4837,6 +5032,7 @@ export default function ReadingScreen({
   // Scroll to starting ayah if provided, scoped to the ayahs open on the current SVG Mushaf page
   useEffect(() => {
     if (effectivePageMode !== "continuous") return;
+    if (continuousScrollSyncPageRef.current === currentPage) return;
     if (pageLoading && continuousDisplayAyahs.length === 0) return;
 
     const firstVisibleAyah = continuousDisplayAyahs[0];
@@ -9825,10 +10021,37 @@ export default function ReadingScreen({
                   overscrollBehaviorY: "auto",
                   WebkitOverflowScrolling: "touch"
                 }}
-                onTouchStart={handleTouchStart}
-                onTouchMove={handleTouchMove}
-                onTouchEnd={handleTouchEnd}
+                onTouchStart={(e) => {
+                  if (e.touches && e.touches.length > 0 && (window.scrollY || document.documentElement.scrollTop || 0) <= 16) {
+                    continuousTopTouchStartYRef.current = e.touches[0].clientY;
+                  } else {
+                    continuousTopTouchStartYRef.current = null;
+                  }
+                  handleTouchStart(e);
+                }}
+                onTouchMove={(e) => {
+                  if (
+                    continuousTopTouchStartYRef.current !== null &&
+                    e.touches &&
+                    e.touches.length > 0 &&
+                    (window.scrollY || document.documentElement.scrollTop || 0) <= 16 &&
+                    e.touches[0].clientY - continuousTopTouchStartYRef.current > 36
+                  ) {
+                    continuousTopTouchStartYRef.current = null;
+                    handleLoadPreviousContinuousPage();
+                  }
+                  handleTouchMove(e);
+                }}
+                onTouchEnd={(e) => {
+                  continuousTopTouchStartYRef.current = null;
+                  handleTouchEnd(e);
+                }}
                 onTouchCancel={handleTouchCancel}
+                onWheel={(e) => {
+                  if (e.deltaY < -8 && (window.scrollY || document.documentElement.scrollTop || 0) <= 16) {
+                    handleLoadPreviousContinuousPage();
+                  }
+                }}
                 onMouseDown={handleMouseDown}
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
@@ -10114,7 +10337,7 @@ export default function ReadingScreen({
                 </div>
                 )}
 
-                {pageLoading && continuousDisplayAyahs.length === 0 ? (
+                {pageLoading && continuousDisplayAyahs.length === 0 && !continuousPagesMap[continuousStartPage] ? (
                   <div className="text-center py-20 space-y-3 w-full">
                     <div className={`inline-block animate-spin rounded-full h-8 w-8 border-4 ${
                       theme === "navy-velvet" ? "border-[#3F63C6]" :
@@ -10127,229 +10350,246 @@ export default function ReadingScreen({
                 ) : (
                   <div className="flex flex-col gap-6 w-full mt-2 select-none touch-pan-y" style={{ touchAction: "pan-y pinch-zoom" }}>
                     {(() => {
-                      const items: React.ReactNode[] = [];
-                      let lastSurahInPage: number | null = null;
-                      const distinctSurahsCount = new Set(
-                        continuousDisplayAyahs.map((a) => (a as any).surah?.number || surahNumber)
-                      ).size;
+                      const pageBlocks: React.ReactNode[] = [];
+                      let lastSurahInView: number | null = null;
 
-                      continuousDisplayAyahs.forEach((ayah, idx) => {
-                        const aSurahNum = (ayah as any).surah?.number || surahNumber;
-                        const aSurahName =
-                          (ayah as any).surah?.name ||
-                          surahsList.find((s) => s.number === aSurahNum)?.name ||
-                          currentSurahMeta?.name ||
-                          "";
-                        const isFirstVerseOfSurah = ayah.numberInSurah === 1;
-                        const isSurahTransition = lastSurahInPage !== null && aSurahNum !== lastSurahInPage;
-                        lastSurahInPage = aSurahNum;
+                      for (let p = continuousStartPage; p <= continuousEndPage; p++) {
+                        const pageAyahList =
+                          (continuousPagesMap[p] && continuousPagesMap[p].length > 0)
+                            ? continuousPagesMap[p]
+                            : (p === currentPage ? continuousDisplayAyahs : []);
 
-                        if (isFirstVerseOfSurah || isSurahTransition) {
-                          if (distinctSurahsCount > 1 || isSurahTransition) {
-                            items.push(
-                              <SurahHeaderBanner
-                                key={`cont-surah-hdr-${aSurahNum}-${idx}`}
-                                surahName={aSurahName}
-                                theme={theme}
-                                isDark={isDark}
-                                surahNumber={aSurahNum}
-                              />
-                            );
-                          }
-                          if (isFirstVerseOfSurah) {
-                            if (aSurahNum === 9) {
-                              items.push(
-                                <div key={`cont-tawbah-${aSurahNum}-${idx}`} className="w-full flex items-center justify-center my-4 select-none animate-fade-in">
-                                  <div className="flex items-center gap-4 w-full max-w-xl md:max-w-2xl lg:max-w-3xl">
-                                    <div className={`h-[1px] flex-1 bg-gradient-to-l from-transparent ${
-                                      isDark
-                                        ? "via-slate-600 to-slate-400"
-                                        : theme === "gold-velvet"
-                                          ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
-                                          : theme === "emerald-velvet"
-                                            ? "via-[#34d399]/40 to-[#34d399]/85"
-                                            : theme === "navy-velvet"
-                                              ? "via-[#1b3168]/40 to-[#1b3168]/85"
-                                              : "via-emerald-700/30 to-emerald-700/75"
-                                    }`}></div>
-                                    <span 
-                                      className={`text-xl sm:text-2xl md:text-3xl font-normal text-center leading-relaxed select-none px-2 ${
-                                        isDark
-                                          ? "text-slate-100"
-                                          : theme === "emerald-velvet"
-                                            ? "text-[#FAF8F5]"
-                                            : theme === "gold-velvet"
-                                              ? "text-amber-950"
-                                              : "text-slate-950"
-                                      }`}
-                                      style={{ 
-                                        fontFamily: "'UthmanTaha', 'UthmanicHafs', 'QCF4_QBSML', 'Amiri', serif",
-                                        color: isDark ? "#f1f5f9" : undefined
-                                      }}
-                                    >
-                                      أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيْطَٰنِ ٱلرَّجِيمِ
-                                    </span>
-                                    <div className={`h-[1px] flex-1 bg-gradient-to-r from-transparent ${
-                                      isDark
-                                        ? "via-slate-600 to-slate-400"
-                                        : theme === "gold-velvet"
-                                          ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
-                                          : theme === "emerald-velvet"
-                                            ? "via-[#34d399]/40 to-[#34d399]/85"
-                                            : theme === "navy-velvet"
-                                              ? "via-[#1b3168]/40 to-[#1b3168]/85"
-                                              : "via-emerald-700/30 to-emerald-700/75"
-                                    }`}></div>
-                                  </div>
-                                </div>
-                              );
-                            } else if (aSurahNum !== 1) {
-                              items.push(
-                                <BismillahBanner
-                                  key={`cont-bismillah-${aSurahNum}-${idx}`}
+                        const distinctSurahsOnPage = new Set(
+                          pageAyahList.map((a) => (a as any).surah?.number || surahNumber)
+                        ).size;
+
+                        const pageItems: React.ReactNode[] = [];
+                        pageAyahList.forEach((ayah, idx) => {
+                          const aSurahNum = (ayah as any).surah?.number || surahNumber;
+                          const aSurahName =
+                            (ayah as any).surah?.name ||
+                            surahsList.find((s) => s.number === aSurahNum)?.name ||
+                            currentSurahMeta?.name ||
+                            "";
+                          const isFirstVerseOfSurah = ayah.numberInSurah === 1;
+                          const isSurahTransition = lastSurahInView !== null && aSurahNum !== lastSurahInView;
+                          lastSurahInView = aSurahNum;
+
+                          if (isFirstVerseOfSurah || isSurahTransition) {
+                            if (distinctSurahsOnPage > 1 || isSurahTransition || p === continuousStartPage) {
+                              pageItems.push(
+                                <SurahHeaderBanner
+                                  key={`cont-surah-hdr-${p}-${aSurahNum}-${idx}`}
+                                  surahName={aSurahName}
                                   theme={theme}
-                                  surahNumber={aSurahNum}
                                   isDark={isDark}
+                                  surahNumber={aSurahNum}
                                 />
                               );
                             }
+                            if (isFirstVerseOfSurah) {
+                              if (aSurahNum === 9) {
+                                pageItems.push(
+                                  <div key={`cont-tawbah-${p}-${aSurahNum}-${idx}`} className="w-full flex items-center justify-center my-4 select-none animate-fade-in">
+                                    <div className="flex items-center gap-4 w-full max-w-xl md:max-w-2xl lg:max-w-3xl">
+                                      <div className={`h-[1px] flex-1 bg-gradient-to-l from-transparent ${
+                                        isDark
+                                          ? "via-slate-600 to-slate-400"
+                                          : theme === "gold-velvet"
+                                            ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
+                                            : theme === "emerald-velvet"
+                                              ? "via-[#34d399]/40 to-[#34d399]/85"
+                                              : theme === "navy-velvet"
+                                                ? "via-[#1b3168]/40 to-[#1b3168]/85"
+                                                : "via-emerald-700/30 to-emerald-700/75"
+                                      }`}></div>
+                                      <span 
+                                        className={`text-xl sm:text-2xl md:text-3xl font-normal text-center leading-relaxed select-none px-2 ${
+                                          isDark
+                                            ? "text-slate-100"
+                                            : theme === "emerald-velvet"
+                                              ? "text-[#FAF8F5]"
+                                              : theme === "gold-velvet"
+                                                ? "text-amber-950"
+                                                : "text-slate-950"
+                                        }`}
+                                        style={{ 
+                                          fontFamily: "'UthmanTaha', 'UthmanicHafs', 'QCF4_QBSML', 'Amiri', serif",
+                                          color: isDark ? "#f1f5f9" : undefined
+                                        }}
+                                      >
+                                        أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيْطَٰنِ ٱلرَّجِيمِ
+                                      </span>
+                                      <div className={`h-[1px] flex-1 bg-gradient-to-r from-transparent ${
+                                        isDark
+                                          ? "via-slate-600 to-slate-400"
+                                          : theme === "gold-velvet"
+                                            ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
+                                            : theme === "emerald-velvet"
+                                              ? "via-[#34d399]/40 to-[#34d399]/85"
+                                              : theme === "navy-velvet"
+                                                ? "via-[#1b3168]/40 to-[#1b3168]/85"
+                                                : "via-emerald-700/30 to-emerald-700/75"
+                                      }`}></div>
+                                    </div>
+                                  </div>
+                                );
+                              } else if (aSurahNum !== 1) {
+                                pageItems.push(
+                                  <BismillahBanner
+                                    key={`cont-bismillah-${p}-${aSurahNum}-${idx}`}
+                                    theme={theme}
+                                    surahNumber={aSurahNum}
+                                    isDark={isDark}
+                                  />
+                                );
+                              }
+                            }
                           }
-                        }
 
-                        const playingAyahObj = playingIndex !== null ? ayahs[playingIndex] : null;
-                        const playingSurahNum = playingAyahObj ? ((playingAyahObj as any).surah?.number || surahNumber) : null;
-                        const isActivePlaying = Boolean(
-                          isPlaying &&
-                          playingAyahObj &&
-                          playingSurahNum === aSurahNum &&
-                          playingAyahObj.numberInSurah === ayah.numberInSurah
-                        );
-                        const selectedSurahNum = selectedAyah ? ((selectedAyah as any).surah?.number || surahNumber) : null;
-                        const isSelected = Boolean(
-                          selectedAyah &&
-                          selectedSurahNum === aSurahNum &&
-                          selectedAyah.numberInSurah === ayah.numberInSurah
-                        );
-                        const ayahBookmark = bookmarks.find(
-                          (b) => b.surahNumber === aSurahNum && b.ayahNumber === ayah.numberInSurah
-                        );
-                        const isBookmarked = Boolean(ayahBookmark);
+                          const playingAyahObj = playingIndex !== null ? ayahs[playingIndex] : null;
+                          const playingSurahNum = playingAyahObj ? ((playingAyahObj as any).surah?.number || surahNumber) : null;
+                          const isActivePlaying = Boolean(
+                            isPlaying &&
+                            playingAyahObj &&
+                            playingSurahNum === aSurahNum &&
+                            playingAyahObj.numberInSurah === ayah.numberInSurah
+                          );
+                          const selectedSurahNum = selectedAyah ? ((selectedAyah as any).surah?.number || surahNumber) : null;
+                          const isSelected = Boolean(
+                            selectedAyah &&
+                            selectedSurahNum === aSurahNum &&
+                            selectedAyah.numberInSurah === ayah.numberInSurah
+                          );
+                          const ayahBookmark = bookmarks.find(
+                            (b) => b.surahNumber === aSurahNum && b.ayahNumber === ayah.numberInSurah
+                          );
+                          const isBookmarked = Boolean(ayahBookmark);
 
-                        items.push(
-                          <AyahWithTafsirCard
-                            key={`${aSurahNum}:${ayah.numberInSurah}:${ayah.number}`}
-                            ayah={ayah}
-                            surahNumber={aSurahNum}
-                            surahName={aSurahName}
-                            theme={theme}
-                            isDark={isDark}
-                            activeFontClass={activeFontClass}
-                            fontSizeClass={fontSizes[settings.fontSize]}
-                            isActivePlaying={isActivePlaying}
-                            isSelected={isSelected}
-                            isBookmarked={isBookmarked}
-                            bookmarkCategory={ayahBookmark?.category}
-                            toArabicNumerals={toArabicNumerals}
-                            getAyahStyle={getAyahStyle}
-                            currentPage={currentPage}
-                            ayahElementsRef={ayahElementsRef}
-                            lastClickTimeRef={lastClickTimeRef}
-                            handleAyahPlayToggle={handleAyahDoubleClick}
-                            handleAyahSelect={handleAyahClick}
-                            activeMode={continuousActiveMode}
-                            onChangeSurah={onChangeSurah}
-                            globalAyahFontSize={globalCardAyahFontSize}
-                            onUpdateAyahFontSize={handleUpdateGlobalAyahFontSize}
-                            globalTafsirFontSize={globalCardTafsirFontSize}
-                            onUpdateTafsirFontSize={handleUpdateGlobalTafsirFontSize}
-                            onOpenShare={handleOpenShareAyah}
-                            onOpenBookmarkMenu={handleOpenAyahBookmarkMenu}
-                            onOpenNote={handleOpenAyahNoteModal}
-                            onSelectMode={setContinuousActiveMode}
-                          />
-                        );
-                      });
+                          pageItems.push(
+                            <AyahWithTafsirCard
+                              key={`${p}:${aSurahNum}:${ayah.numberInSurah}:${ayah.number}`}
+                              ayah={ayah}
+                              surahNumber={aSurahNum}
+                              surahName={aSurahName}
+                              theme={theme}
+                              isDark={isDark}
+                              activeFontClass={activeFontClass}
+                              fontSizeClass={fontSizes[settings.fontSize]}
+                              isActivePlaying={isActivePlaying}
+                              isSelected={isSelected}
+                              isBookmarked={isBookmarked}
+                              bookmarkCategory={ayahBookmark?.category}
+                              toArabicNumerals={toArabicNumerals}
+                              getAyahStyle={getAyahStyle}
+                              currentPage={p}
+                              ayahElementsRef={ayahElementsRef}
+                              lastClickTimeRef={lastClickTimeRef}
+                              handleAyahPlayToggle={handleAyahDoubleClick}
+                              handleAyahSelect={handleAyahClick}
+                              activeMode={continuousActiveMode}
+                              onChangeSurah={onChangeSurah}
+                              globalAyahFontSize={globalCardAyahFontSize}
+                              onUpdateAyahFontSize={handleUpdateGlobalAyahFontSize}
+                              globalTafsirFontSize={globalCardTafsirFontSize}
+                              onUpdateTafsirFontSize={handleUpdateGlobalTafsirFontSize}
+                              onOpenShare={handleOpenShareAyah}
+                              onOpenBookmarkMenu={handleOpenAyahBookmarkMenu}
+                              onOpenNote={handleOpenAyahNoteModal}
+                              onSelectMode={setContinuousActiveMode}
+                            />
+                          );
+                        });
 
-                      return items;
+                        pageBlocks.push(
+                          <div
+                            key={`cont-page-${p}`}
+                            data-continuous-page={p}
+                            className="flex flex-col gap-6 w-full"
+                          >
+                            {p > continuousStartPage && (
+                              <div className="w-full flex items-center gap-3 py-2 select-none" dir="rtl">
+                                <div className={`h-[1px] flex-1 ${
+                                  theme === "gold-velvet"
+                                    ? "bg-[#c5a85c]/30"
+                                    : theme === "navy-velvet"
+                                      ? "bg-[#3F63C6]/25"
+                                      : theme === "emerald-velvet"
+                                        ? "bg-[#34d399]/25"
+                                        : isDark
+                                          ? "bg-slate-800"
+                                          : "bg-emerald-200/80"
+                                }`} />
+                                <span
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleOpenIndexDrawer("go");
+                                  }}
+                                  className={`px-3.5 py-1 rounded-full border text-xs sm:text-sm font-bold cursor-pointer transition-colors ${
+                                    theme === "gold-velvet"
+                                      ? "bg-[#FAF5E6] border-[#c5a85c]/40 text-amber-950"
+                                      : theme === "navy-velvet"
+                                        ? "bg-[#F0F7FF] border-[#3F63C6]/30 text-[#1b3168]"
+                                        : theme === "emerald-velvet"
+                                          ? "bg-[#012217] border-[#34d399]/40 text-[#FAF8F5]"
+                                          : isDark
+                                            ? "bg-slate-900 border-slate-700 text-emerald-300"
+                                            : "bg-emerald-50 border-emerald-200 text-emerald-900"
+                                  }`}
+                                >
+                                  الصفحة {toArabicNumerals(p)}
+                                </span>
+                                <div className={`h-[1px] flex-1 ${
+                                  theme === "gold-velvet"
+                                    ? "bg-[#c5a85c]/30"
+                                    : theme === "navy-velvet"
+                                      ? "bg-[#3F63C6]/25"
+                                      : theme === "emerald-velvet"
+                                        ? "bg-[#34d399]/25"
+                                        : isDark
+                                          ? "bg-slate-800"
+                                          : "bg-emerald-200/80"
+                                }`} />
+                              </div>
+                            )}
+
+                            {pageItems.length > 0 ? (
+                              pageItems
+                            ) : (
+                              <div className="text-center py-12 space-y-2.5 w-full">
+                                <div className={`inline-block animate-spin rounded-full h-7 w-7 border-4 ${
+                                  theme === "navy-velvet" ? "border-[#3F63C6]" :
+                                  theme === "gold-velvet" ? "border-[#c5a85c]" :
+                                  theme === "emerald-velvet" ? "border-[#34d399]" :
+                                  isDark ? "border-emerald-500" : "border-emerald-600"
+                                } border-t-transparent`}></div>
+                                <p className="text-xs font-semibold opacity-75">جاري تحميل آيات الصفحة {toArabicNumerals(p)}...</p>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      return pageBlocks;
                     })()}
                   </div>
                 )}
 
-                {/* Bottom Page Navigation & Medallion Footer */}
-                <div className="w-full mx-auto mt-8 flex items-center justify-center gap-3 select-none" dir="rtl" onClick={(e) => e.stopPropagation()}>
-                  <button
-                    type="button"
-                    disabled={currentPage <= 1}
-                    onClick={() => {
-                      if (currentPage > 1) {
-                        setSelectedAyah(null);
-                        setCurrentPage(currentPage - 1);
-                        window.scrollTo({ top: 0, behavior: "instant" });
-                      }
-                    }}
-                    className={`px-3.5 py-2 rounded-2xl border-2 flex items-center gap-1.5 font-bold text-xs transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
-                      theme === "gold-velvet"
-                        ? "bg-[#FAF5E6] border-[#c5a85c]/50 text-amber-950 hover:bg-[#f2e8cc]"
-                        : theme === "navy-velvet"
-                        ? "bg-[#F0F7FF] border-[#3F63C6]/50 text-[#0F172A] hover:bg-[#e1eeff]"
-                        : theme === "emerald-velvet"
-                        ? "bg-[#012217] border-[#34d399]/50 text-[#FAF8F5] hover:bg-[#013021]"
-                        : isDark
-                        ? "bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800"
-                        : "bg-[#F5F9F6] border-emerald-300 text-emerald-950 hover:bg-emerald-50"
-                    }`}
-                    title="الصفحة السابقة"
-                  >
-                    <ChevronRight size={15} />
-                    <span>السابقة</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleOpenIndexDrawer("go")}
-                    className={`px-5 py-2 rounded-2xl border-2 flex items-center gap-2 font-bold text-sm shadow-xs cursor-pointer transition-all ${
-                      theme === "gold-velvet"
-                        ? "bg-[#FAF5E6] border-[#c5a85c]/60 text-amber-950"
-                        : theme === "navy-velvet"
-                        ? "bg-[#F0F7FF] border-[#3F63C6]/60 text-[#0F172A]"
-                        : theme === "emerald-velvet"
-                        ? "bg-[#012217] border-[#34d399]/60 text-[#FAF8F5]"
-                        : isDark
-                        ? "bg-slate-900 border-slate-700 text-slate-200"
-                        : "bg-[#F5F9F6] border-emerald-300 text-emerald-950"
-                    }`}
-                    title="اختيار صفحة"
-                  >
-                    <BookOpen size={16} />
-                    <span className="font-serif text-base">{toArabicNumerals(currentPage)}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={currentPage >= 604}
-                    onClick={() => {
-                      if (currentPage < 604) {
-                        setSelectedAyah(null);
-                        setCurrentPage(currentPage + 1);
-                        window.scrollTo({ top: 0, behavior: "instant" });
-                      }
-                    }}
-                    className={`px-3.5 py-2 rounded-2xl border-2 flex items-center gap-1.5 font-bold text-xs transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
-                      theme === "gold-velvet"
-                        ? "bg-[#FAF5E6] border-[#c5a85c]/50 text-amber-950 hover:bg-[#f2e8cc]"
-                        : theme === "navy-velvet"
-                        ? "bg-[#F0F7FF] border-[#3F63C6]/50 text-[#0F172A] hover:bg-[#e1eeff]"
-                        : theme === "emerald-velvet"
-                        ? "bg-[#012217] border-[#34d399]/50 text-[#FAF8F5] hover:bg-[#013021]"
-                        : isDark
-                        ? "bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800"
-                        : "bg-[#F5F9F6] border-emerald-300 text-emerald-950 hover:bg-emerald-50"
-                    }`}
-                    title="الصفحة التالية"
-                  >
-                    <span>التالية</span>
-                    <ChevronLeft size={15} />
-                  </button>
+                {/* Bottom Infinite Scroll Sentinel */}
+                <div
+                  ref={continuousBottomSentinelRef}
+                  className="w-full mx-auto mt-6 py-4 flex items-center justify-center gap-2 select-none"
+                  dir="rtl"
+                >
+                  {continuousEndPage < 604 ? (
+                    <span className="text-xs sm:text-sm font-semibold opacity-65">
+                      تابع التمرير لفتح الصفحة {toArabicNumerals(continuousEndPage + 1)}...
+                    </span>
+                  ) : (
+                    <span className="text-xs sm:text-sm font-bold opacity-75">
+                      نهاية المصحف الشريف • الصفحة ٦٠٤
+                    </span>
+                  )}
                 </div>
               </div>
             ) : null}
