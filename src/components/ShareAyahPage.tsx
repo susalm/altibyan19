@@ -93,9 +93,27 @@ interface StudioPreferences {
   showMetadataInFooter: boolean;
 }
 
-const STORAGE_PREFS_KEY = "quran_share_studio_prefs_v4";
-const STORAGE_LAST_SELECTION_KEY = "quran_share_default_ayah_v3";
+const STORAGE_PREFS_KEY = "quran_share_studio_prefs_v6";
+const USER_CUSTOM_DEFAULT_CARD_KEY = "quran_share_custom_default_card_v6";
+const STORAGE_LAST_SELECTION_KEY = "quran_share_default_ayah_v6";
 const SURAH_TEXT_CACHE_PREFIX = "tebyan_surah_uthmani_v1_";
+
+const DEFAULT_SHARE_CARD_SELECTION: Omit<SavedDefaultCard, "prefs"> = {
+  scope: "range",
+  surahNumber: 14,
+  ayahFrom: 40,
+  ayahTo: 41,
+  pageNumber: 260,
+};
+
+interface SavedDefaultCard {
+  prefs: StudioPreferences;
+  scope: ShareCardScope;
+  surahNumber: number;
+  ayahFrom: number;
+  ayahTo: number;
+  pageNumber: number;
+}
 
 interface StylePreset {
   id: string;
@@ -235,7 +253,7 @@ const RESOLUTION_OPTIONS: { id: number; label: string; hint: string }[] = [
 ];
 
 const DEFAULT_PREFS: StudioPreferences = {
-  aspectRatio: "3:4",
+  aspectRatio: "auto",
   customWidth: 1080,
   customHeight: 1350,
   resolutionScale: 1,
@@ -248,7 +266,7 @@ const DEFAULT_PREFS: StudioPreferences = {
   bgAngle: 145,
   bgColor1: "#044e3b",
   bgColor2: "#011811",
-  solidColor: "#FAF6EB",
+  solidColor: "#011c14",
   borderRadius: 28,
   textColor: "#FAF8F5",
   ayahNumberColor: "#d9b96c",
@@ -265,44 +283,132 @@ const DEFAULT_PREFS: StudioPreferences = {
   showMetadataInFooter: true,
 };
 
-function loadSavedPrefs(theme?: string): StudioPreferences {
+function normalizeSavedPrefs(parsed: Partial<StudioPreferences>): StudioPreferences {
+  const merged = { ...DEFAULT_PREFS, ...parsed };
+  if (
+    merged.bgType === "solid" &&
+    merged.solidColor === "#FFFFFF" &&
+    merged.frameColor === "#CBD5E1" &&
+    (merged.ayahNumberColor === "#059669" || merged.ayahNumberColor === "#CBD5E1")
+  ) {
+    merged.frameColor = "#475569";
+    merged.ayahNumberColor = "#475569";
+  }
+  return merged;
+}
+
+function getFactoryDefaultPrefs(_theme?: string): StudioPreferences {
+  return DEFAULT_PREFS;
+}
+
+function loadUserDefaultCard(): SavedDefaultCard | null {
   try {
-    const raw = localStorage.getItem(STORAGE_PREFS_KEY);
-    if (raw) {
-      const merged = { ...DEFAULT_PREFS, ...JSON.parse(raw) };
-      if (
-        merged.bgType === "solid" &&
-        merged.solidColor === "#FFFFFF" &&
-        merged.frameColor === "#CBD5E1" &&
-        (merged.ayahNumberColor === "#059669" || merged.ayahNumberColor === "#CBD5E1")
-      ) {
-        merged.frameColor = "#475569";
-        merged.ayahNumberColor = "#475569";
+    const raw = localStorage.getItem(USER_CUSTOM_DEFAULT_CARD_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !parsed.prefs) return null;
+    const validScope: ShareCardScope =
+      parsed.scope === "single" || parsed.scope === "range" || parsed.scope === "page"
+        ? parsed.scope
+        : "single";
+    const sNum = Math.max(1, Math.min(114, Number(parsed.surahNumber) || 1));
+    const aFrom = Math.max(1, Number(parsed.ayahFrom) || 1);
+    const aTo = Math.max(aFrom, Number(parsed.ayahTo) || aFrom);
+    const pNum = Math.max(1, Math.min(604, Number(parsed.pageNumber) || getSurahStartPage(sNum) || 1));
+    return {
+      prefs: normalizeSavedPrefs(parsed.prefs),
+      scope: validScope,
+      surahNumber: sNum,
+      ayahFrom: aFrom,
+      ayahTo: aTo,
+      pageNumber: pNum,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function loadDefaultSelection(): Omit<SavedDefaultCard, "prefs"> | null {
+  try {
+    const lastRaw = localStorage.getItem(STORAGE_LAST_SELECTION_KEY);
+    if (lastRaw) {
+      const parsed = JSON.parse(lastRaw);
+      if (parsed && typeof parsed === "object") {
+        const rawMode = parsed.mode ?? parsed.scope;
+        const validScope: ShareCardScope =
+          rawMode === "single" || rawMode === "range" || rawMode === "page"
+            ? rawMode
+            : "single";
+        const sNum = Math.max(1, Math.min(114, Number(parsed.surahNumber) || 1));
+        const aFrom = Math.max(1, Number(parsed.ayahNumber ?? parsed.ayahFrom) || 1);
+        const aTo =
+          validScope === "single"
+            ? aFrom
+            : Math.max(aFrom, Number(parsed.rangeTo ?? parsed.ayahTo) || aFrom);
+        const pNum = Math.max(1, Math.min(604, Number(parsed.pageNumber) || getSurahStartPage(sNum) || 1));
+        return { scope: validScope, surahNumber: sNum, ayahFrom: aFrom, ayahTo: aTo, pageNumber: pNum };
       }
-      return merged;
     }
   } catch {
     // ignore
   }
-  if (theme === "gold-velvet" || theme === "light") {
-    const p = STYLE_PRESETS[1];
+  const legacyDefault = loadUserDefaultCard();
+  if (legacyDefault) {
     return {
-      ...DEFAULT_PREFS,
-      bgType: p.bgType,
-      bgGradientType: p.bgGradientType,
-      bgAngle: p.bgAngle,
-      bgColor1: p.bgColor1,
-      bgColor2: p.bgColor2,
-      solidColor: p.solidColor,
-      textColor: p.textColor,
-      ayahNumberColor: p.ayahNumberColor,
-      frameColor: p.frameColor,
-      frameBgColor: p.frameBgColor,
-      textPlateOpacity: p.textPlateOpacity,
-      ornamentOpacity: p.ornamentOpacity,
+      scope: legacyDefault.scope,
+      surahNumber: legacyDefault.surahNumber,
+      ayahFrom: legacyDefault.ayahFrom,
+      ayahTo: legacyDefault.ayahTo,
+      pageNumber: legacyDefault.pageNumber,
     };
   }
-  return DEFAULT_PREFS;
+  return null;
+}
+
+function loadSavedPrefs(theme?: string): StudioPreferences {
+  try {
+    const raw = localStorage.getItem(STORAGE_PREFS_KEY);
+    if (raw) {
+      return normalizeSavedPrefs(JSON.parse(raw));
+    }
+  } catch {
+    // ignore
+  }
+  const userDefault = loadUserDefaultCard();
+  if (userDefault?.prefs) {
+    return userDefault.prefs;
+  }
+  return getFactoryDefaultPrefs(theme);
+}
+
+function saveUnifiedDefaultCard(card: SavedDefaultCard): void {
+  try {
+    localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(card.prefs));
+  } catch {
+    // ignore quota errors
+  }
+  try {
+    localStorage.setItem(
+      STORAGE_LAST_SELECTION_KEY,
+      JSON.stringify({
+        surahNumber: card.surahNumber,
+        ayahNumber: card.ayahFrom,
+        ayahFrom: card.ayahFrom,
+        mode: card.scope,
+        scope: card.scope,
+        rangeTo: card.ayahTo,
+        ayahTo: card.ayahTo,
+        pageNumber: card.pageNumber,
+      })
+    );
+  } catch {
+    // ignore quota errors
+  }
+  try {
+    localStorage.setItem(USER_CUSTOM_DEFAULT_CARD_KEY, JSON.stringify(card));
+  } catch {
+    // ignore quota errors
+  }
 }
 
 export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
@@ -311,20 +417,65 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
   isDark = false,
   onClose,
 }) => {
+  const isNavOpen = !initialData || Boolean(initialData.isNavDefaultOpen);
+  const canPersistSelectionRef = useRef<boolean>(isNavOpen);
+  const skippedSelectionKeyRef = useRef<string | null>(null);
+  const initialDefaultSelection = isNavOpen ? (loadDefaultSelection() || DEFAULT_SHARE_CARD_SELECTION) : null;
+
   // Navigation / Selection state
-  const [scope, setScope] = useState<ShareCardScope>(() => initialData?.mode || "single");
-  const [surahNumber, setSurahNumber] = useState<number>(() => initialData?.surahNumber || 1);
-  const [ayahFrom, setAyahFrom] = useState<number>(() => initialData?.ayah?.numberInSurah || 1);
-  const [ayahTo, setAyahTo] = useState<number>(() => initialData?.ayahTo || initialData?.ayah?.numberInSurah || 1);
+  const [scope, setScope] = useState<ShareCardScope>(() => {
+    if (isNavOpen && initialDefaultSelection) return initialDefaultSelection.scope;
+    return initialData?.mode || DEFAULT_SHARE_CARD_SELECTION.scope;
+  });
+  const [surahNumber, setSurahNumber] = useState<number>(() => {
+    if (isNavOpen && initialDefaultSelection) return initialDefaultSelection.surahNumber;
+    return initialData?.surahNumber || DEFAULT_SHARE_CARD_SELECTION.surahNumber;
+  });
+  const [ayahFrom, setAyahFrom] = useState<number>(() => {
+    if (isNavOpen && initialDefaultSelection) return initialDefaultSelection.ayahFrom;
+    return initialData?.ayah?.numberInSurah || DEFAULT_SHARE_CARD_SELECTION.ayahFrom;
+  });
+  const [ayahTo, setAyahTo] = useState<number>(() => {
+    if (isNavOpen && initialDefaultSelection) return initialDefaultSelection.ayahTo;
+    return initialData?.ayahTo || initialData?.ayah?.numberInSurah || DEFAULT_SHARE_CARD_SELECTION.ayahTo;
+  });
   const [pageNumber, setPageNumber] = useState<number>(() => {
+    if (isNavOpen && initialDefaultSelection) return initialDefaultSelection.pageNumber;
     if (initialData?.pageNumber) return initialData.pageNumber;
     if (initialData?.ayah?.page) return initialData.ayah.page;
-    return getSurahStartPage(initialData?.surahNumber || 1) || 1;
+    return getSurahStartPage(initialData?.surahNumber || DEFAULT_SHARE_CARD_SELECTION.surahNumber) || DEFAULT_SHARE_CARD_SELECTION.pageNumber;
   });
+
+  // Studio preferences & active control sub-tab
+  const [prefs, setPrefs] = useState<StudioPreferences>(() => loadSavedPrefs(theme));
 
   // Sync if caller passes fresh ayah data while page mounts/updates
   useEffect(() => {
     if (!initialData) return;
+    if (initialData.isNavDefaultOpen) {
+      canPersistSelectionRef.current = true;
+      skippedSelectionKeyRef.current = null;
+      setPrefs(loadSavedPrefs(theme));
+      const savedSelection = loadDefaultSelection() || DEFAULT_SHARE_CARD_SELECTION;
+      setScope(savedSelection.scope);
+      setSurahNumber(savedSelection.surahNumber);
+      setAyahFrom(savedSelection.ayahFrom);
+      setAyahTo(savedSelection.ayahTo);
+      setPageNumber(savedSelection.pageNumber);
+      return;
+    } else {
+      canPersistSelectionRef.current = false;
+      const nextScope = initialData.mode || DEFAULT_SHARE_CARD_SELECTION.scope;
+      const nextSurah = initialData.surahNumber || DEFAULT_SHARE_CARD_SELECTION.surahNumber;
+      const nextFrom = initialData.ayah?.numberInSurah || DEFAULT_SHARE_CARD_SELECTION.ayahFrom;
+      const nextTo = initialData.ayahTo || initialData.ayah?.numberInSurah || nextFrom;
+      const nextPage =
+        initialData.pageNumber ||
+        initialData.ayah?.page ||
+        getSurahStartPage(nextSurah) ||
+        DEFAULT_SHARE_CARD_SELECTION.pageNumber;
+      skippedSelectionKeyRef.current = `${nextScope}:${nextSurah}:${nextFrom}:${nextTo}:${nextPage}`;
+    }
     if (initialData.mode) setScope(initialData.mode);
     if (initialData.surahNumber) setSurahNumber(initialData.surahNumber);
     if (initialData.ayah?.numberInSurah) {
@@ -340,6 +491,8 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
     initialData?.ayahTo,
     initialData?.pageNumber,
     initialData?.mode,
+    initialData?.isNavDefaultOpen,
+    theme,
   ]);
 
   const currentSurah = useMemo(
@@ -351,8 +504,6 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
     ensureQbsmlLoaded().catch(() => {});
   }, []);
 
-  // Studio preferences & active control sub-tab
-  const [prefs, setPrefs] = useState<StudioPreferences>(() => loadSavedPrefs(theme));
   const [controlTab, setControlTab] = useState<"content" | "layout" | "style">("layout");
   const [showSurahPicker, setShowSurahPicker] = useState(false);
   const [surahSearch, setSurahSearch] = useState("");
@@ -441,31 +592,35 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
     []
   );
 
-  // Persist preferences smoothly
+  // Automatically persist prefs and user-selected card defaults
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs));
-    } catch {
-      // ignore quota errors
+    const selectionKey = `${scope}:${surahNumber}:${ayahFrom}:${ayahTo}:${pageNumber}`;
+    if (!canPersistSelectionRef.current) {
+      if (skippedSelectionKeyRef.current === null) {
+        skippedSelectionKeyRef.current = selectionKey;
+      } else if (selectionKey !== skippedSelectionKeyRef.current) {
+        canPersistSelectionRef.current = true;
+        skippedSelectionKeyRef.current = null;
+      }
     }
-  }, [prefs]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_LAST_SELECTION_KEY,
-        JSON.stringify({
-          surahNumber,
-          ayahNumber: ayahFrom,
-          mode: scope,
-          rangeTo: ayahTo,
-          pageNumber,
-        })
-      );
-    } catch {
-      // ignore
+    if (canPersistSelectionRef.current) {
+      saveUnifiedDefaultCard({
+        prefs,
+        scope,
+        surahNumber,
+        ayahFrom,
+        ayahTo: scope === "single" ? ayahFrom : Math.max(ayahFrom, ayahTo),
+        pageNumber,
+      });
+    } else {
+      try {
+        localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs));
+      } catch {
+        // ignore quota errors
+      }
     }
-  }, [surahNumber, ayahFrom, scope, ayahTo, pageNumber]);
+  }, [prefs, scope, surahNumber, ayahFrom, ayahTo, pageNumber]);
 
   const updatePrefs = useCallback(<K extends keyof StudioPreferences>(key: K, val: StudioPreferences[K]) => {
     setPrefs((prev) => ({ ...prev, [key]: val }));
@@ -986,7 +1141,8 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
   };
 
   const handleResetPrefs = () => {
-    setPrefs(loadSavedPrefs(theme));
+    const factory = getFactoryDefaultPrefs(theme);
+    setPrefs(factory);
     showToast("تمت استعادة الإعدادات الافتراضية");
   };
 
@@ -1093,7 +1249,7 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
       {/* Main Responsive Split Studio */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_410px] gap-5 items-start">
         {/* Column 1: Live Single-Source Canvas Preview Stage + Direct Share Actions */}
-        <section className={`rounded-2xl border p-4 sm:p-5 flex flex-col gap-4 shadow-sm ${panelBg}`}>
+        <section className={`min-w-0 w-full rounded-2xl border p-4 sm:p-5 flex flex-col gap-4 shadow-sm ${panelBg}`}>
           {/* Top Reference Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -1109,7 +1265,7 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px] font-bold opacity-75">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold opacity-75 tabular-nums whitespace-nowrap shrink-0">
               <span>{toArabicDigits(canvasDims.width)} × {toArabicDigits(canvasDims.height)}</span>
               <span>·</span>
               <span>{prefs.aspectRatio === "auto" ? "تلقائي" : prefs.aspectRatio}</span>
@@ -1118,7 +1274,7 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
 
           {/* Live Canvas Frame (100% Exact Output Preview) */}
           <div
-            className="relative w-full rounded-xl border border-black/10 dark:border-white/10 p-3 sm:p-5 flex items-center justify-center min-h-[280px] sm:min-h-[380px] max-h-[58vh] overflow-hidden"
+            className="relative w-full h-[320px] sm:h-[420px] lg:h-[460px] rounded-xl border border-black/10 dark:border-white/10 p-3 sm:p-5 flex items-center justify-center overflow-hidden"
             style={{
               backgroundImage:
                 prefs.bgType === "transparent"
@@ -1141,9 +1297,11 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
               <canvas
                 id="share-ayah-truth-canvas"
                 ref={previewCanvasRef}
-                className="max-w-full max-h-[50vh] w-auto h-auto object-contain rounded-xl shadow-[0_14px_40px_rgba(0,0,0,0.28)] transition-opacity duration-150"
+                className={`max-w-full max-h-full w-auto h-auto object-contain rounded-xl shadow-[0_14px_40px_rgba(0,0,0,0.28)] transition-opacity duration-150 ${
+                  verses.length === 0 ? "invisible" : ""
+                }`}
                 style={{
-                  opacity: isRenderingCanvas && verses.length === 0 ? 0.5 : 1,
+                  opacity: isRenderingCanvas && verses.length === 0 ? 0 : 1,
                 }}
               />
             )}
@@ -1193,7 +1351,7 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
         </section>
 
         {/* Column 2: Studio Configuration Panel */}
-        <aside className={`rounded-2xl border p-4 sm:p-5 flex flex-col gap-4 shadow-sm ${panelBg}`}>
+        <aside className={`min-w-0 w-full rounded-2xl border p-4 sm:p-5 flex flex-col gap-4 shadow-sm ${panelBg}`}>
           {/* Clean Segmented Studio Tabs */}
           <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl border border-black/10 dark:border-white/10">
             <button
@@ -1640,18 +1798,18 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
               {/* 8 Aspect Ratios Grid */}
               <div id="share-aspect-controls">
                 <label className="block text-[11px] font-bold opacity-75 mb-1.5">مقاس البطاقة</label>
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className="grid grid-cols-5 gap-1 sm:gap-1.5">
                   {ASPECT_OPTIONS.map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => updatePrefs("aspectRatio", opt.id)}
-                      className={`min-h-[46px] rounded-xl border px-1.5 py-1 flex flex-col items-center justify-center text-center transition cursor-pointer ${
+                      className={`min-h-[46px] min-w-0 rounded-xl border px-1 py-1 flex flex-col items-center justify-center text-center transition-colors duration-150 cursor-pointer ${
                         prefs.aspectRatio === opt.id ? `${accentBtn} border-transparent` : mutedChip
                       }`}
                     >
-                      <span className="text-[11px] font-extrabold leading-tight">{opt.label}</span>
-                      <span className="text-[9px] opacity-75">{opt.hint}</span>
+                      <span className="text-[10px] sm:text-[11px] font-extrabold leading-tight whitespace-nowrap truncate max-w-full">{opt.label}</span>
+                      <span className="text-[9px] opacity-75 leading-tight whitespace-nowrap">{opt.hint}</span>
                     </button>
                   ))}
                 </div>
@@ -1985,10 +2143,10 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
           )}
 
           {/* Image Resolution Control for Shared / Exported Card */}
-          <div id="share-resolution-control" className="mt-1 pt-3 border-t border-black/10 dark:border-white/10">
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[11px] font-bold opacity-80">دقة الصورة في البطاقة المرسلة</label>
-              <span className="text-[10px] font-bold opacity-65" dir="ltr">
+          <div id="share-resolution-control" className="w-full shrink-0 mt-1 pt-3 border-t border-black/10 dark:border-white/10">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label className="text-[11px] font-bold opacity-80 truncate">دقة الصورة في البطاقة المرسلة</label>
+              <span className="text-[10px] font-bold opacity-65 tabular-nums whitespace-nowrap shrink-0" dir="ltr">
                 {toArabicDigits(canvasDims.width)} × {toArabicDigits(canvasDims.height)} px
               </span>
             </div>
@@ -2000,12 +2158,12 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => updatePrefs("resolutionScale", opt.id)}
-                    className={`min-h-[42px] rounded-xl border px-1.5 py-1 flex flex-col items-center justify-center text-center transition cursor-pointer ${
+                    className={`h-[44px] min-h-[44px] rounded-xl border px-1.5 py-1 flex flex-col items-center justify-center text-center transition-colors duration-150 cursor-pointer ${
                       isSelected ? `${accentBtn} border-transparent` : mutedChip
                     }`}
                   >
-                    <span className="text-[11px] font-extrabold leading-tight">{opt.label}</span>
-                    <span className="text-[9px] opacity-75" dir="ltr">{opt.hint}</span>
+                    <span className="text-[11px] font-extrabold leading-tight whitespace-nowrap">{opt.label}</span>
+                    <span className="text-[9px] opacity-75 leading-tight tabular-nums whitespace-nowrap" dir="ltr">{opt.hint}</span>
                   </button>
                 );
               })}

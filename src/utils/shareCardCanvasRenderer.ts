@@ -828,6 +828,138 @@ function buildRawCardSections(
   });
 }
 
+const surahTitleInkOffsetCache = new Map<string, { dx: number; dy: number }>();
+
+function measureCanvasTextInkOffset(
+  font: string,
+  text: string,
+  isRtl: boolean
+): { dx: number; dy: number } | null {
+  if (typeof document === "undefined") return null;
+  const cacheKey = `${font}::${isRtl ? "rtl" : "ltr"}::${text}`;
+  const cached = surahTitleInkOffsetCache.get(cacheKey);
+  if (cached) return cached;
+
+  try {
+    const match = font.match(/(\d+(?:\.\d+)?)px/);
+    const fontSize = match ? parseFloat(match[1]) : 36;
+    const scratch = document.createElement("canvas");
+    const sCtx = scratch.getContext("2d", { willReadFrequently: true });
+    if (!sCtx) return null;
+
+    sCtx.font = font;
+    if (isRtl) {
+      sCtx.direction = "rtl";
+    }
+    const probeMetrics = sCtx.measureText(text);
+    const estWidth = Math.max(
+      probeMetrics.width || 0,
+      ((probeMetrics.actualBoundingBoxLeft || 0) + (probeMetrics.actualBoundingBoxRight || 0)) || 0,
+      fontSize * Math.max(6, text.length * 1.4)
+    );
+    const estHeight = Math.max(
+      ((probeMetrics.actualBoundingBoxAscent || 0) + (probeMetrics.actualBoundingBoxDescent || 0)) * 2,
+      fontSize * 3.6
+    );
+
+    const scratchW = Math.max(200, Math.ceil(estWidth * 1.5 + 80));
+    const scratchH = Math.max(120, Math.ceil(estHeight + 48));
+    scratch.width = scratchW;
+    scratch.height = scratchH;
+
+    sCtx.clearRect(0, 0, scratchW, scratchH);
+    sCtx.fillStyle = "#000000";
+    sCtx.textAlign = "center";
+    sCtx.textBaseline = "middle";
+    if (isRtl) {
+      sCtx.direction = "rtl";
+    }
+    sCtx.font = font;
+
+    const originX = scratchW / 2;
+    const originY = scratchH / 2;
+    sCtx.fillText(text, originX, originY);
+
+    const data = sCtx.getImageData(0, 0, scratchW, scratchH).data;
+    let minX = scratchW;
+    let maxX = -1;
+    let minY = scratchH;
+    let maxY = -1;
+
+    for (let y = 0; y < scratchH; y++) {
+      const rowOffset = y * scratchW * 4;
+      for (let x = 0; x < scratchW; x++) {
+        if (data[rowOffset + x * 4 + 3] > 16) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+
+    if (maxX >= minX && maxY >= minY) {
+      const inkCenterX = (minX + maxX + 1) / 2;
+      const inkCenterY = (minY + maxY + 1) / 2;
+      const result = {
+        dx: inkCenterX - originX,
+        dy: inkCenterY - originY,
+      };
+      surahTitleInkOffsetCache.set(cacheKey, result);
+      return result;
+    }
+  } catch {
+    // Fallback to TextMetrics below
+  }
+
+  return null;
+}
+
+function drawCenteredInkText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  font: string,
+  targetCenterX: number,
+  targetCenterY: number,
+  isRtl: boolean,
+  fallbackVerticalBiasPx = 0
+) {
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (isRtl) {
+    ctx.direction = "rtl";
+  }
+  ctx.font = font;
+
+  const pixelOffset = measureCanvasTextInkOffset(font, text, isRtl);
+  if (pixelOffset) {
+    ctx.fillText(text, targetCenterX - pixelOffset.dx, targetCenterY - pixelOffset.dy);
+    ctx.restore();
+    return;
+  }
+
+  const metrics = ctx.measureText(text);
+  const hasVert =
+    typeof metrics.actualBoundingBoxAscent === "number" &&
+    typeof metrics.actualBoundingBoxDescent === "number" &&
+    metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent > 0;
+  const hasHoriz =
+    typeof metrics.actualBoundingBoxLeft === "number" &&
+    typeof metrics.actualBoundingBoxRight === "number" &&
+    metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight > 0;
+
+  const drawX = hasHoriz
+    ? targetCenterX + (metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 2
+    : targetCenterX;
+  const drawY = hasVert
+    ? targetCenterY + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2
+    : targetCenterY + fallbackVerticalBiasPx;
+
+  ctx.fillText(text, drawX, drawY);
+  ctx.restore();
+}
+
 function drawSurahHeaderBanner(
   ctx: CanvasRenderingContext2D,
   config: ShareCardRenderConfig,
@@ -853,17 +985,19 @@ function drawSurahHeaderBanner(
     const by = cursorY + Math.round((headerH - targetBannerH) / 2);
     ctx.drawImage(bannerImg, bx, by, targetBannerW, targetBannerH);
 
+    const windowCenterX = bx + targetBannerW * 0.5;
+    const windowCenterY = by + targetBannerH * 0.5;
+
     ctx.save();
     ctx.fillStyle = config.textColor;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
     if (useSectionQbsml) {
-      ctx.font = `400 ${Math.round(targetBannerH * (16 / 30.23196))}px "QCF4_QBSML"`;
-      ctx.fillText(qbsmlChar, W / 2, by + targetBannerH * 0.5);
+      const qbsmlSize = Math.round(targetBannerH * (16 / 30.23196));
+      const font = `400 ${qbsmlSize}px "QCF4_QBSML"`;
+      drawCenteredInkText(ctx, qbsmlChar, font, windowCenterX, windowCenterY, false, -qbsmlSize * 0.14);
     } else {
-      ctx.direction = "rtl";
-      ctx.font = `700 ${Math.max(16, Math.round(targetBannerH * 0.39))}px "Amiri", "Cairo", serif`;
-      ctx.fillText(`سُورَةُ ${cleanName}`, W / 2, by + targetBannerH * 0.5);
+      const fontSize = Math.max(16, Math.round(targetBannerH * 0.39));
+      const font = `700 ${fontSize}px "Amiri", "Cairo", serif`;
+      drawCenteredInkText(ctx, `سُورَةُ ${cleanName}`, font, windowCenterX, windowCenterY, true, -fontSize * 0.06);
     }
     ctx.restore();
   } else if (config.frameStyle === "classic" || (config.frameStyle === "authentic" && !bannerImg)) {
@@ -886,31 +1020,32 @@ function drawSurahHeaderBanner(
     ctx.stroke();
     ctx.globalAlpha = 1;
 
+    const windowCenterX = bx + boxW * 0.5;
+    const windowCenterY = by + boxH * 0.5;
+
     ctx.fillStyle = config.textColor;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
     if (useSectionQbsml) {
-      ctx.font = `400 ${Math.max(20, Math.round(boxH * 0.62))}px "QCF4_QBSML"`;
-      ctx.fillText(qbsmlChar, W / 2, by + boxH * 0.5);
+      const qbsmlSize = Math.max(20, Math.round(boxH * 0.62));
+      const font = `400 ${qbsmlSize}px "QCF4_QBSML"`;
+      drawCenteredInkText(ctx, qbsmlChar, font, windowCenterX, windowCenterY, false, -qbsmlSize * 0.14);
     } else {
-      ctx.direction = "rtl";
-      ctx.font = `700 ${Math.max(16, Math.round(boxH * 0.44))}px "Amiri", "Cairo", serif`;
-      ctx.fillText(`سُورَةُ ${cleanName}`, W / 2, by + boxH * 0.52);
+      const fontSize = Math.max(16, Math.round(boxH * 0.44));
+      const font = `700 ${fontSize}px "Amiri", "Cairo", serif`;
+      drawCenteredInkText(ctx, `سُورَةُ ${cleanName}`, font, windowCenterX, windowCenterY, true, -fontSize * 0.06);
     }
     ctx.restore();
   } else {
     // minimal
     ctx.save();
     ctx.fillStyle = config.textColor;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
     const fontSize = Math.min(32, Math.max(18, Math.round(headerH * 0.48)));
-    ctx.direction = "rtl";
-    ctx.font = `700 ${fontSize}px "Amiri", "Cairo", serif`;
+    const font = `700 ${fontSize}px "Amiri", "Cairo", serif`;
     const title = `سُورَةُ ${cleanName}`;
+    ctx.direction = "rtl";
+    ctx.font = font;
     const tw = ctx.measureText(title).width;
     const centerY = cursorY + headerH / 2;
-    ctx.fillText(title, W / 2, centerY);
+    drawCenteredInkText(ctx, title, font, W / 2, centerY, true, -fontSize * 0.06);
 
     const lineSpan = Math.max(40, (contentWidth - tw - 64) / 2);
     ctx.strokeStyle = config.frameColor;

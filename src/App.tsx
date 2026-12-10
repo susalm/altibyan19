@@ -134,30 +134,57 @@ export default function App() {
       return;
     }
 
-    let targetSurahNum = activeSurahNumber || lastOpenedSurah || 1;
-    let targetAyahNum = initialAyahNumber || lastOpenedAyah || 1;
-    let targetMode: "single" | "range" | "page" = "single";
-    let targetRangeTo = targetAyahNum;
-    let targetPageNum = initialPageNumber || 1;
+    let targetSurahNum = 14;
+    let targetAyahNum = 40;
+    let targetMode: "single" | "range" | "page" = "range";
+    let targetRangeTo = 41;
+    let targetPageNum = 260;
 
     try {
-      const savedAyahRaw = localStorage.getItem("quran_share_default_ayah_v3");
+      const savedAyahRaw = localStorage.getItem("quran_share_default_ayah_v6");
       if (savedAyahRaw) {
         const parsed = JSON.parse(savedAyahRaw);
         if (parsed.surahNumber) targetSurahNum = Number(parsed.surahNumber);
-        if (parsed.ayahNumber) targetAyahNum = Number(parsed.ayahNumber);
-        if (parsed.mode) targetMode = parsed.mode;
-        if (parsed.rangeTo) targetRangeTo = Number(parsed.rangeTo);
+        const ayahStart = parsed.ayahNumber ?? parsed.ayahFrom;
+        if (ayahStart) targetAyahNum = Number(ayahStart);
+        const savedMode = parsed.mode ?? parsed.scope;
+        if (savedMode) targetMode = savedMode;
+        const ayahEnd = parsed.rangeTo ?? parsed.ayahTo;
+        if (ayahEnd) {
+          targetRangeTo = targetMode === "single" ? targetAyahNum : Math.max(targetAyahNum, Number(ayahEnd));
+        } else {
+          targetRangeTo = targetAyahNum;
+        }
         if (parsed.pageNumber) targetPageNum = Number(parsed.pageNumber);
+      } else {
+        const customDefaultRaw = localStorage.getItem("quran_share_custom_default_card_v6");
+        if (customDefaultRaw) {
+          const parsed = JSON.parse(customDefaultRaw);
+          if (parsed.surahNumber) targetSurahNum = Number(parsed.surahNumber);
+          const ayahStart = parsed.ayahFrom ?? parsed.ayahNumber;
+          if (ayahStart) targetAyahNum = Number(ayahStart);
+          const savedMode = parsed.scope ?? parsed.mode;
+          if (savedMode) targetMode = savedMode;
+          const ayahEnd = parsed.ayahTo ?? parsed.rangeTo;
+          if (ayahEnd) {
+            targetRangeTo = targetMode === "single" ? targetAyahNum : Math.max(targetAyahNum, Number(ayahEnd));
+          } else {
+            targetRangeTo = targetAyahNum;
+          }
+          if (parsed.pageNumber) targetPageNum = Number(parsed.pageNumber);
+        }
       }
     } catch {
-      targetSurahNum = activeSurahNumber || lastOpenedSurah || 1;
-      targetAyahNum = initialAyahNumber || lastOpenedAyah || 1;
+      targetSurahNum = 14;
+      targetAyahNum = 40;
+      targetMode = "range";
+      targetRangeTo = 41;
+      targetPageNum = 260;
     }
 
     const currentSurah =
       surahsList.find((s) => s.number === targetSurahNum) ||
-      surahsList.find((s) => s.number === 1) ||
+      surahsList.find((s) => s.number === 14) ||
       surahsList[0];
 
     setShareAyahData({
@@ -1125,7 +1152,7 @@ export default function App() {
                           id="sheet-top-header"
                           data-top-header="true"
                           className={`app-sheet-top-header px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 border-b flex items-center justify-between gap-2 sm:gap-4 shrink-0 transition-all duration-300 transform ${
-                            showBars || activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation" ? "translate-y-0 opacity-100 max-h-20" : "-translate-y-full opacity-0 max-h-0 py-0 overflow-hidden pointer-events-none border-transparent"
+                            showBars || activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation" || activeTab === "share" ? "translate-y-0 opacity-100 max-h-20" : "-translate-y-full opacity-0 max-h-0 py-0 overflow-hidden pointer-events-none border-transparent"
                           } ${
                           theme === "emerald-velvet"
                             ? "bg-[#012519] border-[#10b981]/30 text-[#FAF8F5]"
@@ -1236,7 +1263,7 @@ export default function App() {
                         </div>
 
                         {/* Full Screen Content Body - Stretches responsively to full width on large displays and landscape */}
-                        <div className="flex-1 overflow-y-auto custom-scrollbar p-3 sm:p-6 md:p-8 pb-28 w-full max-w-none">
+                        <div className="flex-1 overflow-y-auto custom-scrollbar [scrollbar-gutter:stable] p-3 sm:p-6 md:p-8 pb-28 w-full max-w-none">
                           {activeTab === "storage" && (
                             <StorageManagerScreen
                               isDark={isDark}

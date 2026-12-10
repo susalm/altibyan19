@@ -27,6 +27,8 @@ import { getOfflineSarf, normalizeAuthenticIrabText } from "../utils/sarfBook";
 import { getOfflineGharib } from "../utils/gharibBook";
 import { getOfflineAsbab } from "../utils/asbabBook";
 import { getOfflineMukhtasarTafsir, getOfflineMukhtasarTafsirFallback } from "../utils/mukhtasarBook";
+import { MUKHTASAR_SURAH_MAQASID } from "../data/mukhtasarMaqasid";
+import { copyTextWithFallback } from "../utils/nativeShare";
 import { getOfflineAysarTafsir, getOfflineAysarTafsirFallback } from "../utils/aysarBook";
 import { getOfflineAhkamJassas } from "../utils/ahkamJassasBook";
 import { getOfflineEnglishTranslation, getOfflineHilaliKhanTranslation } from "../utils/englishTranslation";
@@ -327,6 +329,203 @@ const BismillahBanner = ({ theme, surahNumber, isDark }: { theme: string; surahN
                   ? "via-[#1b3168]/40 to-[#1b3168]/85"
                   : "via-emerald-700/30 to-emerald-700/75"
         }`}></div>
+      </div>
+    </div>
+  );
+};
+
+const SurahMukhtasarMaqasidCard = ({
+  surahNumber,
+  surahName,
+  theme,
+  isDark,
+  fontSize,
+  onUpdateFontSize,
+}: {
+  surahNumber: number;
+  surahName: string;
+  theme: string;
+  isDark: boolean;
+  fontSize: number;
+  onUpdateFontSize?: (newSize: number) => void;
+}) => {
+  const meta = MUKHTASAR_SURAH_MAQASID[surahNumber];
+  const [copied, setCopied] = useState(false);
+
+  if (!meta) return null;
+
+  const cleanSurahName = (surahName || surahsList.find((s) => s.number === surahNumber)?.name || "")
+    .replace(/^سُورَةُ\s+|^سورة\s+/u, "")
+    .trim();
+
+  const handleCopy = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const lines = [
+      `سورة ${cleanSurahName} (${meta.classification})`,
+      `من مقاصد السورة: ${meta.maqsid}`,
+      meta.namingIntro || "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const ok = await copyTextWithFallback(lines);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const accentLabelColor =
+    theme === "navy-velvet"
+      ? "text-[#3F63C6]"
+      : theme === "gold-velvet"
+        ? "text-[#8c6b23]"
+        : theme === "emerald-velvet"
+          ? "text-[#c5a85c]"
+          : isDark
+            ? "text-emerald-400"
+            : "text-emerald-700";
+
+  return (
+    <div
+      id={`mukhtasar-maqasid-card-${surahNumber}`}
+      dir="rtl"
+      className={`w-full rounded-2xl border-2 overflow-hidden shadow-xs relative select-none transition-colors duration-300 ${
+        theme === "emerald-velvet"
+          ? "bg-[#012519] border-[#c5a85c]/35 text-[#FAF8F5]"
+          : theme === "gold-velvet"
+            ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14]"
+            : theme === "navy-velvet"
+              ? "bg-white border-[#3F63C6]/25 text-slate-900"
+              : isDark
+                ? "bg-slate-900 border-slate-800 text-slate-100"
+                : "bg-white border-emerald-200/80 text-slate-900"
+      }`}
+    >
+      <div
+        className={`absolute top-0 right-0 left-0 h-[4px] z-10 ${
+          theme === "gold-velvet"
+            ? "bg-[#c5a85c]"
+            : theme === "emerald-velvet"
+              ? "bg-[#c5a85c]"
+              : theme === "navy-velvet"
+                ? "bg-[#3F63C6]"
+                : isDark
+                  ? "bg-emerald-500"
+                  : "bg-emerald-600"
+        }`}
+      />
+
+      <div
+        className={`px-4 py-2.5 flex items-center justify-between border-b text-xs sm:text-sm font-bold gap-2 ${
+          theme === "emerald-velvet"
+            ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+            : theme === "gold-velvet"
+              ? "bg-[#FAF5E6] border-[#c5a85c]/35 text-[#011c14]"
+              : theme === "navy-velvet"
+                ? "bg-[#EFF6FF] border-[#3F63C6]/25 text-slate-900"
+                : isDark
+                  ? "bg-slate-950/90 border-slate-800 text-slate-200"
+                  : "bg-emerald-50/80 border-emerald-200/80 text-emerald-950"
+        }`}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <BookOpen size={16} className={`shrink-0 ${accentLabelColor}`} />
+          <span className="truncate font-bold">
+            مقاصد سورة {cleanSurahName} • {meta.classification}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0" dir="ltr" onClick={(e) => e.stopPropagation()}>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center shadow-2xs ${
+              copied
+                ? "bg-emerald-500/25 border-emerald-400 text-emerald-300"
+                : theme === "navy-velvet"
+                  ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50"
+                  : theme === "gold-velvet"
+                    ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]"
+                    : theme === "emerald-velvet"
+                      ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]"
+                      : isDark
+                        ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750"
+                        : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
+            }`}
+            title={copied ? "تم النسخ" : "نسخ مقاصد السورة"}
+            aria-label="نسخ مقاصد السورة"
+          >
+            {copied ? <Check size={14} className="text-emerald-400 stroke-[2.5px]" /> : <Copy size={14} />}
+          </button>
+
+          {onUpdateFontSize && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onUpdateFontSize(Math.max(10, fontSize - 1));
+                }}
+                disabled={fontSize <= 10}
+                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center shadow-2xs disabled:opacity-30 disabled:pointer-events-none ${
+                  theme === "navy-velvet"
+                    ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50"
+                    : theme === "gold-velvet"
+                      ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]"
+                      : theme === "emerald-velvet"
+                        ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]"
+                        : isDark
+                          ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750"
+                          : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
+                }`}
+                title="تصغير الخط"
+              >
+                <ZoomOut size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onUpdateFontSize(Math.min(36, fontSize + 1));
+                }}
+                disabled={fontSize >= 36}
+                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center shadow-2xs disabled:opacity-30 disabled:pointer-events-none ${
+                  theme === "navy-velvet"
+                    ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50"
+                    : theme === "gold-velvet"
+                      ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]"
+                      : theme === "emerald-velvet"
+                        ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]"
+                        : isDark
+                          ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750"
+                          : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
+                }`}
+                title="تكبير الخط"
+              >
+                <ZoomIn size={14} />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div
+        className="p-4 sm:p-5 font-amiri font-amiri-naskh leading-[2.2] text-right select-text"
+        style={{
+          fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif",
+          fontSize: `${fontSize}px`,
+        }}
+      >
+        <p className="font-medium">
+          <span className={`font-bold ${accentLabelColor}`}>من مقاصد السورة: </span>
+          {renderFormattedMeaningText(meta.maqsid, theme, isDark)}
+        </p>
+        {meta.namingIntro && (
+          <p className="mt-2.5 pt-2.5 border-t border-current/10 opacity-90 font-medium">
+            {renderFormattedMeaningText(meta.namingIntro, theme, isDark)}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -938,14 +1137,16 @@ const renderFormattedMeaningText = (
           );
         }
         return (
-          <span 
-            key={pIdx} 
-            className={`font-bold inline-flex items-center gap-0.5 select-text ${redClass}`}
-            style={{ fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif" }}
+          <span
+            key={pIdx}
+            dir="rtl"
+            className={`font-bold inline select-text ${redClass}`}
+            style={{
+              fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif",
+              unicodeBidi: "isolate",
+            }}
           >
-            <span className="font-bold select-none">(</span>
-            <span>{inner}</span>
-            <span className="font-bold select-none">)</span>
+            {`(${inner})`}
           </span>
         );
       }
@@ -1003,8 +1204,14 @@ const renderTextWithRedParentheses = (
       (part.startsWith("«") && part.endsWith("»"));
 
     if (isParenthesized) {
+      const hasArabic = /[\u0600-\u06FF]/.test(part);
       return (
-        <span key={index} className={`${redClass} select-text inline`}>
+        <span
+          key={index}
+          dir={hasArabic ? "rtl" : undefined}
+          style={hasArabic ? { unicodeBidi: "isolate" } : undefined}
+          className={`${redClass} select-text inline`}
+        >
           {part}
         </span>
       );
@@ -1882,17 +2089,15 @@ const AyahWithTafsirCard = ({
                           </span>
                           {/* والآية الكريمة باللون الأحمر بين أقواس */}
                           <span 
-                            className={`font-bold inline-flex items-center gap-0.5 shrink-0 select-text font-amiri font-amiri-naskh ${getLinguisticWordColorClass(theme, isDark)}`}
+                            dir="rtl"
+                            className={`font-bold inline select-text font-amiri font-amiri-naskh ${getLinguisticWordColorClass(theme, isDark)}`}
                             style={{ 
                               fontSize: `${Math.max(10, currentTafsirFontSize)}px`,
-                              fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif"
+                              fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif",
+                              unicodeBidi: "isolate",
                             }}
                           >
-                            <span className="font-bold select-none">(</span>
-                            <span style={{ fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif" }}>
-                              {item.ayahText.replace(/\*/g, "").replace(/^[\s\(\[\{«"'\u0660-\u0669\d\.\-]+|[\s\)\]\}»"'\-]+$/g, "").trim()}
-                            </span>
-                            <span className="font-bold select-none">)</span>
+                            {`(${item.ayahText.replace(/\*/g, "").replace(/^[\s\(\[\{«"'\u0660-\u0669\d\.\-]+|[\s\)\]\}»"'\-]+$/g, "").trim()})`}
                           </span>
                         </div>
                       ) : item.isNote ? (
@@ -1915,17 +2120,15 @@ const AyahWithTafsirCard = ({
                           </span>
                           {item.ayahText && (
                             <span 
-                              className={`font-bold inline-flex items-center gap-0.5 shrink-0 select-text font-amiri font-amiri-naskh ${getLinguisticWordColorClass(theme, isDark)}`}
+                              dir="rtl"
+                              className={`font-bold inline select-text font-amiri font-amiri-naskh ${getLinguisticWordColorClass(theme, isDark)}`}
                               style={{ 
                                 fontSize: `${Math.max(10, currentTafsirFontSize)}px`,
-                                fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif"
+                                fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif",
+                                unicodeBidi: "isolate",
                               }}
                             >
-                              <span className="font-bold select-none">(</span>
-                              <span style={{ fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif" }}>
-                                {item.ayahText.replace(/\*/g, "").replace(/^[\s\(\[\{«"'\u0660-\u0669\d\.\-]+|[\s\)\]\}»"'\-]+$/g, "").trim()}
-                              </span>
-                              <span className="font-bold select-none">)</span>
+                              {`(${item.ayahText.replace(/\*/g, "").replace(/^[\s\(\[\{«"'\u0660-\u0669\d\.\-]+|[\s\)\]\}»"'\-]+$/g, "").trim()})`}
                             </span>
                           )}
                           {item.meaning && (
@@ -1962,17 +2165,15 @@ const AyahWithTafsirCard = ({
                       ) : (
                         <div className="flex flex-wrap items-baseline gap-2 font-amiri font-amiri-naskh" style={{ fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif" }}>
                           <span 
-                            className={`font-bold inline-flex items-center gap-0.5 shrink-0 select-text font-amiri font-amiri-naskh ${itemColorClass}`}
+                            dir="rtl"
+                            className={`font-bold inline select-text font-amiri font-amiri-naskh ${itemColorClass}`}
                             style={{ 
                               fontSize: `${Math.max(10, currentTafsirFontSize)}px`,
-                              fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif"
+                              fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif",
+                              unicodeBidi: "isolate",
                             }}
                           >
-                            <span className="font-bold select-none">(</span>
-                            <span style={{ fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif" }}>
-                              {cleanWord}
-                            </span>
-                            <span className="font-bold select-none">)</span>
+                            {`(${cleanWord})`}
                           </span>
                           <span className="font-bold opacity-40 select-none mx-0.5">:</span>
                           <span className="opacity-95 flex-1 min-w-[200px] font-amiri font-amiri-naskh" style={{ fontFamily: "'Amiri', 'Amiri Naskh', 'Traditional Arabic', serif" }}>
@@ -9071,7 +9272,7 @@ export default function ReadingScreen({
                           font-size: 16px !important;
                           font-weight: normal !important;
                           text-anchor: middle !important;
-                          dominant-baseline: central !important;
+                          dominant-baseline: alphabetic !important;
                           stroke: none !important;
                           stroke-width: 0 !important;
                           filter: none !important;
@@ -10388,6 +10589,19 @@ export default function ReadingScreen({
                               );
                             }
                             if (isFirstVerseOfSurah) {
+                              if (continuousActiveMode === "tafsir_mukhtasar") {
+                                pageItems.push(
+                                  <SurahMukhtasarMaqasidCard
+                                    key={`cont-mukhtasar-maqasid-${p}-${aSurahNum}-${idx}`}
+                                    surahNumber={aSurahNum}
+                                    surahName={aSurahName}
+                                    theme={theme}
+                                    isDark={isDark}
+                                    fontSize={globalCardTafsirFontSize}
+                                    onUpdateFontSize={handleUpdateGlobalTafsirFontSize}
+                                  />
+                                );
+                              }
                               if (aSurahNum === 9) {
                                 pageItems.push(
                                   <div key={`cont-tawbah-${p}-${aSurahNum}-${idx}`} className="w-full flex items-center justify-center my-4 select-none animate-fade-in">

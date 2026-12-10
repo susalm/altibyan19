@@ -797,7 +797,7 @@ export default function IndexScreen({
                     {toArabicNumerals(surah.number)}
                   </div>
                   <div className="text-right flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-                    <span className={`text-[24px] sm:text-[28px] md:text-[30px] lg:text-[34px] font-normal leading-tight select-none truncate max-w-full block ${
+                    <span className={`text-[18px] sm:text-[22px] md:text-[30px] lg:text-[34px] font-normal leading-tight select-none truncate max-w-full block ${
                       theme === "emerald-velvet"
                         ? "text-[#FAF8F5]"
                         : theme === "gold-velvet"

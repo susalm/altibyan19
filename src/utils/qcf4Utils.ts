@@ -502,3 +502,155 @@ export async function prefetchQcf4Pages(currentPage: number): Promise<void> {
     }
   }
 }
+
+const svgTextCenterCache = new Map<string, { x: number; y: number }>();
+
+function verifySvgCanvasGlyph(fontFamily: string, sampleChar: string): boolean {
+  if (typeof document === "undefined") return false;
+  try {
+    const size = 28;
+    const scratch = document.createElement("canvas");
+    scratch.width = size;
+    scratch.height = size;
+    const ctx = scratch.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return false;
+
+    const getSig = (ch: string) => {
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `20px ${fontFamily}`;
+      ctx.fillText(ch, size / 2, size / 2);
+      const data = ctx.getImageData(0, 0, size, size).data;
+      let ink = 0;
+      let hash = 0;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] > 20) {
+          ink++;
+          hash = (hash * 31 + i) & 0x7fffffff;
+        }
+      }
+      return { ink, hash };
+    };
+
+    const target = getSig(sampleChar);
+    if (target.ink < 4) return false;
+    const notdef = getSig("\uEFFE");
+    if (notdef.ink > 0 && target.ink === notdef.ink && target.hash === notdef.hash) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Computes exact SVG <text> (x, y) coordinates (with dominant-baseline="alphabetic"
+ * and text-anchor="middle") so rendered ink pixels are centered vertically and
+ * horizontally around (centerX, centerY) inside the Mushaf Surah name window.
+ */
+export function getCenteredSvgTextCoords(
+  text: string,
+  fontFamily: string,
+  targetFontSize: number,
+  centerX: number,
+  centerY: number,
+  isRtl: boolean = false
+): { x: number; y: number } {
+  const fallback = {
+    x: centerX,
+    y: +(centerY + targetFontSize * 0.28).toFixed(3),
+  };
+
+  if (typeof document === "undefined" || !text) return fallback;
+
+  const isQbsml = fontFamily.includes("QCF4_QBSML");
+  if (isQbsml && !isQbsmlLoaded()) {
+    return fallback;
+  }
+
+  const cacheKey = `${fontFamily}::${targetFontSize}::${centerX}::${centerY}::${isRtl ? "rtl" : "ltr"}::${text}`;
+  const cached = svgTextCenterCache.get(cacheKey);
+  if (cached) return cached;
+
+  try {
+    if (isQbsml && !verifySvgCanvasGlyph(`"QCF4_QBSML"`, text)) {
+      return fallback;
+    }
+
+    const sampleSize = 64;
+    const scale = targetFontSize / sampleSize;
+    const font = `400 ${sampleSize}px ${fontFamily}`;
+
+    const scratch = document.createElement("canvas");
+    const sCtx = scratch.getContext("2d", { willReadFrequently: true });
+    if (!sCtx) return fallback;
+
+    sCtx.font = font;
+    if (isRtl) sCtx.direction = "rtl";
+    const probe = sCtx.measureText(text);
+    const estW = Math.max(
+      probe.width || 0,
+      (probe.actualBoundingBoxLeft || 0) + (probe.actualBoundingBoxRight || 0),
+      sampleSize * Math.max(6, text.length * 1.4)
+    );
+    const estH = Math.max(
+      ((probe.actualBoundingBoxAscent || 0) + (probe.actualBoundingBoxDescent || 0)) * 2,
+      sampleSize * 3.6
+    );
+
+    const scratchW = Math.max(240, Math.ceil(estW * 1.5 + 80));
+    const scratchH = Math.max(160, Math.ceil(estH + 64));
+    scratch.width = scratchW;
+    scratch.height = scratchH;
+
+    sCtx.clearRect(0, 0, scratchW, scratchH);
+    sCtx.fillStyle = "#000000";
+    sCtx.textAlign = "center";
+    sCtx.textBaseline = "alphabetic";
+    if (isRtl) sCtx.direction = "rtl";
+    sCtx.font = font;
+
+    const originX = scratchW / 2;
+    const originY = Math.round(scratchH * 0.65);
+    sCtx.fillText(text, originX, originY);
+
+    const data = sCtx.getImageData(0, 0, scratchW, scratchH).data;
+    let minX = scratchW;
+    let maxX = -1;
+    let minY = scratchH;
+    let maxY = -1;
+
+    for (let py = 0; py < scratchH; py++) {
+      const rowOffset = py * scratchW * 4;
+      for (let px = 0; px < scratchW; px++) {
+        if (data[rowOffset + px * 4 + 3] > 16) {
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+      }
+    }
+
+    if (maxX >= minX && maxY >= minY) {
+      const inkCenterX = (minX + maxX + 1) / 2;
+      const inkCenterY = (minY + maxY + 1) / 2;
+      const dx = (inkCenterX - originX) * scale;
+      const dy = (inkCenterY - originY) * scale;
+      const result = {
+        x: +(centerX - dx).toFixed(3),
+        y: +(centerY - dy).toFixed(3),
+      };
+      svgTextCenterCache.set(cacheKey, result);
+      return result;
+    }
+  } catch {
+    // ignore
+  }
+
+  return fallback;
+}
+

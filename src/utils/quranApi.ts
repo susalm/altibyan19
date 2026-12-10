@@ -11,6 +11,7 @@ import { getOfflineEnglishTranslation } from "./englishTranslation";
 import { SURAH_HEADER_POSITIONS } from "./surahHeaderMap";
 import { getAuthenticFrameSvg } from "./mushafFrameSvgData";
 import { surahsList } from "../data/surahList";
+import { ensureQbsmlLoaded } from "./qcf4Utils";
 
 // Helper to check if text is HTML (e.g. SPA index.html fallback on 404)
 function isHtmlResponse(text: string): boolean {
@@ -65,6 +66,9 @@ export async function fetchQuranSvg(
   provider: string = "quran-svg",
   signal?: AbortSignal
 ): Promise<string> {
+  // Ensure QCF4_QBSML is loaded before calibrating injected Surah header text positions
+  await ensureQbsmlLoaded().catch(() => {});
+
   // Check local offline database first
   const localCached = await getCachedPageSvg(pageNum);
   if (localCached) {

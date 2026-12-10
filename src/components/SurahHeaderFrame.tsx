@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useId } from "react";
-import { ensureQbsmlLoaded, getSurahHeaderGlyph, isQbsmlLoaded } from "../utils/qcf4Utils";
+import { ensureQbsmlLoaded, getCenteredSvgTextCoords, getSurahHeaderGlyph, isQbsmlLoaded } from "../utils/qcf4Utils";
 import { surahsList } from "../data/surahList";
 import { getAuthenticFrameSvgInner } from "../utils/mushafFrameSvgData";
 
@@ -34,20 +34,23 @@ export const SurahHeaderFrame: React.FC<SurahHeaderFrameProps> = ({
 }) => {
   const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [fontLoaded, setFontLoaded] = useState(() => isQbsmlLoaded());
+  const [, setFontCalibratedTick] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
-    if (!fontLoaded) {
-      ensureQbsmlLoaded().then(() => {
-        if (isMounted) setFontLoaded(true);
-      });
-      if (typeof document !== "undefined" && "fonts" in document) {
-        document.fonts.ready.then(() => {
-          if (isMounted && isQbsmlLoaded()) {
-            setFontLoaded(true);
-          }
-        });
+    ensureQbsmlLoaded().then(() => {
+      if (isMounted) {
+        setFontLoaded(true);
+        setFontCalibratedTick((n) => n + 1);
       }
+    }).catch(() => {});
+    if (!fontLoaded && typeof document !== "undefined" && "fonts" in document) {
+      document.fonts.ready.then(() => {
+        if (isMounted && isQbsmlLoaded()) {
+          setFontLoaded(true);
+          setFontCalibratedTick((n) => n + 1);
+        }
+      });
     }
     return () => {
       isMounted = false;
@@ -200,6 +203,19 @@ export const SurahHeaderFrame: React.FC<SurahHeaderFrameProps> = ({
 
   const { scopedDefs, scopedBody } = getAuthenticFrameSvgInner(frameId, palette);
 
+  const useQbsmlGlyph = Boolean(resolvedSurahNumber && resolvedSurahNumber >= 1 && resolvedSurahNumber <= 114);
+  const displayText = useQbsmlGlyph
+    ? String.fromCharCode(0xF100 + (resolvedSurahNumber! - 1))
+    : (getSurahHeaderGlyph(resolvedSurahNumber || 1, formattedTitle) || formattedTitle);
+  const textCoords = getCenteredSvgTextCoords(
+    displayText,
+    useQbsmlGlyph ? "'QCF4_QBSML', 'Amiri', 'Traditional Arabic', serif" : "'Amiri', 'Traditional Arabic', serif",
+    16,
+    120.103,
+    15.116,
+    !useQbsmlGlyph
+  );
+
   return (
     <div
       onClick={(e) => {
@@ -257,7 +273,7 @@ export const SurahHeaderFrame: React.FC<SurahHeaderFrameProps> = ({
                   font-size: 16px !important;
                   font-weight: normal !important;
                   text-anchor: middle !important;
-                  dominant-baseline: central !important;
+                  dominant-baseline: alphabetic !important;
                   fill: ${palette.textColor} !important;
                   stroke: none !important;
                   stroke-width: 0 !important;
@@ -272,14 +288,14 @@ export const SurahHeaderFrame: React.FC<SurahHeaderFrameProps> = ({
         <g className="surah_header_frame" dangerouslySetInnerHTML={{ __html: scopedBody }} />
         <rect x="0.8" y="0.8" width="238.6" height="28.63" rx="0.6" fill="none" stroke={palette.frameStroke || "#C5A85C"} strokeWidth="1.5" strokeOpacity="1" opacity="1" className="surah_frame_outer_border" />
 
-        {/* Surah Name in Center Window of the Frame - SVG Text perfectly aligned and fixed across all states */}
+        {/* Surah Name in Center Window of the Frame - Ink-centered vertically and horizontally */}
         {!hideName && (
           <g className="surah_header_title_group" pointerEvents="none">
             <text
-              x="120.103"
-              y="15.116"
+              x={textCoords.x}
+              y={textCoords.y}
               textAnchor="middle"
-              dominantBaseline="central"
+              dominantBaseline="alphabetic"
               className="surah_header_text"
               fontFamily="'QCF4_QBSML', 'Amiri', 'Traditional Arabic', serif"
               fontSize="16"
@@ -293,15 +309,13 @@ export const SurahHeaderFrame: React.FC<SurahHeaderFrameProps> = ({
                 fontSize: "16px",
                 fontWeight: "normal",
                 textAnchor: "middle",
-                dominantBaseline: "central",
+                dominantBaseline: "alphabetic",
                 fill: palette.textColor,
                 stroke: "none",
                 strokeWidth: 0,
               }}
             >
-              {resolvedSurahNumber && resolvedSurahNumber >= 1 && resolvedSurahNumber <= 114
-                ? String.fromCharCode(0xF100 + (resolvedSurahNumber - 1))
-                : (getSurahHeaderGlyph(resolvedSurahNumber || 1, formattedTitle) || formattedTitle)}
+              {displayText}
             </text>
           </g>
         )}

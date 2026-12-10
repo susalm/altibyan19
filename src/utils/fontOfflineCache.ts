@@ -62,7 +62,11 @@ export interface FontConfig {
   url: string;
   weight?: string;
   style?: string;
+  unicodeRange?: string;
 }
+
+const AMIRI_ARABIC_UNICODE_RANGE =
+  "U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200F, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFF";
 
 const CORE_FONTS: FontConfig[] = [
   { family: "UthmanicHafs", url: "/fonts/uthman-tn1-ver10.woff2", weight: "400" },
@@ -74,8 +78,8 @@ const CORE_FONTS: FontConfig[] = [
   { family: "UthmanTahaNaskh", url: "/fonts/uthman-tn1-b-ver10.woff2", weight: "700" },
   { family: "QCF4_QBSML", url: "/fonts/QCF4_QBSML.woff2" },
   { family: "QCF4_Hafs_01", url: "/fonts/QCF4_Hafs_01_W.woff2" },
-  { family: "Amiri", url: "/fonts/amiri-regular.woff2", weight: "400" },
-  { family: "Amiri", url: "/fonts/amiri-bold.woff2", weight: "700" },
+  { family: "Amiri", url: "/fonts/amiri-regular.woff2", weight: "400", unicodeRange: AMIRI_ARABIC_UNICODE_RANGE },
+  { family: "Amiri", url: "/fonts/amiri-bold.woff2", weight: "700", unicodeRange: AMIRI_ARABIC_UNICODE_RANGE },
   { family: "Cairo", url: "/fonts/cairo-arabic.woff2" },
   { family: "Cairo", url: "/fonts/cairo-variable.woff2" },
   { family: "Noto Naskh Arabic", url: "/fonts/noto-naskh-arabic-regular.woff2", weight: "400" },
@@ -102,6 +106,7 @@ export async function initOfflineFonts(): Promise<void> {
         const fontFace = new FontFace(font.family, buffer, {
           weight: font.weight || "normal",
           style: font.style || "normal",
+          ...(font.unicodeRange ? { unicodeRange: font.unicodeRange } : {}),
         });
         await fontFace.load();
         document.fonts.add(fontFace);
@@ -132,6 +137,7 @@ export async function initOfflineFonts(): Promise<void> {
           const fontFace = new FontFace(font.family, buffer, {
             weight: font.weight || "normal",
             style: font.style || "normal",
+            ...(font.unicodeRange ? { unicodeRange: font.unicodeRange } : {}),
           });
           await fontFace.load();
           document.fonts.add(fontFace);
@@ -173,6 +179,7 @@ export async function ensureAllFontsOffline(onProgress?: (loaded: number, total:
           const fontFace = new FontFace(font.family, buffer, {
             weight: font.weight || "normal",
             style: font.style || "normal",
+            ...(font.unicodeRange ? { unicodeRange: font.unicodeRange } : {}),
           });
           await fontFace.load();
           document.fonts.add(fontFace);

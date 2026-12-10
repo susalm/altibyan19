@@ -2,7 +2,7 @@
 // High-fidelity vector contours, ornaments, and cartouche for Surah header frame
 // Fully responsive to themes: Gold, Emerald, Navy, and Dark mode via CSS custom variables
 
-import { getSurahHeaderGlyph } from "./qcf4Utils";
+import { getCenteredSvgTextCoords, getSurahHeaderGlyph } from "./qcf4Utils";
 import { surahsList } from "../data/surahList";
 
 const RAW_DEFS_TEMPLATE = `<style>
@@ -917,7 +917,7 @@ export function getAuthenticFrameSvg(
       .surah_frame_outer_border, [id*="path3763"], [id*="path4079"] { fill: none !important; fill-opacity: 0 !important; stroke: ${frameStroke} !important; stroke-width: 1.5px !important; stroke-opacity: 1 !important; stroke-linecap: round !important; stroke-linejoin: round !important; }
       .surah_frame_cartouche_bg, [id*="path4395"], [class*="cartouche"], [id*="cartouche"] { fill: ${frameBg} !important; fill-opacity: 1 !important; stroke: none !important; }
       .surah_frame_inner_contour { fill: none !important; fill-opacity: 0 !important; stroke: ${frameStroke} !important; }
-      .surah_header_text { font-family: 'QCF4_QBSML', 'Amiri', 'Traditional Arabic', serif !important; font-size: 16px !important; font-weight: normal !important; text-anchor: middle !important; dominant-baseline: central !important; fill: ${textColor} !important; text-shadow: none !important; filter: none !important; -webkit-filter: none !important; stroke: none !important; stroke-width: 0 !important; }
+      .surah_header_text { font-family: 'QCF4_QBSML', 'Amiri', 'Traditional Arabic', serif !important; font-size: 16px !important; font-weight: normal !important; text-anchor: middle !important; dominant-baseline: alphabetic !important; fill: ${textColor} !important; text-shadow: none !important; filter: none !important; -webkit-filter: none !important; stroke: none !important; stroke-width: 0 !important; }
     </style>
   </defs>`;
 
@@ -931,41 +931,35 @@ export function getAuthenticFrameSvg(
   let textElement = "";
   if (resolvedSurah && resolvedSurah >= 1 && resolvedSurah <= 114) {
     const glyph = String.fromCharCode(0xF100 + (resolvedSurah - 1));
+    const coords = getCenteredSvgTextCoords(
+      glyph,
+      "'QCF4_QBSML', 'Amiri', 'Traditional Arabic', serif",
+      16,
+      120.103,
+      15.116,
+      false
+    );
     textElement = `<g class="surah_header_title_group" pointer-events="none">
-      <text x="120.103" y="15.116" text-anchor="middle" dominant-baseline="central" class="surah_header_text" font-family="'QCF4_QBSML', 'Amiri', 'Traditional Arabic', serif" font-size="16" font-weight="normal" fill="${textColor}" stroke="none" filter="none">${glyph}</text>
+      <text x="${coords.x}" y="${coords.y}" text-anchor="middle" dominant-baseline="alphabetic" class="surah_header_text" font-family="'QCF4_QBSML', 'Amiri', 'Traditional Arabic', serif" font-size="16" font-weight="normal" fill="${textColor}" stroke="none" stroke-width="0" filter="none" -webkit-filter="none" text-shadow="none" style="font-weight:normal !important; stroke:none !important; stroke-width:0 !important; filter:none !important; text-shadow:none !important;">${glyph}</text>
     </g>`;
   } else if (surahName) {
     const titleText = surahName.startsWith("سُورَةُ") || surahName.startsWith("سورة") ? surahName : `سُورَةُ ${surahName}`;
+    const coords = getCenteredSvgTextCoords(
+      titleText,
+      "'Amiri', 'Traditional Arabic', serif",
+      16,
+      120.103,
+      15.116,
+      true
+    );
     textElement = `<g class="surah_header_title_group" pointer-events="none">
-      <text x="120.103" y="15.116" text-anchor="middle" dominant-baseline="central" class="surah_header_text" font-family="'Amiri', 'Traditional Arabic', serif" font-size="16" font-weight="normal" fill="${textColor}" stroke="none" filter="none">${titleText}</text>
+      <text x="${coords.x}" y="${coords.y}" text-anchor="middle" dominant-baseline="alphabetic" class="surah_header_text" font-family="'Amiri', 'Traditional Arabic', serif" font-size="16" font-weight="normal" fill="${textColor}" stroke="none" stroke-width="0" filter="none" -webkit-filter="none" text-shadow="none" style="font-weight:normal !important; stroke:none !important; stroke-width:0 !important; filter:none !important; text-shadow:none !important;">${titleText}</text>
     </g>`;
   }
 
   const outerRect = `<rect class="surah_frame_outer_border" x="0.8" y="0.8" width="238.6" height="28.63" rx="0.6" fill="none" stroke="${frameStroke}" stroke-width="1.5" stroke-opacity="1" opacity="1" />`;
 
   if (x !== undefined && y !== undefined && width !== undefined && height !== undefined) {
-    let resolvedSurah = surahNumber;
-    if (!resolvedSurah && surahName) {
-      const clean = surahName.replace(/[\u064B-\u065F\u0670]/g, "").replace("سُورَةُ ", "").replace("سورة ", "").trim();
-      const found = surahsList.find(s => s.name.replace(/[\u064B-\u065F\u0670]/g, "").trim() === clean || s.name === clean);
-      if (found) resolvedSurah = found.number;
-    }
-
-    let textElement = "";
-    if (resolvedSurah && resolvedSurah >= 1 && resolvedSurah <= 114) {
-      const glyph = String.fromCharCode(0xF100 + (resolvedSurah - 1));
-      textElement = `<g class="surah_header_title_group" pointer-events="none">
-        <text x="120.103" y="15.116" text-anchor="middle" dominant-baseline="central" class="surah_header_text" font-family="'QCF4_QBSML', 'Amiri', 'Traditional Arabic', serif" font-size="16" font-weight="normal" fill="${textColor}" stroke="none" stroke-width="0" filter="none" -webkit-filter="none" text-shadow="none" style="font-weight:normal !important; stroke:none !important; stroke-width:0 !important; filter:none !important; text-shadow:none !important;">${glyph}</text>
-      </g>`;
-    } else if (surahName) {
-      const titleText = surahName.startsWith("سُورَةُ") || surahName.startsWith("سورة") ? surahName : `سُورَةُ ${surahName}`;
-      textElement = `<g class="surah_header_title_group" pointer-events="none">
-        <text x="120.103" y="15.116" text-anchor="middle" dominant-baseline="central" class="surah_header_text" font-family="'Amiri', 'Traditional Arabic', serif" font-size="16" font-weight="normal" fill="${textColor}" stroke="none" stroke-width="0" filter="none" -webkit-filter="none" text-shadow="none" style="font-weight:normal !important; stroke:none !important; stroke-width:0 !important; filter:none !important; text-shadow:none !important;">${titleText}</text>
-      </g>`;
-    }
-
-    const outerRect = `<rect class="surah_frame_outer_border" x="0.8" y="0.8" width="238.6" height="28.63" rx="0.6" fill="none" stroke="${frameStroke}" stroke-width="1.5" stroke-opacity="1" opacity="1" />`;
-
     const scaleX = +(width / 240.20621).toFixed(6);
     const scaleY = +(height / 30.23196).toFixed(6);
 
