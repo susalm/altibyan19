@@ -2834,6 +2834,34 @@ export default function ReadingScreen({
 
   const isFullScreenOrLandscape = !showBars || nativeFullscreen || !isPortrait;
 
+  const isMushafSvgModeActive =
+    effectivePageMode === "mushaf-svg" ||
+    effectivePageMode === "qcf4" ||
+    settings.mushafProvider === "qcf4";
+  const isContinuousMushafActive = settings.scrollDirection === "vertical"
+    ? !!settings.autoScrollActive
+    : !!(settings.autoScrollActive || !isPortrait);
+  const isSinglePagePortraitMushaf =
+    activeTab === "home" &&
+    !isIndexOpen &&
+    isPortrait &&
+    isMushafSvgModeActive &&
+    !isContinuousMushafActive;
+  const hasOverlayOpen =
+    isIndexOpen ||
+    serviceDrawerTab !== null ||
+    showMyFilesDrawer ||
+    showSettingsDrawer ||
+    showWordSearchModal ||
+    !!ayahNoteModal ||
+    !!shareAyahData ||
+    !!bookmarkMenu ||
+    showReciterPanel ||
+    isContinuousSurahModalOpen ||
+    isTranslationsCatalogOpen;
+  const [doesMushafFitViewport, setDoesMushafFitViewport] = useState<boolean>(false);
+  const isPortraitScrollLocked = isSinglePagePortraitMushaf && !hasOverlayOpen && doesMushafFitViewport;
+
   // Swipe and Drag gesture state for page navigation
   const swipeStartXRef = useRef<number | null>(null);
   const swipeStartYRef = useRef<number | null>(null);
@@ -3599,7 +3627,7 @@ export default function ReadingScreen({
           requestAnimationFrame(() => {
             const elem = document.getElementById(`ayah-word-span-${nextAyah.number}`) ||
                          document.querySelector(`[data-ayah-number="${nextAyah.numberInSurah}"]`);
-            if (elem) {
+            if (elem && !isPortraitScrollLocked) {
               const rect = elem.getBoundingClientRect();
               if (rect.top < 90 || rect.bottom > window.innerHeight - 80) {
                 elem.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -3625,7 +3653,7 @@ export default function ReadingScreen({
           requestAnimationFrame(() => {
             const elem = document.getElementById(`ayah-word-span-${prevAyah.number}`) ||
                          document.querySelector(`[data-ayah-number="${prevAyah.numberInSurah}"]`);
-            if (elem) {
+            if (elem && !isPortraitScrollLocked) {
               const rect = elem.getBoundingClientRect();
               if (rect.top < 90 || rect.bottom > window.innerHeight - 80) {
                 elem.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -4020,6 +4048,148 @@ export default function ReadingScreen({
       return () => clearTimeout(timer);
     }
   }, [isContinuousMode, currentPage]);
+
+  // Measure whether the full-width Mushaf page + header + footer fits inside the viewport without clipping
+  useLayoutEffect(() => {
+    if (!isSinglePagePortraitMushaf || hasOverlayOpen || loading) {
+      setDoesMushafFitViewport(false);
+      return;
+    }
+
+    const measureFit = () => {
+      const rootEl = document.getElementById("reading-screen-root");
+      const containerEl = document.getElementById("mushaf-aligned-page-container");
+      const wrapperEl = document.getElementById("mushaf-svg-wrapper");
+      if (!rootEl || !containerEl || !wrapperEl) {
+        setDoesMushafFitViewport(false);
+        return;
+      }
+
+      const footerEl = document.getElementById("mushaf-svg-footer-frame");
+      const rootRect = rootEl.getBoundingClientRect();
+      const bottomEdge = footerEl
+        ? footerEl.getBoundingClientRect().bottom
+        : wrapperEl.getBoundingClientRect().bottom;
+      const neededHeight = bottomEdge - rootRect.top + 8;
+      const docHeight = document.documentElement.clientHeight || window.innerHeight;
+      const viewportHeight = Math.min(window.innerHeight, docHeight);
+      const fits = neededHeight > 0 && neededHeight <= viewportHeight;
+      setDoesMushafFitViewport(prev => (prev === fits ? prev : fits));
+    };
+
+    measureFit();
+    const rafId = requestAnimationFrame(measureFit);
+
+    const observer = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => measureFit())
+      : null;
+
+    if (observer) {
+      const rootEl = document.getElementById("reading-screen-root");
+      const containerEl = document.getElementById("mushaf-aligned-page-container");
+      const wrapperEl = document.getElementById("mushaf-svg-wrapper");
+      observer.observe(document.documentElement);
+      if (rootEl) observer.observe(rootEl);
+      if (containerEl) observer.observe(containerEl);
+      if (wrapperEl) observer.observe(wrapperEl);
+    }
+
+    window.addEventListener("resize", measureFit);
+    window.addEventListener("orientationchange", measureFit);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener("resize", measureFit);
+      window.removeEventListener("orientationchange", measureFit);
+    };
+  }, [isSinglePagePortraitMushaf, hasOverlayOpen, loading, currentPage, settings.stretchMushaf, effectivePageMode]);
+
+  // Prevent vertical scrolling and browser bounce in single-page portrait Mushaf mode ONLY when full page fits in viewport
+  useEffect(() => {
+    if (!isPortraitScrollLocked) return;
+
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+    const prevHtmlOverflow = htmlEl.style.overflow;
+    const prevHtmlOverflowY = htmlEl.style.overflowY;
+    const prevHtmlHeight = htmlEl.style.height;
+    const prevHtmlMaxHeight = htmlEl.style.maxHeight;
+    const prevHtmlOverscroll = htmlEl.style.overscrollBehavior;
+    const prevHtmlOverscrollY = htmlEl.style.overscrollBehaviorY;
+    const prevHtmlTouchAction = htmlEl.style.touchAction;
+
+    const prevBodyOverflow = bodyEl.style.overflow;
+    const prevBodyOverflowY = bodyEl.style.overflowY;
+    const prevBodyHeight = bodyEl.style.height;
+    const prevBodyMaxHeight = bodyEl.style.maxHeight;
+    const prevBodyOverscroll = bodyEl.style.overscrollBehavior;
+    const prevBodyOverscrollY = bodyEl.style.overscrollBehaviorY;
+    const prevBodyTouchAction = bodyEl.style.touchAction;
+
+    htmlEl.style.overflow = "hidden";
+    htmlEl.style.overflowY = "hidden";
+    htmlEl.style.height = "100dvh";
+    htmlEl.style.maxHeight = "100dvh";
+    htmlEl.style.overscrollBehavior = "none";
+    htmlEl.style.overscrollBehaviorY = "none";
+    htmlEl.style.touchAction = "none";
+
+    bodyEl.style.overflow = "hidden";
+    bodyEl.style.overflowY = "hidden";
+    bodyEl.style.height = "100dvh";
+    bodyEl.style.maxHeight = "100dvh";
+    bodyEl.style.overscrollBehavior = "none";
+    bodyEl.style.overscrollBehaviorY = "none";
+    bodyEl.style.touchAction = "none";
+
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+
+    const handleLockedScroll = () => {
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
+    };
+
+    const preventVerticalTouchMove = (e: TouchEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        target.closest(
+          "#ayah-bottom-sheet, #service-drawer-container, [role='dialog'], .custom-scroll, .custom-scrollbar, .overflow-y-auto, .overflow-y-scroll, input, textarea, select"
+        )
+      ) {
+        return;
+      }
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+    };
+
+    window.addEventListener("scroll", handleLockedScroll, { passive: true });
+    document.addEventListener("touchmove", preventVerticalTouchMove, { passive: false });
+
+    return () => {
+      window.removeEventListener("scroll", handleLockedScroll);
+      document.removeEventListener("touchmove", preventVerticalTouchMove);
+
+      htmlEl.style.overflow = prevHtmlOverflow;
+      htmlEl.style.overflowY = prevHtmlOverflowY;
+      htmlEl.style.height = prevHtmlHeight;
+      htmlEl.style.maxHeight = prevHtmlMaxHeight;
+      htmlEl.style.overscrollBehavior = prevHtmlOverscroll;
+      htmlEl.style.overscrollBehaviorY = prevHtmlOverscrollY;
+      htmlEl.style.touchAction = prevHtmlTouchAction;
+
+      bodyEl.style.overflow = prevBodyOverflow;
+      bodyEl.style.overflowY = prevBodyOverflowY;
+      bodyEl.style.height = prevBodyHeight;
+      bodyEl.style.maxHeight = prevBodyMaxHeight;
+      bodyEl.style.overscrollBehavior = prevBodyOverscroll;
+      bodyEl.style.overscrollBehaviorY = prevBodyOverscrollY;
+      bodyEl.style.touchAction = prevBodyTouchAction;
+    };
+  }, [isPortraitScrollLocked]);
 
   // Continuously prefetch needed pages when in continuous landscape, fullscreen, or auto-scroll mode
   useEffect(() => {
@@ -6024,13 +6194,15 @@ export default function ReadingScreen({
   // Dynamic bottom padding class to minimize the gap between the Qur'an content and the bottom menu/player bars
   const isPlayerActive = isRecitationActive || (settings.autoScrollActive && scrollCapsuleVisible);
   
-  const paddingBottomClass = showBars
-    ? isPlayerActive
-      ? "pb-24 sm:pb-32"
-      : "pb-16 sm:pb-24"
-    : isPlayerActive
-      ? "pb-16 sm:pb-20"
-      : "pb-10 sm:pb-14";
+  const paddingBottomClass = isPortraitScrollLocked
+    ? "pb-0"
+    : showBars
+      ? isPlayerActive
+        ? "pb-24 sm:pb-32"
+        : "pb-16 sm:pb-24"
+      : isPlayerActive
+        ? "pb-16 sm:pb-20"
+        : "pb-10 sm:pb-14";
 
   const paddingTopClass = (effectivePageMode === "mushaf-svg" || effectivePageMode === "qcf4" || settings.mushafProvider === "qcf4") 
     ? "pt-2 sm:pt-3" 
@@ -8537,7 +8709,7 @@ export default function ReadingScreen({
         id="reading-canvas" 
         className={`w-full transition-all duration-300 ${
           effectivePageMode === "mushaf-svg" || effectivePageMode === "qcf4" || settings.mushafProvider === "qcf4"
-            ? "px-0 py-1 sm:py-2 mt-4 sm:mt-5 pb-8 sm:pb-10"
+            ? (isPortraitScrollLocked ? "px-0 py-1 sm:py-2 mt-4 sm:mt-5 pb-0" : "px-0 py-1 sm:py-2 mt-4 sm:mt-5 pb-8 sm:pb-10")
             : effectivePageMode === "continuous"
             ? "px-0 sm:px-2 md:px-4 py-2 sm:py-4 space-y-4"
             : "px-1.5 sm:px-4 py-4 sm:py-8 space-y-6"
@@ -8711,11 +8883,46 @@ export default function ReadingScreen({
                         #mushaf-svg-wrapper,
                         #mushaf-svg-inner-container,
                         #mushaf-aligned-page-container {
-                          touch-action: pan-y !important;
-                          overscroll-behavior-y: auto !important;
+                          touch-action: ${isPortraitScrollLocked ? "none" : "pan-y"} !important;
+                          overscroll-behavior-y: ${isPortraitScrollLocked ? "none" : "auto"} !important;
+                          overscroll-behavior: ${isPortraitScrollLocked ? "none" : "auto"} !important;
                           user-select: none !important;
                           -webkit-user-select: none !important;
                         }
+
+                        ${isPortraitScrollLocked ? `
+                        html,
+                        body,
+                        #root,
+                        #app-wrapper-frame,
+                        #app-viewport,
+                        #tab-view-home,
+                        #reading-screen-root {
+                          overflow: hidden !important;
+                          overflow-y: hidden !important;
+                          height: 100dvh !important;
+                          max-height: 100dvh !important;
+                          min-height: 0 !important;
+                          padding-bottom: 0px !important;
+                          touch-action: none !important;
+                          overscroll-behavior: none !important;
+                          overscroll-behavior-y: none !important;
+                        }
+                        #reading-canvas {
+                          overflow: hidden !important;
+                          padding-bottom: 0px !important;
+                          touch-action: none !important;
+                          overscroll-behavior: none !important;
+                          overscroll-behavior-y: none !important;
+                        }
+                        #mushaf-svg-wrapper button,
+                        #mushaf-svg-header-frame,
+                        #mushaf-svg-header-frame *,
+                        #mushaf-svg-footer-frame,
+                        #mushaf-svg-footer-frame * {
+                          touch-action: manipulation !important;
+                        }
+                        ` : ""}
 
                         #mushaf-svg-inner-container {
                           overflow: hidden !important;
@@ -8750,7 +8957,7 @@ export default function ReadingScreen({
 
                         #mushaf-aligned-page-container,
                         #mushaf-svg-view-container {
-                          overflow: visible !important;
+                          overflow: ${isPortraitScrollLocked ? "hidden" : "visible"} !important;
                           height: auto !important;
                           max-height: none !important;
                           background: transparent !important;
@@ -9753,7 +9960,7 @@ export default function ReadingScreen({
                           onClick={handleSvgClick}
                           onDoubleClick={handleSvgDoubleClick}
                           style={{ 
-                            touchAction: "none"
+                            touchAction: isPortraitScrollLocked ? "none" : "pan-y"
                           }}
                           className={`relative w-full flex flex-col items-center ${
                             !isQcf4 && (currentPage === 1 || currentPage === 2)
