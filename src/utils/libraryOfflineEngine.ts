@@ -290,12 +290,14 @@ export async function cleanupCorruptTafsirPacks(): Promise<void> {
   try {
     // Clear localStorage download flags for invalid packs
     let needsV2Purge = false;
+    let needsV3TadabburPurge = false;
     if (typeof localStorage !== "undefined") {
       localStorage.removeItem("tibyan_book_downloaded_tafsir_tabari");
       localStorage.removeItem("tibyan_book_downloaded_tafsir_baghawi");
       localStorage.removeItem("tibyan_book_downloaded_ar.tabari");
       localStorage.removeItem("tibyan_book_downloaded_ar.baghawy");
       needsV2Purge = localStorage.getItem("tibyan_services_cache_v2_cleaned") !== "true";
+      needsV3TadabburPurge = localStorage.getItem("tibyan_services_cache_v3_tadabbur_cleaned") !== "true";
     }
 
     const db = await getLibraryDB();
@@ -326,7 +328,8 @@ export async function cleanupCorruptTafsirPacks(): Promise<void> {
             val.includes("لم يرد نص تدبري مسجل") ||
             val.includes("لا توجد تقييدات شخصية مسجلة") ||
             val.includes("لا يوجد إعراب مسجل") ||
-            val.includes("تعذر الاتصال اللحظي بمزود الخدمة");
+            val.includes("تعذر الاتصال اللحظي بمزود الخدمة") ||
+            val.includes("(وقفات الصفحة)");
 
           const isStaleV2ServiceCache =
             needsV2Purge &&
@@ -336,6 +339,17 @@ export async function cleanupCorruptTafsirPacks(): Promise<void> {
               key.endsWith(":translation_hilali_khan") ||
               key.endsWith(":book_tadabbur") ||
               key.endsWith(":book_irab")
+            );
+
+          const isStaleV3Tadabbur =
+            needsV3TadabburPurge &&
+            (
+              key.endsWith(":book_tadabbur") ||
+              key.includes(":book_tadabbur_") ||
+              key.endsWith(":tadabbur") ||
+              key.endsWith(":hidaya") ||
+              key.endsWith(":book_fawaid_tadabbur") ||
+              key.endsWith(":book_lubab")
             );
 
           const isCorruptPack =
@@ -353,14 +367,15 @@ export async function cleanupCorruptTafsirPacks(): Promise<void> {
             (key.endsWith(":tafsir_sadi") || key.endsWith(":ar.saadi")) &&
             isCorruptAyahOnlyText(val);
 
-          if (isSynthetic || isStaleV2ServiceCache || isCorruptPack || isCorruptSaadi) {
+          if (isSynthetic || isStaleV2ServiceCache || isStaleV3Tadabbur || isCorruptPack || isCorruptSaadi) {
             cursor.delete();
             memoryBookCache.delete(key);
           }
         }
         cursor.continue();
-      } else if (needsV2Purge && typeof localStorage !== "undefined") {
-        localStorage.setItem("tibyan_services_cache_v2_cleaned", "true");
+      } else if (typeof localStorage !== "undefined") {
+        if (needsV2Purge) localStorage.setItem("tibyan_services_cache_v2_cleaned", "true");
+        if (needsV3TadabburPurge) localStorage.setItem("tibyan_services_cache_v3_tadabbur_cleaned", "true");
       }
     };
   } catch (_) {}

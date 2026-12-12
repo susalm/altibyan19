@@ -1118,12 +1118,12 @@ app.post("/api/tafsir", async (req: express.Request, res: express.Response) => {
       const parts = [localTdabr, remoteParsed].filter((p): p is string => Boolean(p && p.trim()));
       if (parts.length > 0) {
         const combined = parts.join("\n\n---\n\n");
-        tafsirMemoryCache.set(cacheKey, { result: combined, source: "كتاب التفسير والتدبر والعمل / ليدبروا آياته" });
-        return res.json({ result: combined, source: "كتاب التفسير والتدبر والعمل / ليدبروا آياته" });
+        tafsirMemoryCache.set(cacheKey, { result: combined, source: "ليدبروا آياته / التفسير والتدبر والعمل" });
+        return res.json({ result: combined, source: "ليدبروا آياته / التفسير والتدبر والعمل" });
       }
 
       return res.json({
-        result: "[التفسير والتدبر والعمل]\nالعنوان: توثيق مصادر التدبر\nالتدبر: لم تتوفر وقفة تدبرية مسجلة حالياً لهذه الآية الكريمة.\nالقائل: مركز تدبر للدراسات والبحوث القرآنية\nالمصدر: كتاب «ليدبروا آياته»"
+        result: "[ليدبروا آياته]\nالعنوان: توثيق مصادر التدبر\nالتدبر: لم ترد وقفة تدبرية مدونة لهذه الآية الكريمة في كتب التدبر المتوفرة.\nالقائل: مركز تدبر للدراسات والبحوث القرآنية\nالمصدر: ليدبروا آياته / التفسير والتدبر والعمل"
       });
     }
 

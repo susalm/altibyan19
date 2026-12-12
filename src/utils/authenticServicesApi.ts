@@ -61,7 +61,20 @@ export function isSyntheticOrStaleText(text: string | null | undefined, mode?: s
     t.includes("تعذر الاتصال اللحظي بمزود الخدمة") ||
     t.includes("لم يَرِد نص مسند خاص لهذه الآية في كتاب") ||
     t.includes("ضمن المصادر الرقمية المعتمدة حالياً") ||
-    t.includes("تعذر جلب النص الأصلي لكتاب")
+    t.includes("تعذر جلب النص الأصلي لكتاب") ||
+    t.includes("(وقفات الصفحة)") ||
+    t.includes("يرجى الاتصال بالإنترنت لجلب وقفات") ||
+    t.includes("لم تتوفر وقفة تدبرية مسجلة حالياً") ||
+    t.includes("المصدر: كتاب «ليدبروا آياته»")
+  ) {
+    return true;
+  }
+
+  if (
+    mode &&
+    (mode === "book_tadabbur" || mode.startsWith("book_tadabbur_") || mode === "tadabbur") &&
+    /المصدر:\s*ليدبروا آياته - المجموعة [^\n]+$/.test(t) &&
+    !t.includes("، ص ")
   ) {
     return true;
   }
@@ -296,53 +309,65 @@ export async function fetchAuthenticTadabbur(
   const isSpecificGroup = /^book_tadabbur_[1-5]$/.test(mode) || /_[1-5]$/.test(mode);
   const localTdabr = getOfflineTdabr(surahNumber, ayahNumber, surahName, ayahText, mode, isSpecificGroup);
 
-  // If specific group requested (1..5), return authentic group result immediately
+  // If specific group requested (1..5), return authentic indexed volume result immediately
   if (isSpecificGroup && localTdabr) {
     return localTdabr;
   }
 
-  const cacheKey = `${surahNumber}:${ayahNumber}:${mode}`;
+  const remoteCacheKey = `${surahNumber}:${ayahNumber}:tadabbur_wa_amal_v3`;
+  const legacyCacheKey = `${surahNumber}:${ayahNumber}:${mode}`;
+
   return dedupeInFlight(`tadabbur:${surahNumber}:${ayahNumber}:${mode}`, async () => {
-    const cached = await getFromLibraryCache(cacheKey);
-    if (cached && !isSyntheticOrStaleText(cached, mode)) {
-      return cached;
-    } else if (cached) {
-      deleteFromLibraryCache(cacheKey).catch(() => {});
+    // Purge legacy combined cache if stale
+    const oldCached = await getFromLibraryCache(legacyCacheKey);
+    if (oldCached) {
+      deleteFromLibraryCache(legacyCacheKey).catch(() => {});
     }
 
-    const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
     let remoteParsed: string | null = null;
+    const cachedRemote = await getFromLibraryCache(remoteCacheKey);
+    if (cachedRemote && !isSyntheticOrStaleText(cachedRemote, mode)) {
+      remoteParsed = cachedRemote === "__NONE__" ? null : cachedRemote;
+    } else {
+      if (cachedRemote) deleteFromLibraryCache(remoteCacheKey).catch(() => {});
 
-    if (isOnline) {
-      const memKey = `${surahNumber}:${ayahNumber}`;
-      let rawPage = tadabburPageCache.get(memKey) || null;
-      if (!rawPage) {
-        const res = await fetchSpa5kTafsir("tadabbur-wa-amal", surahNumber, ayahNumber);
-        if (res.text) {
-          rawPage = res.text;
-          tadabburPageCache.set(memKey, rawPage);
+      const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+      if (isOnline) {
+        const memKey = `${surahNumber}:${ayahNumber}`;
+        let rawPage = tadabburPageCache.get(memKey) || null;
+        let fetchedOk = Boolean(rawPage);
+        if (!rawPage) {
+          const res = await fetchSpa5kTafsir("tadabbur-wa-amal", surahNumber, ayahNumber);
+          if (res.text) {
+            rawPage = res.text;
+            tadabburPageCache.set(memKey, rawPage);
+            fetchedOk = true;
+          } else if (res.status === 404) {
+            fetchedOk = true;
+          }
         }
-      }
-      if (rawPage) {
-        remoteParsed = parseTadabburWaAmalForAyah(rawPage, surahNumber, ayahNumber, ayahText);
-      }
 
-      if (!remoteParsed) {
-        const serverVal = await fetchServerTafsirEndpoint(surahNumber, ayahNumber, mode, surahName, ayahText);
-        if (serverVal && !isSyntheticOrStaleText(serverVal, mode)) {
-          remoteParsed = serverVal;
+        if (rawPage) {
+          remoteParsed = parseTadabburWaAmalForAyah(rawPage, surahNumber, ayahNumber, ayahText);
+        } else if (!fetchedOk) {
+          const serverVal = await fetchServerTafsirEndpoint(surahNumber, ayahNumber, mode, surahName, ayahText);
+          if (serverVal && !isSyntheticOrStaleText(serverVal, mode) && !serverVal.includes("ليدبروا آياته")) {
+            remoteParsed = serverVal;
+          }
+        }
+
+        if (fetchedOk) {
+          saveToLibraryCache(remoteCacheKey, remoteParsed || "__NONE__").catch(() => {});
         }
       }
     }
 
     const parts = [localTdabr, remoteParsed].filter((p): p is string => Boolean(p && p.trim()));
     if (parts.length > 0) {
-      const combined = parts.join("\n\n---\n\n");
-      saveToLibraryCache(cacheKey, combined).catch(() => {});
-      return combined;
+      return parts.join("\n\n---\n\n");
     }
 
-    return "[التفسير والتدبر والعمل]\nالعنوان: توثيق مصادر التدبر\nالتدبر: يرجى الاتصال بالإنترنت لجلب وقفات كتاب «التفسير والتدبر والعمل» لهذه الآية الكريمة.\nالقائل: مركز تدبر للدراسات والبحوث القرآنية\nالمصدر: كتاب «ليدبروا آياته»";
+    return "[ليدبروا آياته]\nالعنوان: توثيق مصادر التدبر\nالتدبر: لم ترد وقفة تدبرية مدونة لهذه الآية الكريمة في كتب التدبر المتوفرة حالياً.\nالقائل: مركز تدبر للدراسات والبحوث القرآنية\nالمصدر: ليدبروا آياته / التفسير والتدبر والعمل";
   });
 }
 

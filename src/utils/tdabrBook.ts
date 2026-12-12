@@ -1,9 +1,18 @@
-import { lyadabbarooGroup1Text } from "../data/lyadabbarooGroup1Data";
-import { lyadabbarooGroup2Text } from "../data/lyadabbarooGroup2Data";
-import { lyadabbarooGroup3Text } from "../data/lyadabbarooGroup3Data";
-import { lyadabbarooGroup4Text } from "../data/lyadabbarooGroup4Data";
-import { lyadabbarooGroup5Text } from "../data/lyadabbarooGroup5Data";
+import lyadabbarooFullIndexRaw from "../data/lyadabbarooFullIndex.json";
+import { getMushafPageForAyah } from "../data/quranAyahPageStarts";
 import { surahsList } from "../data/surahList";
+
+interface IndexedTdabrItem {
+  t: string; // Title / Verse quote
+  b: string; // Reflection body (التدبر)
+  q: string; // Author / Scholar (القائل)
+  p: number; // Printed page number in that volume
+}
+
+type IndexedVolumeMap = Record<string, IndexedTdabrItem[]>;
+type IndexedAllVolumes = Record<string, IndexedVolumeMap>;
+
+const lyadabbarooIndex = lyadabbarooFullIndexRaw as IndexedAllVolumes;
 
 export interface TdabrInsight {
   title: string;
@@ -40,82 +49,76 @@ export const TDABR_GROUPS: TdabrGroupInfo[] = [
   { num: 5, id: "book_tadabbur_5", title: "ليدبروا آياته - المجموعة الخامسة", shortTitle: "المجموعة الخامسة" },
 ];
 
-const groupMaps = new Map<number, Map<string, string[]>>();
-const allGroupsMap = new Map<string, Array<{ groupNum: number; groupTitle: string; rawText: string }>>();
-let isInitialized = false;
+const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
 
-function cleanArabicName(name: string): string {
-  return name
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0671\u06D6-\u06ED]/g, "")
-    .replace(/[أإآءٱ]/g, "ا")
-    .replace(/ة/g, "ه")
-    .replace(/ى/g, "ي")
-    .trim();
+export function toArabicDigitsStr(value: number | string): string {
+  return String(value).replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]);
 }
 
 function normalizeForMatch(text: string): string {
   return text
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0671\u06D6-\u06ED]/g, "")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
     .replace(/[أإآءٱ]/g, "ا")
     .replace(/ة/g, "ه")
     .replace(/ى/g, "ي")
+    .replace(/ئ|ؤ/g, "ي")
+    .replace(/صلوه/g, "صلاه")
+    .replace(/زكوه/g, "زكاه")
+    .replace(/حيوه/g, "حياه")
+    .replace(/غدوه/g, "غداه")
+    .replace(/نجوه/g, "نجاه")
+    .replace(/مشكوه/g, "مشكاه")
+    .replace(/سموت/g, "سماوات")
+    .replace(/سموات/g, "سماوات")
+    .replace(/علمين/g, "عالمين")
     .replace(/[^\u0621-\u064A\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-function initTdabr() {
-  if (isInitialized) return;
-  isInitialized = true;
+function arDigitsToWestern(str: string): string {
+  const map: Record<string, string> = {
+    "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
+    "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
+    "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
+    "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",
+  };
+  return str.replace(/[٠-٩۰-۹]/g, (d) => map[d] || d);
+}
 
-  const rawGroups = [
-    { num: 1, text: lyadabbarooGroup1Text, title: "ليدبروا آياته - المجموعة الأولى" },
-    { num: 2, text: lyadabbarooGroup2Text, title: "ليدبروا آياته - المجموعة الثانية" },
-    { num: 3, text: lyadabbarooGroup3Text, title: "ليدبروا آياته - المجموعة الثالثة" },
-    { num: 4, text: lyadabbarooGroup4Text, title: "ليدبروا آياته - المجموعة الرابعة" },
-    { num: 5, text: lyadabbarooGroup5Text, title: "ليدبروا آياته - المجموعة الخامسة" },
-  ];
-
-  for (const group of rawGroups) {
-    const gMap = new Map<string, string[]>();
-    groupMaps.set(group.num, gMap);
-
-    if (!group.text) continue;
-    const blocks = group.text.split(/(?=\[سورة\s+)/g);
-
-    for (const b of blocks) {
-      const trimmed = b.trim();
-      if (!trimmed) continue;
-
-      const match = trimmed.match(/\[سورة\s+([^\s\]]+)\s+(\d+)\]/);
-      if (match) {
-        const surahNameClean = cleanArabicName(match[1]);
-        const ayahNum = Number(match[2]);
-        const foundSurah = surahsList.find((s) => cleanArabicName(s.name) === surahNameClean);
-
-        if (foundSurah) {
-          const key = `${foundSurah.number}:${ayahNum}`;
-
-          const existingInGroup = gMap.get(key) || [];
-          existingInGroup.push(trimmed);
-          gMap.set(key, existingInGroup);
-
-          const existingInAll = allGroupsMap.get(key) || [];
-          existingInAll.push({
-            groupNum: group.num,
-            groupTitle: group.title,
-            rawText: trimmed,
-          });
-          allGroupsMap.set(key, existingInAll);
+function longestContiguousWordRun(wordsA: string[], wordsB: string[]): number {
+  let bestRun = 0;
+  for (let i = 0; i < wordsA.length; i++) {
+    for (let j = 0; j < wordsB.length; j++) {
+      if (wordsA[i] === wordsB[j]) {
+        let run = 1;
+        while (
+          i + run < wordsA.length &&
+          j + run < wordsB.length &&
+          wordsA[i + run] === wordsB[j + run]
+        ) {
+          run++;
         }
+        if (run > bestRun) bestRun = run;
       }
     }
   }
+  return bestRun;
+}
+
+function formatIndexedEntry(groupTitle: string, item: IndexedTdabrItem): string {
+  const safeBody = item.b.replace(/\n\s*---\s*\n/g, "\n").trim();
+  const safeAuthor = (item.q || "مركز تدبر للدراسات والبحوث القرآنية").trim();
+  const sourceLine = item.p
+    ? `${groupTitle}، ص ${toArabicDigitsStr(item.p)}`
+    : groupTitle;
+
+  return `[${groupTitle}]\nالعنوان: ${item.t}\nالتدبر: ${safeBody}\nالقائل: ${safeAuthor}\nالمصدر: ${sourceLine}`;
 }
 
 /**
- * Retrieves strictly authentic recorded Tadabbur insights from local "ليدبروا آياته" books.
- * Never returns synthetic generic placeholder text unless allowFallback is explicitly true.
+ * Retrieves strictly authentic recorded Tadabbur insights from local complete "ليدبروا آياته" books (volumes 1..5).
+ * Never returns unrelated ayahs or synthetic filler.
  */
 export function getOfflineTdabr(
   surahNumber: number,
@@ -125,7 +128,6 @@ export function getOfflineTdabr(
   mode?: string,
   allowFallback: boolean = false
 ): string {
-  initTdabr();
   const key = `${surahNumber}:${ayahNumber}`;
 
   let targetGroup = 0;
@@ -137,39 +139,54 @@ export function getOfflineTdabr(
     else if (mode === "book_tadabbur_5" || mode.endsWith("_5")) targetGroup = 5;
   }
 
-  // 1. Specific group requested
+  // 1. Specific group requested (1..5)
   if (targetGroup >= 1 && targetGroup <= 5) {
-    const groupData = groupMaps.get(targetGroup)?.get(key);
     const grpInfo = TDABR_GROUPS.find((g) => g.num === targetGroup);
-    const grpTitle = grpInfo?.title || `المجموعة ${targetGroup}`;
+    const grpTitle = grpInfo?.title || `ليدبروا آياته - المجموعة ${targetGroup}`;
+    const groupData = lyadabbarooIndex[String(targetGroup)]?.[key];
 
     if (groupData && groupData.length > 0) {
-      return groupData.map((b) => `[${grpTitle}]\n${b}`).join("\n\n---\n\n");
+      return groupData.map((item) => formatIndexedEntry(grpTitle, item)).join("\n\n---\n\n");
     }
 
     if (allowFallback) {
       const otherGroupsWithData = TDABR_GROUPS.filter((g) => {
         if (g.num === targetGroup) return false;
-        const d = groupMaps.get(g.num)?.get(key);
-        return d && d.length > 0;
+        const d = lyadabbarooIndex[String(g.num)]?.[key];
+        return Boolean(d && d.length > 0);
       });
-      const sName = surahName || surahsList.find((s) => s.number === surahNumber)?.name || `السورة ${surahNumber}`;
-      if (otherGroupsWithData.length > 0) {
-        const otherNames = otherGroupsWithData.map((g) => g.shortTitle).join("، ");
-        return `[تنبيه تدبري]\nالعنوان: لا توجد وقفة مدونة في ${grpTitle} لهذه الآية\nالتدبر: لم ترد وقفة تدبرية لهذه الآية الكريمة من سورة ${sName} في (${grpTitle}).\n\nتوجد وقفات تدبرية لهذه الآية في: ${otherNames}.`;
-      }
+      const sName =
+        surahName ||
+        surahsList.find((s) => s.number === surahNumber)?.name ||
+        `السورة ${surahNumber}`;
+      const notice =
+        otherGroupsWithData.length > 0
+          ? `لم ترد وقفة تدبرية مدونة لهذه الآية الكريمة من سورة ${sName} في (${grpTitle}).\n\nتوجد وقفات تدبرية لهذه الآية في: ${otherGroupsWithData.map((g) => g.shortTitle).join("، ")}.`
+          : `لم ترد وقفة تدبرية مدونة لهذه الآية الكريمة من سورة ${sName} في (${grpTitle}).`;
+
+      return `[${grpTitle}]\nالعنوان: توثيق مصادر التدبر\nالتدبر: ${notice}\nالقائل: مركز تدبر للدراسات والبحوث القرآنية\nالمصدر: ${grpTitle}`;
     }
+
     return "";
   }
 
   // 2. All groups combined (book_tadabbur or default)
-  const allEntries = allGroupsMap.get(key);
-  if (allEntries && allEntries.length > 0) {
-    return allEntries.map((e) => `[${e.groupTitle}]\n${e.rawText}`).join("\n\n---\n\n");
+  const formattedEntries: string[] = [];
+  for (const grp of TDABR_GROUPS) {
+    const groupData = lyadabbarooIndex[String(grp.num)]?.[key];
+    if (groupData && groupData.length > 0) {
+      for (const item of groupData) {
+        formattedEntries.push(formatIndexedEntry(grp.title, item));
+      }
+    }
+  }
+
+  if (formattedEntries.length > 0) {
+    return formattedEntries.join("\n\n---\n\n");
   }
 
   if (allowFallback) {
-    return `[التفسير والتدبر والعمل]\nالعنوان: توثيق مصادر التدبر\nالتدبر: لم يرد نص تدبري مسجل محلياً لهذه الآية الكريمة، يرجى الاتصال بالإنترنت لجلب وقفات كتاب «التفسير والتدبر والعمل».\nالقائل: مركز تدبر للدراسات والبحوث القرآنية\nالمصدر: كتاب «ليدبروا آياته»`;
+    return `[ليدبروا آياته]\nالعنوان: توثيق مصادر التدبر\nالتدبر: لم ترد وقفة تدبرية مدونة لهذه الآية الكريمة في كتب التدبر المتوفرة.\nالقائل: مركز تدبر للدراسات والبحوث القرآنية\nالمصدر: ليدبروا آياته`;
   }
 
   return "";
@@ -177,28 +194,42 @@ export function getOfflineTdabr(
 
 /**
  * Parses authentic "كتاب التفسير والتدبر والعمل" (tadabbur-wa-amal) page response
- * and extracts the authentic scholarly reflections matching this specific ayah.
+ * and strictly extracts ONLY reflections matching the exact target ayah.
+ * Never falls back to unrelated ayahs from the same page.
  */
 export function parseTadabburWaAmalForAyah(
   rawPageText: string,
-  _surahNumber: number,
+  surahNumber: number,
   ayahNumber: number,
   ayahText?: string
 ): string | null {
   if (!rawPageText || !rawPageText.trim()) return null;
+
+  // Reject missing or placeholder ayahText to guarantee we never mismatch against other ayahs on the page
+  if (!ayahText || !ayahText.trim() || ayahText.trim().startsWith("آية رقم")) {
+    return null;
+  }
+
+  const normAyah = normalizeForMatch(ayahText);
+  if (!normAyah || normAyah.length < 3) return null;
 
   const stopSectionMatch = rawPageText.match(
     /الوقفات التدبرية\s*([\s\S]*?)(?=\n\s*(?:التوجيهات|العمل بالآيات|معاني الكلمات)\s*(?:\n|$)|$)/
   );
   const stopSection = stopSectionMatch ? stopSectionMatch[1].trim() : rawPageText.trim();
 
-  // Split into numbered items: ١- ... , ٢- ... , etc.
+  // Split into numbered items: ١- ... , ٢- ... , etc. (including Arabic-Indic and Persian digits)
   const rawItems = stopSection
-    .split(/(?=(?:^|\n)\s*[٠-٩0-9]+\s*[-–—]\s*)/g)
+    .split(/(?=(?:^|\n)\s*[٠-٩۰-۹0-9]+\s*[-–—]\s*)/g)
     .map((s) => s.trim())
-    .filter((s) => /^[٠-٩0-9]+\s*[-–—]/.test(s));
+    .filter((s) => /^[٠-٩۰-۹0-9]+\s*[-–—]/.test(s));
 
   if (rawItems.length === 0) return null;
+
+  const mushafPage = getMushafPageForAyah(surahNumber, ayahNumber);
+  const bookSourceStrict = mushafPage
+    ? `التفسير والتدبر والعمل، ص ${toArabicDigitsStr(mushafPage)}`
+    : "التفسير والتدبر والعمل";
 
   interface ParsedStop {
     quote: string;
@@ -209,13 +240,12 @@ export function parseTadabburWaAmalForAyah(
     score: number;
   }
 
-  const normAyah = normalizeForMatch(ayahText || "");
-  const ayahWords = normAyah
-    .split(/\s+/)
-    .filter((w) => w.length >= 2 && !/^(من|في|على|الى|عن|ما|لا|ان|او|ثم|قد)$/.test(w));
+  const ayahWords = normAyah.split(/\s+/).filter(Boolean);
 
-  const parsedStops: ParsedStop[] = rawItems.map((item) => {
-    const cleanItem = item.replace(/^[٠-٩0-9]+\s*[-–—]\s*/, "").trim();
+  const directMatches: ParsedStop[] = [];
+
+  for (const item of rawItems) {
+    const cleanItem = item.replace(/^[٠-٩۰-۹0-9]+\s*[-–—]\s*/, "").trim();
 
     // Extract first ﴿...﴾ quote as the verse reference title
     const firstQuoteMatch = cleanItem.match(/^﴿([^﴾]+?)﴾\s*([\s\S]*)$/);
@@ -230,90 +260,84 @@ export function parseTadabburWaAmalForAyah(
       rest = rest.slice(0, qMatch.index).trim();
     }
 
-    // Extract scholarly citation [المؤلف: الجزء/الصفحة] at end of reflection
+    // Extract scholar citation [المؤلف: الجزء/الصفحة] -> place in القائل, keep المصدر as book title + page ONLY
     let author = "علماء التفسير والتدبر";
-    let source = "كتاب التفسير والتدبر والعمل";
     const citeMatch = rest.match(/\[([^\]]+)\]\s*[.،؛]?\s*$/);
     if (citeMatch) {
       const citeRaw = citeMatch[1].replace(/\.\s*$/, "").trim();
       rest = rest.slice(0, citeMatch.index).trim();
       const colonIdx = citeRaw.indexOf(":");
       if (colonIdx !== -1) {
-        author = citeRaw.slice(0, colonIdx).trim();
-        source = `التفسير والتدبر والعمل (${citeRaw})`;
+        const scholar = citeRaw.slice(0, colonIdx).trim();
+        const volRef = citeRaw.slice(colonIdx + 1).trim();
+        author = volRef ? `${scholar} (${volRef})` : scholar;
       } else {
         author = citeRaw;
-        source = `التفسير والتدبر والعمل (${citeRaw})`;
       }
     }
 
-    // Score relevance to target ayah
+    if (!quote || !rest) continue;
+
+    // Strict relevance verification against target ayah
+    const explicitNumsInQuote = [...quote.matchAll(/\(([٠-٩۰-۹0-9]+)\)/g)].map((m) =>
+      Number(arDigitsToWestern(m[1]))
+    );
+    const normQuote = normalizeForMatch(quote.replace(/\([٠-٩۰-۹0-9]+\)/g, " "));
+    if (!normQuote) continue;
+
+    const quoteWords = normQuote.split(/\s+/).filter(Boolean);
     let score = 0;
-    if (normAyah && quote) {
-      const normQuote = normalizeForMatch(quote.replace(/\([٠-٩0-9]+\)/g, " "));
-      if (normAyah.includes(normQuote) && normQuote.length >= 8) {
-        score += 100;
-      } else if (normQuote.includes(normAyah) && normAyah.length >= 8) {
-        score += 90;
-      } else if (ayahWords.length > 0) {
-        const quoteWords = normQuote.split(/\s+/);
-        let hits = 0;
-        for (const w of ayahWords) {
-          if (quoteWords.includes(w)) hits++;
-        }
-        // Boost if contiguous 2-word phrase from ayah appears in quote
-        for (let i = 0; i < ayahWords.length - 1; i++) {
-          if (normQuote.includes(`${ayahWords[i]} ${ayahWords[i + 1]}`)) {
-            hits += 2;
-          }
-        }
-        const ratio = hits / Math.max(ayahWords.length, 1);
-        if (hits >= 2 && ratio >= 0.35) {
-          score += Math.round(ratio * 60) + hits;
-        }
-      }
-      // Also check explicit verse number marker inside multi-ayah quotes e.g. "(٣)" ONLY if there was already text overlap
-      if (score > 0) {
-        const arabicDigits = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-        const arAyah = String(ayahNumber).replace(/\d/g, (d) => arabicDigits[Number(d)]);
-        if (quote.includes(`(${arAyah})`) || quote.includes(`(${ayahNumber})`)) {
-          score += 25;
-        }
+
+    if (normQuote.length >= 10 && normAyah.includes(normQuote)) {
+      score = 120 + normQuote.length;
+    } else if (normAyah.length >= 10 && normQuote.includes(normAyah)) {
+      score = 110 + normAyah.length;
+    } else if (ayahWords.length <= 3 && quoteWords.length <= 4 && normAyah === normQuote) {
+      score = 100;
+    } else {
+      const run = longestContiguousWordRun(ayahWords, quoteWords);
+      const minLen = Math.min(ayahWords.length, quoteWords.length);
+      if (run >= 3 && (run >= Math.ceil(minLen * 0.6) || run >= 4)) {
+        score = run * 25;
       }
     }
 
-    return {
-      quote,
-      body: rest,
-      question,
-      author,
-      source,
-      score,
-    };
-  });
+    // If quote lists explicit ayah markers (e.g. "(١٠٣)") and target ayah isn't among them, check whether it's an overlapping continuation or a different ayah
+    if (score > 0 && explicitNumsInQuote.length > 0 && !explicitNumsInQuote.includes(ayahNumber)) {
+      // Only keep if normAyah strictly contains normQuote or normQuote strictly contains normAyah (genuine multi-ayah span)
+      const isDirectSpan =
+        (normQuote.length >= 12 && normAyah.includes(normQuote)) ||
+        (normAyah.length >= 12 && normQuote.includes(normAyah));
+      if (!isDirectSpan) {
+        score = 0;
+      }
+    }
 
-  // Prefer ayah-specific matches; fallback to top page reflections if this specific ayah has no dedicated stop on the page
-  const directMatches = parsedStops
-    .filter((s) => s.score >= 20 && s.body)
-    .sort((a, b) => b.score - a.score);
+    if (score >= 75) {
+      if (explicitNumsInQuote.includes(ayahNumber)) {
+        score += 25;
+      }
+      directMatches.push({
+        quote,
+        body: rest,
+        question,
+        author,
+        source: bookSourceStrict,
+        score,
+      });
+    }
+  }
 
-  const selected =
-    directMatches.length > 0
-      ? directMatches
-      : parsedStops.filter((s) => s.body).slice(0, 3);
+  // NEVER fall back to unrelated ayahs from the same Mushaf page
+  if (directMatches.length === 0) return null;
 
-  if (selected.length === 0) return null;
+  directMatches.sort((a, b) => b.score - a.score);
 
-  const headerTag =
-    directMatches.length > 0
-      ? "التفسير والتدبر والعمل"
-      : "التفسير والتدبر والعمل (وقفات الصفحة)";
-
-  return selected
+  return directMatches
     .map((s) => {
-      const titleText = s.quote ? `﴿${s.quote}﴾` : "وقفة تدبرية";
+      const titleText = `﴿${s.quote}﴾`;
       const contentText = s.question ? `${s.body}\nالسؤال التدبري: ${s.question}` : s.body;
-      return `[${headerTag}]\nالعنوان: ${titleText}\nالتدبر: ${contentText}\nالقائل: ${s.author}\nالمصدر: ${s.source}`;
+      return `[التفسير والتدبر والعمل]\nالعنوان: ${titleText}\nالتدبر: ${contentText}\nالقائل: ${s.author}\nالمصدر: ${s.source}`;
     })
     .join("\n\n---\n\n");
 }
@@ -322,26 +346,7 @@ export function parseTadabburSections(rawText: string): TadabburSection[] {
   if (!rawText) return [];
 
   const rawTrimmed = rawText.trim();
-  let entries: string[] = [];
-
-  if (rawTrimmed.includes("---") || rawTrimmed.includes("===")) {
-    entries = rawTrimmed.split(/\n\s*---\s*\n|\n\s*===+\s*\n/g);
-  } else {
-    const surahMatches = rawTrimmed.match(/\[سورة\s+/g);
-    if (!surahMatches || surahMatches.length <= 1) {
-      entries = [rawTrimmed];
-    } else {
-      const rawBlocks = rawTrimmed.split(/(?=\[سورة\s+)/g);
-      if (rawBlocks.length > 1 && !rawBlocks[0].startsWith("[سورة")) {
-        const header = rawBlocks[0].trim();
-        const remaining = rawBlocks.slice(1);
-        remaining[0] = header + "\n" + remaining[0];
-        entries = remaining;
-      } else {
-        entries = rawBlocks;
-      }
-    }
-  }
+  const entries = rawTrimmed.split(/\n\s*---\s*\n|\n\s*===+\s*\n/g);
 
   const sections: TadabburSection[] = [];
 
@@ -352,7 +357,7 @@ export function parseTadabburSections(rawText: string): TadabburSection[] {
     let bookName = "";
     let groupNum = 0;
     const groupMatch = trimmed.match(
-      /\[(ليدبروا آياته\s*-\s*المجموعة\s*[^\]]+|المجموعة\s*[^\]]+|التفسير والتدبر والعمل[^\]]*)\]/
+      /^\[(ليدبروا آياته(?:\s*-\s*المجموعة\s*[^\]]+)?|المجموعة\s*[^\]]+|التفسير والتدبر والعمل[^\]]*)\]/m
     );
     if (groupMatch) {
       bookName = groupMatch[1].trim();
@@ -370,40 +375,25 @@ export function parseTadabburSections(rawText: string): TadabburSection[] {
 
     let content = contentMatch ? contentMatch[1].trim() : trimmed;
     content = content
-      .replace(/\[(?:ليدبروا آياته|المجموعة|التفسير والتدبر والعمل|سورة|وقفة|تنبيه)[^\]]*\]\s*/g, "")
-      .replace(/^العنوان:[^\n]+\n*/, "")
-      .replace(/^الآية:[^\n]+\n*/, "")
+      .replace(/^\[(?:ليدبروا آياته|المجموعة|التفسير والتدبر والعمل|تنبيه)[^\]]*\]\s*/gm, "")
+      .replace(/^العنوان:[^\n]+\n*/gm, "")
+      .replace(/^الآية:[^\n]+\n*/gm, "")
       .replace(/^القائل:[^\n]+\n*/gm, "")
       .replace(/^المصدر:[^\n]+\n*/gm, "")
       .trim();
 
     let author = authorExplicitMatch ? authorExplicitMatch[1].trim() : "";
-    let source = sourceExplicitMatch ? sourceExplicitMatch[1].trim() : bookName || "مركز تدبر";
-
-    if (!author) {
-      const parenMatch = content.match(/\(([^)]+)\)\s*$/);
-      if (parenMatch) {
-        const cite = parenMatch[1].trim();
-        content = content.slice(0, content.lastIndexOf(parenMatch[0])).trim();
-
-        if (cite.includes("-")) {
-          const parts = cite.split("-").map((p) => p.trim());
-          author = parts[0];
-          if (!sourceExplicitMatch) {
-            source = parts.slice(1).join(" - ");
-          }
-        } else {
-          author = cite;
-        }
-      }
-    }
+    let source = sourceExplicitMatch ? sourceExplicitMatch[1].trim() : bookName || "ليدبروا آياته";
 
     if (!author && trimmed.includes("مركز تدبر")) {
       author = "مركز تدبر للدراسات والبحوث القرآنية";
     }
+    if (!author) {
+      author = "مركز تدبر للدراسات والبحوث القرآنية";
+    }
 
     if (!source) {
-      source = bookName || "كتاب ليدبروا آياته";
+      source = bookName || "ليدبروا آياته";
     }
 
     sections.push({
@@ -411,7 +401,9 @@ export function parseTadabburSections(rawText: string): TadabburSection[] {
       content,
       author,
       source,
-      bookName: bookName || (groupNum ? `ليدبروا آياته - المجموعة ${groupNum}` : "كتاب التفسير والتدبر والعمل"),
+      bookName:
+        bookName ||
+        (groupNum ? `ليدبروا آياته - المجموعة ${groupNum}` : "التفسير والتدبر والعمل"),
       groupNum,
     });
   }
@@ -421,7 +413,8 @@ export function parseTadabburSections(rawText: string): TadabburSection[] {
       title: "وقفة تدبرية",
       content: rawTrimmed,
       author: "مركز تدبر للدراسات والبحوث القرآنية",
-      source: "كتاب ليدبروا آياته",
+      source: "ليدبروا آياته",
+      bookName: "ليدبروا آياته",
     });
   }
 
