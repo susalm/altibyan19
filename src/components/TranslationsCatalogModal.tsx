@@ -134,7 +134,7 @@ export default function TranslationsCatalogModal({
       <div 
         className={`w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl border-2 shadow-2xl overflow-hidden transition-all duration-300 ${
           theme === "emerald-velvet"
-            ? "bg-[#012519] border-[#c5a85c]/40 text-[#FAF8F5]"
+            ? "bg-[#F1FAF5] border-[#a7f3d0] text-[#0f172a]"
             : theme === "gold-velvet"
               ? "bg-[#FFFDF5] border-[#c5a85c]/40 text-[#011c14]"
               : theme === "navy-velvet"
@@ -148,7 +148,7 @@ export default function TranslationsCatalogModal({
         {/* Header */}
         <div className={`p-4 sm:p-5 flex items-center justify-between border-b ${
           theme === "emerald-velvet"
-            ? "bg-[#011a12] border-[#c5a85c]/30"
+            ? "bg-gradient-to-l from-[#064e3b] via-[#065f46] to-[#064e3b] border-[#047857]/60 text-white"
             : theme === "gold-velvet"
               ? "bg-[#FAF5E6] border-[#c5a85c]/30"
               : theme === "navy-velvet"
@@ -159,11 +159,13 @@ export default function TranslationsCatalogModal({
         }`}>
           <div className="flex items-center gap-2.5">
             <div className={`w-10 h-10 rounded-2xl flex items-center justify-center border shadow-xs ${
-              theme === "emerald-velvet" || theme === "gold-velvet"
-                ? "bg-[#c5a85c]/20 border-[#c5a85c]/40 text-[#c5a85c]"
-                : theme === "navy-velvet"
-                  ? "bg-[#3F63C6]/20 border-[#3F63C6]/40 text-[#3F63C6]"
-                  : "bg-emerald-500/20 border-emerald-500/40 text-emerald-600"
+              theme === "emerald-velvet"
+                ? "bg-white/15 border-white/25 text-white"
+                : theme === "gold-velvet"
+                  ? "bg-[#c5a85c]/20 border-[#c5a85c]/40 text-[#c5a85c]"
+                  : theme === "navy-velvet"
+                    ? "bg-[#3F63C6]/20 border-[#3F63C6]/40 text-[#3F63C6]"
+                    : "bg-emerald-500/20 border-emerald-500/40 text-emerald-600"
             }`}>
               <Globe size={22} />
             </div>
@@ -207,14 +209,18 @@ export default function TranslationsCatalogModal({
                 onClick={() => setSelectedLang(pl.abr)}
                 className={`py-1 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
                   isCurrent
-                    ? theme === "emerald-velvet" || theme === "gold-velvet"
-                      ? "bg-[#c5a85c] text-[#011c14] border-[#c5a85c] font-black scale-105"
-                      : theme === "navy-velvet"
-                        ? "bg-[#3F63C6] text-white border-[#3F63C6] font-black scale-105"
-                        : "bg-emerald-600 text-white border-emerald-600 font-black scale-105"
-                    : isDark
-                      ? "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700"
-                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
+                    ? theme === "emerald-velvet"
+                      ? "bg-[#047857] text-white border-[#047857] font-bold scale-105"
+                      : theme === "gold-velvet"
+                        ? "bg-[#c5a85c] text-[#011c14] border-[#c5a85c] font-black scale-105"
+                        : theme === "navy-velvet"
+                          ? "bg-[#3F63C6] text-white border-[#3F63C6] font-black scale-105"
+                          : "bg-emerald-600 text-white border-emerald-600 font-black scale-105"
+                    : theme === "emerald-velvet"
+                      ? "bg-white border-[#a7f3d0] text-[#065f46] hover:bg-[#ecfbf5]"
+                      : isDark
+                        ? "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700"
+                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
                 }`}
               >
                 {pl.arabicName} ({pl.name})
@@ -234,7 +240,7 @@ export default function TranslationsCatalogModal({
               placeholder="ابحث عن لغة (مثال: English, الفرنسية, Español, اردو)..."
               className={`w-full pr-10 pl-4 py-2 rounded-2xl text-xs sm:text-sm border transition-all focus:outline-none focus:ring-2 ${
                 theme === "emerald-velvet"
-                  ? "bg-[#011a12] border-[#c5a85c]/30 text-white placeholder-slate-400 focus:ring-[#c5a85c]/50"
+                  ? "bg-white border-[#a7f3d0] text-[#0f172a] placeholder-[#065f46]/45 focus:ring-[#059669]/30"
                   : theme === "gold-velvet"
                     ? "bg-[#FAF5E6] border-[#c5a85c]/30 text-amber-950 placeholder-amber-900/50 focus:ring-[#c5a85c]/50"
                     : theme === "navy-velvet"
@@ -272,11 +278,13 @@ export default function TranslationsCatalogModal({
                       onClick={() => setSelectedLang(lang.abr)}
                       className={`w-full text-right p-2 sm:p-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-between ${
                         isLangActive
-                          ? theme === "emerald-velvet" || theme === "gold-velvet"
-                            ? "bg-[#c5a85c] text-[#011c14] font-black shadow-xs"
-                            : theme === "navy-velvet"
-                              ? "bg-[#3F63C6] text-white font-black shadow-xs"
-                              : "bg-emerald-600 text-white font-black shadow-xs"
+                          ? theme === "emerald-velvet"
+                            ? "bg-[#059669] text-white font-bold shadow-xs"
+                            : theme === "gold-velvet"
+                              ? "bg-[#c5a85c] text-[#011c14] font-black shadow-xs"
+                              : theme === "navy-velvet"
+                                ? "bg-[#3F63C6] text-white font-black shadow-xs"
+                                : "bg-emerald-600 text-white font-black shadow-xs"
                           : isDark
                             ? "text-slate-300 hover:bg-slate-800"
                             : "text-slate-700 hover:bg-black/5"
@@ -325,14 +333,18 @@ export default function TranslationsCatalogModal({
                       onClick={() => handleSelectBook(book)}
                       className={`p-3.5 rounded-2xl border-2 transition-all duration-200 cursor-pointer flex flex-col gap-2 relative group hover:scale-[1.01] ${
                         active
-                          ? theme === "emerald-velvet" || theme === "gold-velvet"
-                            ? "bg-[#c5a85c]/20 border-[#c5a85c] text-current shadow-md ring-2 ring-[#c5a85c]/40"
-                            : theme === "navy-velvet"
-                              ? "bg-[#3F63C6]/15 border-[#3F63C6] text-current shadow-md ring-2 ring-[#3F63C6]/40"
-                              : "bg-emerald-500/15 border-emerald-500 text-current shadow-md ring-2 ring-emerald-500/40"
-                          : isDark
-                            ? "bg-slate-800/80 border-slate-700/80 hover:bg-slate-750"
-                            : "bg-white border-slate-200 hover:bg-slate-50"
+                          ? theme === "emerald-velvet"
+                            ? "bg-[#ecfbf5] border-[#059669] border-t-[3px] border-t-[#059669] text-[#0f172a] shadow-sm ring-2 ring-[#059669]/20"
+                            : theme === "gold-velvet"
+                              ? "bg-[#c5a85c]/20 border-[#c5a85c] text-current shadow-md ring-2 ring-[#c5a85c]/40"
+                              : theme === "navy-velvet"
+                                ? "bg-[#3F63C6]/15 border-[#3F63C6] text-current shadow-md ring-2 ring-[#3F63C6]/40"
+                                : "bg-emerald-500/15 border-emerald-500 text-current shadow-md ring-2 ring-emerald-500/40"
+                          : theme === "emerald-velvet"
+                            ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] hover:bg-[#fbfefd]"
+                            : isDark
+                              ? "bg-slate-800/80 border-slate-700/80 hover:bg-slate-750"
+                              : "bg-white border-slate-200 hover:bg-slate-50"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">

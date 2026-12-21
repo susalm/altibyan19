@@ -21,13 +21,13 @@ export const AppLogo: React.FC<AppLogoProps> = ({
   const getColors = () => {
     if (theme === "emerald-velvet") {
       return {
-        primary: "#34d399",
-        secondary: "#c5a85c",
+        primary: "#059669",
+        secondary: "#047857",
         accent: "#10b981",
-        bg: "#011a12",
+        bg: "#F1FAF5",
         bookCover: "#064e3b",
-        bookPages: "#FAF8F5",
-        gold: "#c5a85c",
+        bookPages: "#ffffff",
+        gold: "#059669",
       };
     }
     if (theme === "navy-velvet") {

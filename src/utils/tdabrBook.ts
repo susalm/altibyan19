@@ -193,7 +193,7 @@ export function getOfflineTdabr(
 }
 
 /**
- * Parses authentic "كتاب التفسير والتدبر والعمل" (tadabbur-wa-amal) page response
+ * Parses authentic "كتاب القرآن تدبر وعمل" (tadabbur-wa-amal) page response
  * and strictly extracts ONLY reflections matching the exact target ayah.
  * Never falls back to unrelated ayahs from the same page.
  */
@@ -228,8 +228,8 @@ export function parseTadabburWaAmalForAyah(
 
   const mushafPage = getMushafPageForAyah(surahNumber, ayahNumber);
   const bookSourceStrict = mushafPage
-    ? `التفسير والتدبر والعمل، ص ${toArabicDigitsStr(mushafPage)}`
-    : "التفسير والتدبر والعمل";
+    ? `القرآن تدبر وعمل، ص ${toArabicDigitsStr(mushafPage)}`
+    : "القرآن تدبر وعمل";
 
   interface ParsedStop {
     quote: string;
@@ -337,7 +337,7 @@ export function parseTadabburWaAmalForAyah(
     .map((s) => {
       const titleText = `﴿${s.quote}﴾`;
       const contentText = s.question ? `${s.body}\nالسؤال التدبري: ${s.question}` : s.body;
-      return `[التفسير والتدبر والعمل]\nالعنوان: ${titleText}\nالتدبر: ${contentText}\nالقائل: ${s.author}\nالمصدر: ${s.source}`;
+      return `[القرآن تدبر وعمل]\nالعنوان: ${titleText}\nالتدبر: ${contentText}\nالقائل: ${s.author}\nالمصدر: ${s.source}`;
     })
     .join("\n\n---\n\n");
 }
@@ -357,10 +357,10 @@ export function parseTadabburSections(rawText: string): TadabburSection[] {
     let bookName = "";
     let groupNum = 0;
     const groupMatch = trimmed.match(
-      /^\[(ليدبروا آياته(?:\s*-\s*المجموعة\s*[^\]]+)?|المجموعة\s*[^\]]+|التفسير والتدبر والعمل[^\]]*)\]/m
+      /^\[(ليدبروا آياته(?:\s*-\s*المجموعة\s*[^\]]+)?|المجموعة\s*[^\]]+|(?:القرآن تدبر وعمل|التفسير والتدبر والعمل)[^\]]*)\]/m
     );
     if (groupMatch) {
-      bookName = groupMatch[1].trim();
+      bookName = groupMatch[1].trim().replace(/التفسير والتدبر والعمل/g, "القرآن تدبر وعمل");
       if (bookName.includes("الأولى") || bookName.includes("١") || bookName.includes("1")) groupNum = 1;
       else if (bookName.includes("الثانية") || bookName.includes("٢") || bookName.includes("2")) groupNum = 2;
       else if (bookName.includes("الثالثة") || bookName.includes("٣") || bookName.includes("3")) groupNum = 3;
@@ -375,7 +375,7 @@ export function parseTadabburSections(rawText: string): TadabburSection[] {
 
     let content = contentMatch ? contentMatch[1].trim() : trimmed;
     content = content
-      .replace(/^\[(?:ليدبروا آياته|المجموعة|التفسير والتدبر والعمل|تنبيه)[^\]]*\]\s*/gm, "")
+      .replace(/^\[(?:ليدبروا آياته|المجموعة|القرآن تدبر وعمل|التفسير والتدبر والعمل|تنبيه)[^\]]*\]\s*/gm, "")
       .replace(/^العنوان:[^\n]+\n*/gm, "")
       .replace(/^الآية:[^\n]+\n*/gm, "")
       .replace(/^القائل:[^\n]+\n*/gm, "")
@@ -383,7 +383,9 @@ export function parseTadabburSections(rawText: string): TadabburSection[] {
       .trim();
 
     let author = authorExplicitMatch ? authorExplicitMatch[1].trim() : "";
-    let source = sourceExplicitMatch ? sourceExplicitMatch[1].trim() : bookName || "ليدبروا آياته";
+    let source = sourceExplicitMatch
+      ? sourceExplicitMatch[1].trim().replace(/التفسير والتدبر والعمل/g, "القرآن تدبر وعمل")
+      : bookName || "ليدبروا آياته";
 
     if (!author && trimmed.includes("مركز تدبر")) {
       author = "مركز تدبر للدراسات والبحوث القرآنية";
@@ -403,7 +405,7 @@ export function parseTadabburSections(rawText: string): TadabburSection[] {
       source,
       bookName:
         bookName ||
-        (groupNum ? `ليدبروا آياته - المجموعة ${groupNum}` : "التفسير والتدبر والعمل"),
+        (groupNum ? `ليدبروا آياته - المجموعة ${groupNum}` : "القرآن تدبر وعمل"),
       groupNum,
     });
   }

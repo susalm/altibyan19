@@ -164,7 +164,9 @@ function renderHighlightedVerse(text: string, rawQuery: string, isDarkOrVelvet: 
   if (queryTokens.length === 0) return text;
 
   const highlightClass =
-    theme === "emerald-velvet" || theme === "gold-velvet"
+    theme === "emerald-velvet"
+      ? "bg-[#d1fae5] text-[#065f46] px-1 rounded-sm font-bold"
+      : theme === "gold-velvet"
       ? "bg-[#c5a85c]/25 text-[#c5a85c] px-1 rounded-sm font-bold"
       : theme === "navy-velvet"
       ? "bg-[#3F63C6]/15 text-[#3F63C6] px-1 rounded-sm font-bold"
@@ -424,7 +426,9 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
   const primaryBg =
     theme === "navy-velvet"
       ? "bg-[#3F63C6] hover:bg-[#3452a8]"
-      : theme === "gold-velvet" || theme === "emerald-velvet"
+      : theme === "emerald-velvet"
+      ? "bg-[#059669] hover:bg-[#047857] text-white"
+      : theme === "gold-velvet"
       ? "bg-[#c5a85c] hover:bg-[#b3954a] text-[#011c14]"
       : "bg-emerald-600 hover:bg-emerald-700";
 
@@ -434,12 +438,12 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
       : theme === "gold-velvet"
       ? "text-[#8c6b23]"
       : theme === "emerald-velvet"
-      ? "text-[#c5a85c]"
+      ? "text-[#065f46]"
       : "text-emerald-600 dark:text-emerald-400";
 
   const containerSurface =
     theme === "emerald-velvet"
-      ? "bg-[#011a12] text-[#FAF8F5]"
+      ? "bg-[#F1FAF5] text-[#0f172a]"
       : theme === "gold-velvet"
       ? "bg-[#FFFDF5] text-[#011c14]"
       : theme === "navy-velvet"
@@ -450,7 +454,7 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
 
   const headerSurface =
     theme === "emerald-velvet"
-      ? "bg-[#012519] border-[#c5a85c]/25"
+      ? "bg-[#ecfbf5] border-[#a7f3d0] text-[#065f46]"
       : theme === "gold-velvet"
       ? "bg-[#FAF5E6] border-[#c5a85c]/25"
       : theme === "navy-velvet"
@@ -461,7 +465,7 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
 
   const inputClass =
     theme === "emerald-velvet"
-      ? "bg-[#01140e] border-[#c5a85c]/30 text-[#FAF8F5] placeholder-[#c5a85c]/50 focus:ring-[#c5a85c]"
+      ? "bg-white border-[#a7f3d0] text-[#0f172a] placeholder-[#065f46]/45 focus:ring-[#059669]"
       : theme === "gold-velvet"
       ? "bg-[#FAF5E6] border-[#c5a85c]/35 text-[#011c14] placeholder-[#8c6b23]/55 focus:ring-[#c5a85c]"
       : theme === "navy-velvet"
@@ -472,7 +476,7 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
 
   const cardSurface =
     theme === "emerald-velvet"
-      ? "border-[#c5a85c]/25 bg-[#012519]/60 hover:bg-[#012d1e] hover:border-[#c5a85c]/50"
+      ? "border-[#a7f3d0] border-t-[3px] border-t-[#059669] bg-white hover:bg-[#fbfefd] hover:border-[#059669] text-[#0f172a] shadow-xs"
       : theme === "gold-velvet"
       ? "border-[#c5a85c]/30 bg-[#FAF5E6]/60 hover:bg-[#FAF5E6] hover:border-[#c5a85c]"
       : theme === "navy-velvet"
@@ -515,7 +519,9 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
 
       {/* Search Input Bar */}
       <div className={`p-3 border-b ${
-        theme === "emerald-velvet" || theme === "gold-velvet"
+        theme === "emerald-velvet"
+          ? "border-[#a7f3d0] bg-white"
+          : theme === "gold-velvet"
           ? "border-[#c5a85c]/20"
           : isDark
           ? "border-slate-800"
@@ -594,7 +600,7 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className={`px-2 py-0.5 rounded-md shadow-xs border ${
                   theme === "emerald-velvet"
-                    ? "bg-[#011a12] border-[#c5a85c]/30"
+                    ? "bg-[#ecfbf5] border-[#a7f3d0]"
                     : theme === "gold-velvet"
                     ? "bg-white border-[#c5a85c]/30"
                     : isDark
@@ -608,7 +614,7 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
                 </span>
               </div>
               <p className="text-sm font-amiri leading-relaxed transition-colors">
-                {renderHighlightedVerse(res.text, query, isDark || theme === "emerald-velvet", theme)}
+                {renderHighlightedVerse(res.text, query, isDark, theme)}
               </p>
             </button>
           ))
@@ -628,7 +634,7 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
                 onClick={() => setQuery("الله نور السماوات")}
                 className={`p-2 rounded-lg text-xs transition-colors cursor-pointer ${
                   theme === "emerald-velvet"
-                    ? "bg-[#012519] hover:bg-[#012d1e] border border-[#c5a85c]/25"
+                    ? "bg-white hover:bg-[#ecfbf5] border border-[#a7f3d0] text-[#065f46]"
                     : theme === "gold-velvet"
                     ? "bg-[#FAF5E6] hover:bg-[#f2e8cc] border border-[#c5a85c]/25"
                     : isDark
@@ -643,7 +649,7 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
                 onClick={() => setQuery("الله لا إله إلا هو الحي القيوم")}
                 className={`p-2 rounded-lg text-xs transition-colors cursor-pointer ${
                   theme === "emerald-velvet"
-                    ? "bg-[#012519] hover:bg-[#012d1e] border border-[#c5a85c]/25"
+                    ? "bg-white hover:bg-[#ecfbf5] border border-[#a7f3d0] text-[#065f46]"
                     : theme === "gold-velvet"
                     ? "bg-[#FAF5E6] hover:bg-[#f2e8cc] border border-[#c5a85c]/25"
                     : isDark
@@ -658,7 +664,7 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
                 onClick={() => setQuery("فإن مع العسر يسرا")}
                 className={`p-2 rounded-lg text-xs transition-colors cursor-pointer ${
                   theme === "emerald-velvet"
-                    ? "bg-[#012519] hover:bg-[#012d1e] border border-[#c5a85c]/25"
+                    ? "bg-white hover:bg-[#ecfbf5] border border-[#a7f3d0] text-[#065f46]"
                     : theme === "gold-velvet"
                     ? "bg-[#FAF5E6] hover:bg-[#f2e8cc] border border-[#c5a85c]/25"
                     : isDark
@@ -673,7 +679,7 @@ export const QuranWordSearchModal: React.FC<QuranWordSearchModalProps> = ({
                 onClick={() => setQuery("ألا بذكر الله تطمئن القلوب")}
                 className={`p-2 rounded-lg text-xs transition-colors cursor-pointer ${
                   theme === "emerald-velvet"
-                    ? "bg-[#012519] hover:bg-[#012d1e] border border-[#c5a85c]/25"
+                    ? "bg-white hover:bg-[#ecfbf5] border border-[#a7f3d0] text-[#065f46]"
                     : theme === "gold-velvet"
                     ? "bg-[#FAF5E6] hover:bg-[#f2e8cc] border border-[#c5a85c]/25"
                     : isDark

@@ -819,6 +819,9 @@ body {
   /* Extra bottom padding to stay clearly elevated above on-screen system navigation buttons (Back/Home/Recents) */
   padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important;
   box-sizing: content-box !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  contain: layout style;
 }
 
 @media (min-width: 768px) {
@@ -829,6 +832,9 @@ body {
 
 #floating-recitation-bar {
   padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  contain: layout style;
 }
 
 #mushaf-svg-footer-frame {

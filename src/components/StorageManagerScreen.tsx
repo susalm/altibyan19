@@ -800,7 +800,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
   const isEmerald = theme === "emerald-velvet";
 
   const cardContainerBg = isEmerald
-    ? "bg-[#011c14] border-[#10b981]/25 text-[#FAF8F5]"
+    ? "bg-white border-[#a7f3d0] text-[#0f172a]"
     : isGold
       ? "bg-[#FAF8F5] border-[#c5a85c]/30 text-[#011c14]"
       : isNavy
@@ -810,7 +810,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
           : "bg-white border-slate-200/90 text-slate-900";
 
   const sectionHeaderBg = isEmerald
-    ? "bg-[#012519] border-[#10b981]/30 text-[#34d399]"
+    ? "bg-[#ecfbf5] border-[#a7f3d0] text-[#065f46]"
     : isGold
       ? "bg-[#FAF5E6] border-[#c5a85c]/35 text-[#011c14]"
       : isNavy
@@ -825,14 +825,14 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
       {/* Top Banner: Info notice + Download All Button */}
       <div className={`p-4 sm:p-5 rounded-2xl border shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 ${
         isGold ? "bg-[#FAF7EF] border-[#EAD2A8] text-[#1c1811]" :
-        isEmerald ? "bg-[#012218] border-[#10b981]/30 text-[#FAF8F5]" :
+        isEmerald ? "bg-[#ecfbf5] border-[#a7f3d0] text-[#065f46]" :
         isNavy ? "bg-[#F0F5FF] border-[#3F63C6]/20 text-[#1c2e5c]" :
         isDark ? "bg-slate-900 border-slate-800 text-slate-100" :
         "bg-emerald-50/80 border-emerald-100 text-emerald-950"
       }`}>
         <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold opacity-90">
           <span className={`text-base ${
-            isEmerald ? "text-[#34d399]" :
+            isEmerald ? "text-[#059669]" :
             isNavy ? "text-[#3F63C6]" :
             isGold ? "text-[#c5a85c]" :
             "text-emerald-600 dark:text-emerald-400"
@@ -843,7 +843,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
         <button
           onClick={() => handleDownloadCategoryAll("all")}
           className={`w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow-xs ${
-            isEmerald ? "bg-[#34d399] text-[#011c14] hover:bg-[#34d399]/90" :
+            isEmerald ? "bg-[#059669] text-white hover:bg-[#047857]" :
             isNavy ? "bg-[#3F63C6] text-white hover:bg-[#3554aa]" :
             isGold ? "bg-[#c5a85c] hover:bg-[#b89a4e] text-[#1c1811]" :
             "bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -863,7 +863,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="ابحث عن اسم الكتاب أو المفسر..."
           className={`w-full pr-11 pl-10 py-3 rounded-2xl text-xs sm:text-sm font-semibold border outline-none transition shadow-2xs ${
-            isEmerald ? "bg-[#011a12] border-[#10b981]/30 text-white placeholder-[#34d399]/50 focus:border-[#34d399]" :
+            isEmerald ? "bg-white border-[#a7f3d0] text-[#0f172a] placeholder-[#065f46]/45 focus:border-[#059669]" :
             isNavy ? "bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-[#3F63C6]" :
             isGold ? "bg-[#FAF8F5] border-[#EAD2A8] text-[#1c1811] placeholder-[#c5a85c]/60 focus:border-[#c5a85c]" :
             isDark ? "bg-slate-900 border-slate-800 text-white placeholder-slate-500 focus:border-emerald-500" :
@@ -902,8 +902,8 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
               }}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer border ${
                 isActive
-                  ? (isEmerald ? "bg-[#34d399] text-[#011c14] border-[#34d399]" : isNavy ? "bg-[#3F63C6] text-white border-[#3F63C6]" : isGold ? "bg-[#c5a85c] text-[#1c1811] border-[#c5a85c] shadow-xs" : "bg-emerald-600 text-white border-emerald-600 shadow-xs")
-                  : (isEmerald ? "bg-[#011a12] border-[#10b981]/20 text-[#34d399]/80 hover:bg-[#10b981]/10" : isNavy ? "bg-white border-slate-200 text-slate-700 hover:bg-slate-50" : isGold ? "bg-white border-[#EAD2A8]/70 text-[#1c1811]/80 hover:bg-[#FAF8F5]" : isDark ? "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700" : "bg-white border-slate-200 text-slate-700 hover:bg-emerald-50/50")
+                  ? (isEmerald ? "bg-[#047857] text-white border-[#047857] shadow-xs" : isNavy ? "bg-[#3F63C6] text-white border-[#3F63C6]" : isGold ? "bg-[#c5a85c] text-[#1c1811] border-[#c5a85c] shadow-xs" : "bg-emerald-600 text-white border-emerald-600 shadow-xs")
+                  : (isEmerald ? "bg-white border-[#a7f3d0] text-[#065f46] hover:bg-[#ecfbf5]" : isNavy ? "bg-white border-slate-200 text-slate-700 hover:bg-slate-50" : isGold ? "bg-white border-[#EAD2A8]/70 text-[#1c1811]/80 hover:bg-[#FAF8F5]" : isDark ? "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700" : "bg-white border-slate-200 text-slate-700 hover:bg-emerald-50/50")
               }`}
             >
               {tab.label}
@@ -915,7 +915,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
       {/* Section Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 pb-1 border-b border-black/5 dark:border-white/5">
         <h3 className={`font-extrabold text-sm sm:text-base flex items-center gap-2 ${
-          isEmerald ? "text-white" :
+          isEmerald ? "text-[#065f46]" :
           isGold ? "text-[#1c1811]" :
           isNavy ? "text-[#1b3168]" :
           isDark ? "text-slate-100" :
@@ -928,7 +928,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
         </h3>
 
         <p className={`text-xs font-medium ${
-          isEmerald ? "text-[#34d399]" :
+          isEmerald ? "text-[#059669]" :
           isGold ? "text-[#c5a85c]" :
           isNavy ? "text-[#3F63C6]" :
           "text-emerald-600 dark:text-emerald-400"
@@ -945,7 +945,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
               key={item.id}
               className={`p-4 sm:p-5 rounded-2xl border transition-all flex items-center justify-between gap-4 ${
                 isEmerald 
-                  ? "bg-[#011c14] border-[#10b981]/25 text-white" 
+                  ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] text-[#0f172a] shadow-2xs hover:border-[#059669]/60" 
                   : isNavy
                     ? "bg-white border-slate-200 text-slate-900"
                     : isGold
@@ -967,7 +967,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
                 {item.isDownloading && (
                   <div className="mt-2.5 w-full max-w-xs flex flex-col gap-1">
                     <div className={`flex items-center justify-between text-xs font-mono font-bold ${
-                      isEmerald ? "text-[#34d399]" :
+                      isEmerald ? "text-[#059669]" :
                       isNavy ? "text-[#3F63C6]" :
                       isGold ? "text-[#c5a85c]" :
                       "text-emerald-600 dark:text-emerald-400"
@@ -978,7 +978,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
                     <div className="w-full h-1.5 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden">
                       <div 
                         className={`h-full transition-all duration-200 ${
-                          isEmerald ? "bg-[#34d399]" :
+                          isEmerald ? "bg-[#059669]" :
                           isNavy ? "bg-[#3F63C6]" :
                           isGold ? "bg-[#c5a85c]" :
                           "bg-emerald-500"
@@ -1001,7 +1001,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
                 {/* Round Button */}
                 {item.isDownloading ? (
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center animate-spin ${
-                    isEmerald ? "bg-[#34d399]/20 text-[#34d399]" :
+                    isEmerald ? "bg-[#059669]/15 text-[#059669]" :
                     isNavy ? "bg-[#3F63C6]/20 text-[#3F63C6]" :
                     isGold ? "bg-[#c5a85c]/20 text-[#c5a85c]" :
                     "bg-emerald-500/20 text-emerald-600"
@@ -1020,7 +1020,7 @@ export default function StorageManagerScreen({ isDark, theme = "light", onClose 
                   <button
                     onClick={() => handleDownloadItem(item.id)}
                     className={`w-10 h-10 rounded-full font-black flex items-center justify-center transition cursor-pointer shadow-2xs active:scale-95 ${
-                      isEmerald ? "bg-[#34d399] hover:bg-[#2cb885] text-[#011c14]" :
+                      isEmerald ? "bg-[#059669] hover:bg-[#047857] text-white" :
                       isNavy ? "bg-[#3F63C6] hover:bg-[#3352ab] text-white" :
                       isGold ? "bg-[#c5a85c] hover:bg-[#b89a4e] text-[#1c1811]" :
                       "bg-emerald-600 hover:bg-emerald-700 text-white"

@@ -405,13 +405,13 @@ export default function RecitationScreen({
       {/* Title Header & Subtab Switcher */}
       <div id="recitation-header" className={`flex flex-col sm:flex-row sm:items-center justify-between border-b pb-4 gap-3 ${
         theme === "emerald-velvet"
-          ? "border-[#c5a85c]/30"
+          ? "border-[#a7f3d0]"
           : isDark ? "border-emerald-500/25" : "border-slate-100"
       }`}>
         <div className="flex items-center gap-3">
           <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
             theme === "emerald-velvet"
-              ? "bg-[#c5a85c]/15 text-[#c5a85c]"
+              ? "bg-[#ecfbf5] text-[#059669] border border-[#a7f3d0]"
               : theme === "navy-velvet"
                 ? "bg-[#3F63C6]/10 text-[#3F63C6]"
                 : theme === "gold-velvet"
@@ -421,13 +421,15 @@ export default function RecitationScreen({
                     : "bg-emerald-500/10 text-emerald-500"
           }`}>
             <Headphones size={22} className={
-              theme === "navy-velvet"
-                ? "text-[#3F63C6]"
-                : theme === "gold-velvet" || theme === "emerald-velvet"
-                  ? "text-[#c5a85c]"
-                  : isDark
-                    ? "text-emerald-400"
-                    : "text-emerald-500"
+              theme === "emerald-velvet"
+                ? "text-[#059669]"
+                : theme === "navy-velvet"
+                  ? "text-[#3F63C6]"
+                  : theme === "gold-velvet"
+                    ? "text-[#c5a85c]"
+                    : isDark
+                      ? "text-emerald-400"
+                      : "text-emerald-500"
             } />
           </div>
         </div>
@@ -435,7 +437,7 @@ export default function RecitationScreen({
         {/* Subtabs Switcher */}
         <div className={`flex items-center gap-1 p-1 rounded-xl border self-start sm:self-auto ${
           theme === "emerald-velvet"
-            ? "bg-[#012519] border-[#c5a85c]/30"
+            ? "bg-white border-[#a7f3d0]"
             : theme === "navy-velvet"
               ? "bg-slate-100 border-slate-200"
               : theme === "gold-velvet"
@@ -448,14 +450,16 @@ export default function RecitationScreen({
             onClick={() => setActiveSubTab("controls")}
             className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeSubTab === "controls"
-                ? theme === "navy-velvet"
-                  ? "bg-[#3F63C6] text-white shadow-sm"
-                  : theme === "gold-velvet" || theme === "emerald-velvet"
-                    ? "bg-[#c5a85c] text-[#011a12] shadow-sm"
-                    : isDark
-                      ? "bg-emerald-500 text-[#011a12] shadow-sm font-black"
-                      : "bg-emerald-600 text-white shadow-sm"
-                : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-600 hover:text-slate-900"
+                ? theme === "emerald-velvet"
+                  ? "bg-[#047857] text-white shadow-sm"
+                  : theme === "navy-velvet"
+                    ? "bg-[#3F63C6] text-white shadow-sm"
+                    : theme === "gold-velvet"
+                      ? "bg-[#c5a85c] text-[#011a12] shadow-sm"
+                      : isDark
+                        ? "bg-emerald-500 text-[#011a12] shadow-sm font-black"
+                        : "bg-emerald-600 text-white shadow-sm"
+                : theme === "emerald-velvet" ? "text-[#065f46] hover:bg-[#ecfbf5]" : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <Repeat size={14} />
@@ -468,14 +472,16 @@ export default function RecitationScreen({
             onClick={() => setActiveSubTab("reciters")}
             className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeSubTab === "reciters"
-                ? theme === "navy-velvet"
-                  ? "bg-[#3F63C6] text-white shadow-sm"
-                  : theme === "gold-velvet" || theme === "emerald-velvet"
-                    ? "bg-[#c5a85c] text-[#011a12] shadow-sm"
-                    : isDark
-                      ? "bg-emerald-500 text-[#011a12] shadow-sm font-black"
-                      : "bg-emerald-600 text-white shadow-sm"
-                : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-600 hover:text-slate-900"
+                ? theme === "emerald-velvet"
+                  ? "bg-[#047857] text-white shadow-sm"
+                  : theme === "navy-velvet"
+                    ? "bg-[#3F63C6] text-white shadow-sm"
+                    : theme === "gold-velvet"
+                      ? "bg-[#c5a85c] text-[#011a12] shadow-sm"
+                      : isDark
+                        ? "bg-emerald-500 text-[#011a12] shadow-sm font-black"
+                        : "bg-emerald-600 text-white shadow-sm"
+                : theme === "emerald-velvet" ? "text-[#065f46] hover:bg-[#ecfbf5]" : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <Users size={14} />
@@ -488,14 +494,16 @@ export default function RecitationScreen({
             onClick={() => setActiveSubTab("downloads")}
             className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeSubTab === "downloads"
-                ? theme === "navy-velvet"
-                  ? "bg-[#3F63C6] text-white shadow-sm"
-                  : theme === "gold-velvet" || theme === "emerald-velvet"
-                    ? "bg-[#c5a85c] text-[#011a12] shadow-sm"
-                    : isDark
-                      ? "bg-emerald-500 text-[#011a12] shadow-sm font-black"
-                      : "bg-emerald-600 text-white shadow-sm"
-                : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-600 hover:text-slate-900"
+                ? theme === "emerald-velvet"
+                  ? "bg-[#047857] text-white shadow-sm"
+                  : theme === "navy-velvet"
+                    ? "bg-[#3F63C6] text-white shadow-sm"
+                    : theme === "gold-velvet"
+                      ? "bg-[#c5a85c] text-[#011a12] shadow-sm"
+                      : isDark
+                        ? "bg-emerald-500 text-[#011a12] shadow-sm font-black"
+                        : "bg-emerald-600 text-white shadow-sm"
+                : theme === "emerald-velvet" ? "text-[#065f46] hover:bg-[#ecfbf5]" : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <Download size={14} />
@@ -511,7 +519,7 @@ export default function RecitationScreen({
           {/* Synced Audio Console Status */}
           <div className={`p-4 rounded-2xl border transition-all ${
             theme === "emerald-velvet"
-              ? "bg-[#011a12] border-[#c5a85c]/30 text-[#FAF8F5]"
+              ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] text-[#0f172a] shadow-xs"
               : theme === "navy-velvet"
                 ? "bg-slate-50 border-slate-200 text-slate-800"
                 : theme === "gold-velvet"
@@ -527,12 +535,12 @@ export default function RecitationScreen({
                   id="recitation-play-avatar-btn"
                   onClick={() => playback?.handleTogglePlay?.()}
                   className={`relative h-11 w-11 sm:h-12 sm:w-12 rounded-full flex items-center justify-center text-white shrink-0 shadow cursor-pointer transition-all hover:scale-105 active:scale-95 ${
-                    theme === "navy-velvet" ? "bg-[#3F63C6]" : (theme === "gold-velvet" || theme === "emerald-velvet") ? "bg-[#c5a85c] text-[#011a12]" : isDark ? "bg-emerald-500 text-[#011a12]" : "bg-emerald-600"
+                    theme === "emerald-velvet" ? "bg-[#059669] text-white" : theme === "navy-velvet" ? "bg-[#3F63C6]" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011a12]" : isDark ? "bg-emerald-500 text-[#011a12]" : "bg-emerald-600"
                   }`}
                   title={playback?.isPlaying ? "إيقاف مؤقت للتلاوة" : "بدء التلاوة"}
                 >
                   {playback?.isPlaying ? (
-                    <Pause size={20} className={theme === "gold-velvet" || theme === "emerald-velvet" || isDark ? "text-[#011a12]" : "text-white"} />
+                    <Pause size={20} className={theme === "emerald-velvet" ? "text-white" : theme === "gold-velvet" || isDark ? "text-[#011a12]" : "text-white"} />
                   ) : (
                     <Volume2 size={20} className={isDark ? "text-[#011a12]" : "text-white/90"} />
                   )}
@@ -546,10 +554,10 @@ export default function RecitationScreen({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h3 className="text-xs sm:text-sm font-black truncate">
-                      <span className={theme === "emerald-velvet" ? "text-[#FAF8F5]/80" : isDark ? "text-slate-300" : "text-slate-600"}>القارئ: </span>
+                      <span className={theme === "emerald-velvet" ? "text-[#065f46]/80" : isDark ? "text-slate-300" : "text-slate-600"}>القارئ: </span>
                       <span className={`font-black ${
                         theme === "emerald-velvet"
-                          ? "text-[#e6ca7d]"
+                          ? "text-[#065f46]"
                           : theme === "gold-velvet"
                             ? "text-[#b48c36]"
                             : theme === "navy-velvet"
@@ -564,7 +572,7 @@ export default function RecitationScreen({
                   </div>
                   <p className={`text-xs sm:text-sm ${
                     theme === "emerald-velvet"
-                      ? "text-[#c5a85c]/70"
+                      ? "text-[#059669]"
                       : isDark
                         ? "text-emerald-400/80"
                         : "text-slate-500"
@@ -585,7 +593,7 @@ export default function RecitationScreen({
                   onClick={() => playback?.handleTogglePlay?.()}
                   className={`w-10 h-10 rounded-xl flex items-center justify-center font-black cursor-pointer transition-all shadow-md active:scale-95 hover:shadow-lg ${
                     theme === "emerald-velvet"
-                      ? "bg-[#c5a85c] text-[#011a12] hover:bg-[#c5a85c]/90 ring-2 ring-[#c5a85c]/30"
+                      ? "bg-[#059669] text-white hover:bg-[#047857] ring-2 ring-[#059669]/25"
                       : theme === "navy-velvet"
                         ? "bg-[#3F63C6] text-white hover:bg-[#3F63C6]/90 ring-2 ring-[#3F63C6]/30"
                         : theme === "gold-velvet"
@@ -611,12 +619,12 @@ export default function RecitationScreen({
               <div className="mt-3 pt-3 border-t border-dashed border-slate-200/50 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 justify-center">
                 <span className="flex items-center gap-1">
                   <Repeat size={11} className="text-emerald-400 animate-spin-slow" />
-                  تكرار الآية الحالية: <strong className={theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-600"}><span className="font-amiri text-xs font-bold">{toArabicNumerals(playback?.currentAyahPlayCount || 1)}</span> / <span className="font-amiri text-xs font-bold">{toArabicNumerals(playback?.ayahRepeatMax || 1)}</span></strong>
+                  تكرار الآية الحالية: <strong className={theme === "emerald-velvet" ? "text-[#059669]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-600"}><span className="font-amiri text-xs font-bold">{toArabicNumerals(playback?.currentAyahPlayCount || 1)}</span> / <span className="font-amiri text-xs font-bold">{toArabicNumerals(playback?.ayahRepeatMax || 1)}</span></strong>
                 </span>
                 {playback?.recitationMode === "range" && (
                   <span className="flex items-center gap-1">
                     <InfinityIcon size={11} className="text-blue-500" />
-                    تكرار المقطع بالكامل: <strong className={theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-600"}><span className="font-amiri text-xs font-bold">{toArabicNumerals(playback?.currentRangePlayCount || 1)}</span> / {(playback?.rangeRepeatMax || 1) >= 1000 ? "∞" : <span className="font-amiri text-xs font-bold">{toArabicNumerals(playback?.rangeRepeatMax || 1)}</span>}</strong>
+                    تكرار المقطع بالكامل: <strong className={theme === "emerald-velvet" ? "text-[#059669]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-600"}><span className="font-amiri text-xs font-bold">{toArabicNumerals(playback?.currentRangePlayCount || 1)}</span> / {(playback?.rangeRepeatMax || 1) >= 1000 ? "∞" : <span className="font-amiri text-xs font-bold">{toArabicNumerals(playback?.rangeRepeatMax || 1)}</span>}</strong>
                   </span>
                 )}
               </div>
@@ -626,7 +634,7 @@ export default function RecitationScreen({
           {/* Quick Settings Section */}
           <div className={`p-4 rounded-2xl border space-y-4 ${
             theme === "emerald-velvet"
-              ? "bg-[#011a12] border-[#c5a85c]/25 text-[#FAF8F5]"
+              ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] text-[#0f172a] shadow-xs"
               : theme === "navy-velvet"
                 ? "bg-white border-slate-200 text-slate-800"
                 : theme === "gold-velvet"
@@ -667,9 +675,11 @@ export default function RecitationScreen({
                     type="button"
                     onClick={() => setActiveSubTab("reciters")}
                     className={`text-xs font-bold flex items-center gap-1 hover:underline cursor-pointer ${
-                      theme === "emerald-velvet" || theme === "gold-velvet"
-                        ? "text-[#c5a85c]"
-                        : theme === "navy-velvet" ? "text-[#3F63C6]" : "text-emerald-600"
+                      theme === "emerald-velvet"
+                        ? "text-[#059669]"
+                        : theme === "gold-velvet"
+                          ? "text-[#c5a85c]"
+                          : theme === "navy-velvet" ? "text-[#3F63C6]" : "text-emerald-600"
                     }`}
                   >
                     <span>استعراض جميع القراء</span>
@@ -689,13 +699,13 @@ export default function RecitationScreen({
 
             {/* Recitation Mode Segmented Controls */}
             <div className="space-y-1.5">
-              <label className={`block text-xs font-bold flex items-center gap-1.5 ${isDark ? "text-slate-300" : "text-slate-500"}`}>
-                <Compass size={13} className={theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-500"} />
+              <label className={`block text-xs font-bold flex items-center gap-1.5 ${theme === "emerald-velvet" ? "text-[#065f46]" : isDark ? "text-slate-300" : "text-slate-500"}`}>
+                <Compass size={13} className={theme === "emerald-velvet" ? "text-[#059669]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-500"} />
                 <span>وضع الاستماع:</span>
               </label>
               <div className={`grid grid-cols-2 gap-2 p-1 rounded-xl border ${
                 theme === "emerald-velvet"
-                  ? "bg-[#012519] border-[#c5a85c]/20"
+                  ? "bg-[#ecfbf5] border-[#a7f3d0]"
                   : isDark 
                     ? "bg-[#091512] border-emerald-500/25" 
                     : theme === "gold-velvet"
@@ -707,14 +717,16 @@ export default function RecitationScreen({
                   onClick={() => playback?.setRecitationMode("continuous")}
                   className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     playback?.recitationMode === "continuous"
-                      ? theme === "navy-velvet"
-                        ? "bg-[#3F63C6] text-white shadow-md"
-                        : theme === "gold-velvet" || theme === "emerald-velvet"
-                          ? "bg-[#c5a85c] text-[#011c14] shadow-md font-black"
-                          : isDark
-                            ? "bg-emerald-500 text-[#011c14] shadow-md font-black"
-                            : "bg-emerald-600 text-white shadow-md"
-                      : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-500 hover:text-slate-800"
+                      ? theme === "emerald-velvet"
+                        ? "bg-[#059669] text-white shadow-sm font-bold"
+                        : theme === "navy-velvet"
+                          ? "bg-[#3F63C6] text-white shadow-md"
+                          : theme === "gold-velvet"
+                            ? "bg-[#c5a85c] text-[#011c14] shadow-md font-black"
+                            : isDark
+                              ? "bg-emerald-500 text-[#011c14] shadow-md font-black"
+                              : "bg-emerald-600 text-white shadow-md"
+                      : theme === "emerald-velvet" ? "text-[#065f46] hover:bg-white/70" : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
                   <Repeat size={13} />
@@ -725,14 +737,16 @@ export default function RecitationScreen({
                   onClick={() => playback?.setRecitationMode("range")}
                   className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     playback?.recitationMode === "range"
-                      ? theme === "navy-velvet"
-                        ? "bg-[#3F63C6] text-white shadow-md"
-                        : theme === "gold-velvet" || theme === "emerald-velvet"
-                          ? "bg-[#c5a85c] text-[#011c14] shadow-md font-black"
-                          : isDark
-                            ? "bg-emerald-500 text-[#011c14] shadow-md font-black"
-                            : "bg-emerald-600 text-white shadow-md"
-                      : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-500 hover:text-slate-800"
+                      ? theme === "emerald-velvet"
+                        ? "bg-[#059669] text-white shadow-sm font-bold"
+                        : theme === "navy-velvet"
+                          ? "bg-[#3F63C6] text-white shadow-md"
+                          : theme === "gold-velvet"
+                            ? "bg-[#c5a85c] text-[#011c14] shadow-md font-black"
+                            : isDark
+                              ? "bg-emerald-500 text-[#011c14] shadow-md font-black"
+                              : "bg-emerald-600 text-white shadow-md"
+                      : theme === "emerald-velvet" ? "text-[#065f46] hover:bg-white/70" : isDark ? "text-emerald-300/70 hover:text-slate-100" : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
                   <BookmarkIcon size={13} />
@@ -745,7 +759,7 @@ export default function RecitationScreen({
             {playback?.recitationMode === "range" && (
               <div className={`grid grid-cols-2 gap-4 p-3 rounded-2xl border ${
                 theme === "emerald-velvet"
-                  ? "bg-[#012519] border-[#c5a85c]/20 text-[#FAF8F5]"
+                  ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a]"
                   : isDark
                     ? "bg-[#091512] border-emerald-500/20 text-slate-100"
                     : "bg-slate-50/50 border-slate-200/50"
@@ -800,19 +814,21 @@ export default function RecitationScreen({
                           onClick={() => playback?.setAyahRepeatMax(num)}
                           className={`flex-1 h-9 sm:h-10 flex items-center justify-center text-xs font-black rounded-xl transition-all cursor-pointer border ${
                             isSelected
-                              ? theme === "navy-velvet"
-                                ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-sm"
-                                : theme === "gold-velvet" || theme === "emerald-velvet"
-                                  ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12] shadow-sm font-black"
-                                  : isDark
-                                    ? "bg-emerald-500 border-emerald-500 text-[#011a12] shadow-sm font-black"
-                                    : "bg-emerald-600 border-emerald-600 text-white shadow-sm"
+                              ? theme === "emerald-velvet"
+                                ? "bg-[#059669] border-[#047857] text-white shadow-sm font-bold"
+                                : theme === "navy-velvet"
+                                  ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-sm"
+                                  : theme === "gold-velvet"
+                                    ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12] shadow-sm font-black"
+                                    : isDark
+                                      ? "bg-emerald-500 border-emerald-500 text-[#011a12] shadow-sm font-black"
+                                      : "bg-emerald-600 border-emerald-600 text-white shadow-sm"
                               : theme === "navy-velvet"
                                 ? "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
                                 : theme === "gold-velvet"
                                   ? "bg-[#FAF8F5] border-[#c5a85c]/25 text-slate-800 hover:bg-[#c5a85c]/10"
                                   : theme === "emerald-velvet"
-                                    ? "bg-[#012519] border-[#c5a85c]/25 text-[#FAF8F5]/80 hover:bg-[#011a12]"
+                                    ? "bg-[#ecfbf5] border-[#a7f3d0] text-[#065f46] hover:bg-[#d1fae5]"
                                     : isDark
                                       ? "bg-[#091512] border-emerald-500/25 text-emerald-400 hover:bg-emerald-500/15"
                                       : "bg-emerald-50/50 border-emerald-100/60 text-emerald-950 hover:bg-emerald-100/30"
@@ -842,19 +858,21 @@ export default function RecitationScreen({
                           onClick={() => playback?.setRangeRepeatMax(num)}
                           className={`flex-1 h-9 sm:h-10 flex items-center justify-center text-xs font-black rounded-xl transition-all cursor-pointer border disabled:opacity-25 disabled:pointer-events-none ${
                             isSelected && !isDisabled
-                              ? theme === "navy-velvet"
-                                ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-sm"
-                                : theme === "gold-velvet" || theme === "emerald-velvet"
-                                  ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12] shadow-sm font-black"
-                                  : isDark
-                                    ? "bg-emerald-500 border-emerald-500 text-[#011a12] shadow-sm font-black"
-                                    : "bg-emerald-600 border-emerald-600 text-white shadow-sm"
+                              ? theme === "emerald-velvet"
+                                ? "bg-[#059669] border-[#047857] text-white shadow-sm font-bold"
+                                : theme === "navy-velvet"
+                                  ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-sm"
+                                  : theme === "gold-velvet"
+                                    ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12] shadow-sm font-black"
+                                    : isDark
+                                      ? "bg-emerald-500 border-emerald-500 text-[#011a12] shadow-sm font-black"
+                                      : "bg-emerald-600 border-emerald-600 text-white shadow-sm"
                               : theme === "navy-velvet"
                                 ? "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
                                 : theme === "gold-velvet"
                                   ? "bg-[#FAF8F5] border-[#c5a85c]/25 text-slate-800 hover:bg-[#c5a85c]/10"
                                   : theme === "emerald-velvet"
-                                    ? "bg-[#012519] border-[#c5a85c]/25 text-[#FAF8F5]/80 hover:bg-[#011a12]"
+                                    ? "bg-[#ecfbf5] border-[#a7f3d0] text-[#065f46] hover:bg-[#d1fae5]"
                                     : isDark
                                       ? "bg-[#091512] border-emerald-500/25 text-emerald-400 hover:bg-emerald-500/15"
                                       : "bg-emerald-50/50 border-emerald-100/60 text-emerald-950 hover:bg-emerald-100/30"
@@ -873,7 +891,7 @@ export default function RecitationScreen({
           {/* Spiritual Quote block */}
           <div className={`p-3.5 rounded-xl border border-dashed text-center text-xs flex items-center justify-center ${
             theme === "emerald-velvet"
-              ? "border-[#c5a85c]/30 bg-[#011a12] text-[#FAF8F5]/90"
+              ? "border-[#a7f3d0] bg-[#ecfbf5] text-[#065f46]"
               : isDark
                 ? "border-emerald-500/30 bg-[#091512] text-slate-100"
                 : "border-emerald-500/20 bg-emerald-500/[0.02]"
@@ -901,7 +919,7 @@ export default function RecitationScreen({
           {/* Reciter Search & Filters Header */}
           <div className={`p-4 rounded-2xl border space-y-3 ${
             theme === "emerald-velvet"
-              ? "bg-[#011a12] border-[#c5a85c]/30 text-[#FAF8F5]"
+              ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] text-[#0f172a] shadow-xs"
               : theme === "navy-velvet"
                 ? "bg-white border-slate-200 text-slate-800"
                 : theme === "gold-velvet"
@@ -911,7 +929,7 @@ export default function RecitationScreen({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs sm:text-sm font-black flex items-center gap-2">
-                  <Mic size={16} className={theme === "emerald-velvet" || theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-500"} />
+                  <Mic size={16} className={theme === "emerald-velvet" ? "text-[#059669]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-500"} />
                   <span>دليل القرّاء والمصاحف المرتلة</span>
                 </h3>
               </div>
@@ -919,16 +937,16 @@ export default function RecitationScreen({
               {/* Search Bar */}
               <div className={`relative w-full sm:w-64 rounded-xl border flex items-center px-3 py-1.5 ${
                 theme === "emerald-velvet"
-                  ? "bg-[#012519] border-[#c5a85c]/40 text-[#FAF8F5]"
+                  ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a] focus-within:border-[#059669]"
                   : isDark ? "bg-[#060f0d] border-emerald-500/40 text-slate-100" : "bg-white border-slate-300 text-slate-900"
               }`}>
-                <Search size={14} className={isDark ? "text-emerald-400/70 shrink-0 ml-2" : "text-[#c5a85c]/70 shrink-0 ml-2"} />
+                <Search size={14} className={theme === "emerald-velvet" ? "text-[#059669] shrink-0 ml-2" : isDark ? "text-emerald-400/70 shrink-0 ml-2" : "text-[#c5a85c]/70 shrink-0 ml-2"} />
                 <input
                   type="text"
                   value={reciterSearch}
                   onChange={(e) => setReciterSearch(e.target.value)}
                   placeholder="ابحث عن اسم القارئ أو الرواية..."
-                  className={`w-full bg-transparent text-xs font-bold outline-none text-right ${isDark ? "placeholder-emerald-400/40 text-slate-100" : "placeholder-[#c5a85c]/50 text-slate-900"}`}
+                  className={`w-full bg-transparent text-xs font-bold outline-none text-right ${theme === "emerald-velvet" ? "placeholder-[#065f46]/45 text-[#0f172a]" : isDark ? "placeholder-emerald-400/40 text-slate-100" : "placeholder-[#c5a85c]/50 text-slate-900"}`}
                 />
                 {reciterSearch && (
                   <button type="button" onClick={() => setReciterSearch("")} className="text-red-500 dark:text-red-400 hover:text-red-600 p-0.5" title="مسح">
@@ -962,15 +980,17 @@ export default function RecitationScreen({
                     onClick={() => setSelectedCategory(cat.id as ReciterCategory)}
                     className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer border shrink-0 flex items-center gap-1.5 ${
                       isSelected
-                        ? theme === "navy-velvet"
-                          ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-sm"
-                          : theme === "gold-velvet" || theme === "emerald-velvet"
-                            ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12] shadow-sm font-black"
-                            : isDark
-                              ? "bg-emerald-500 border-emerald-500 text-[#011a12] shadow-sm font-black"
-                              : "bg-emerald-600 border-emerald-600 text-white shadow-sm"
+                        ? theme === "emerald-velvet"
+                          ? "bg-[#047857] border-[#047857] text-white shadow-sm font-bold"
+                          : theme === "navy-velvet"
+                            ? "bg-[#3F63C6] border-[#3F63C6] text-white shadow-sm"
+                            : theme === "gold-velvet"
+                              ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12] shadow-sm font-black"
+                              : isDark
+                                ? "bg-emerald-500 border-emerald-500 text-[#011a12] shadow-sm font-black"
+                                : "bg-emerald-600 border-emerald-600 text-white shadow-sm"
                         : theme === "emerald-velvet"
-                          ? "bg-[#012519] border-[#c5a85c]/25 text-[#FAF8F5]/80 hover:bg-[#c5a85c]/10"
+                          ? "bg-white border-[#a7f3d0] text-[#065f46] hover:bg-[#ecfbf5]"
                           : isDark
                             ? "bg-[#091512] border-emerald-500/25 text-emerald-400 hover:bg-emerald-500/15"
                             : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
@@ -997,7 +1017,7 @@ export default function RecitationScreen({
             {categorizedReciters.length === 0 ? (
               <div className={`col-span-full p-8 text-center rounded-2xl border ${
                 theme === "emerald-velvet"
-                  ? "bg-[#011a12] border-[#c5a85c]/20 text-[#FAF8F5]/70"
+                  ? "bg-white border-[#a7f3d0] text-[#065f46]"
                   : isDark
                     ? "bg-[#091512] border-emerald-500/25 text-slate-300"
                     : "bg-slate-50 border-slate-200 text-slate-500"
@@ -1006,7 +1026,7 @@ export default function RecitationScreen({
                 <button
                   type="button"
                   onClick={() => { setReciterSearch(""); setSelectedCategory("all"); }}
-                  className={`mt-2 text-xs font-bold underline cursor-pointer ${isDark ? "text-emerald-400" : "text-[#c5a85c]"}`}
+                  className={`mt-2 text-xs font-bold underline cursor-pointer ${theme === "emerald-velvet" ? "text-[#059669]" : isDark ? "text-emerald-400" : "text-[#c5a85c]"}`}
                 >
                   إعادة ضبط البحث وعرض جميع القراء
                 </button>
@@ -1022,7 +1042,7 @@ export default function RecitationScreen({
                     className={`p-3.5 rounded-2xl border transition-all relative flex flex-col justify-between gap-3 ${
                       isCurrent
                         ? theme === "emerald-velvet"
-                          ? "bg-[#012519] border-[#c5a85c] ring-2 ring-[#c5a85c]/30 shadow-md text-[#FAF8F5]"
+                          ? "bg-[#ecfbf5] border-[#059669] border-t-[3px] border-t-[#059669] ring-2 ring-[#059669]/20 shadow-sm text-[#0f172a]"
                           : theme === "navy-velvet"
                             ? "bg-[#3F63C6]/10 border-[#3F63C6] ring-2 ring-[#3F63C6]/20 shadow-md text-slate-900"
                             : theme === "gold-velvet"
@@ -1031,7 +1051,7 @@ export default function RecitationScreen({
                                 ? "bg-[#0d221d] border-emerald-500 ring-2 ring-emerald-500/30 shadow-md text-slate-100"
                                 : "bg-emerald-500/10 border-emerald-500 ring-2 ring-emerald-500/20 shadow-md text-slate-900"
                         : theme === "emerald-velvet"
-                          ? "bg-[#011a12] border-[#c5a85c]/20 hover:border-[#c5a85c]/50 text-[#FAF8F5]"
+                          ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] hover:border-[#059669] text-[#0f172a] shadow-xs"
                           : theme === "navy-velvet"
                             ? "bg-white border-slate-200 hover:border-[#3F63C6]/40 text-slate-800"
                             : theme === "gold-velvet"
@@ -1046,13 +1066,15 @@ export default function RecitationScreen({
                       {/* Avatar */}
                       <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-xs ${
                         isCurrent
-                          ? (theme === "emerald-velvet" || theme === "gold-velvet")
-                            ? "bg-[#c5a85c] text-[#011a12]"
-                            : isDark
-                              ? "bg-emerald-500 text-[#011a12]"
-                              : theme === "navy-velvet" ? "bg-[#3F63C6] text-white" : "bg-emerald-600 text-white"
+                          ? theme === "emerald-velvet"
+                            ? "bg-[#059669] text-white"
+                            : theme === "gold-velvet"
+                              ? "bg-[#c5a85c] text-[#011a12]"
+                              : isDark
+                                ? "bg-emerald-500 text-[#011a12]"
+                                : theme === "navy-velvet" ? "bg-[#3F63C6] text-white" : "bg-emerald-600 text-white"
                           : theme === "emerald-velvet"
-                            ? "bg-[#012519] text-[#c5a85c] border border-[#c5a85c]/30"
+                            ? "bg-[#ecfbf5] text-[#059669] border border-[#a7f3d0]"
                             : isDark ? "bg-[#060f0d] text-emerald-400 border border-emerald-500/30" : "bg-slate-100 text-slate-700"
                       }`}>
                         {isPlayingThisReciter ? (
@@ -1072,7 +1094,7 @@ export default function RecitationScreen({
                           <div className="flex items-center gap-1.5 min-w-0">
                             <h4 className={`text-xs sm:text-sm font-black truncate transition-colors ${
                               theme === "emerald-velvet"
-                                ? "text-[#FAF8F5]"
+                                ? "text-[#0f172a]"
                                 : isDark
                                   ? "text-slate-100"
                                   : "text-black"
@@ -1081,11 +1103,13 @@ export default function RecitationScreen({
                             </h4>
                             {isCurrent && (
                               <span className={`text-[11px] sm:text-xs font-black px-1.5 py-0.5 rounded-md flex items-center gap-0.5 shrink-0 ${
-                                theme === "emerald-velvet" || theme === "gold-velvet"
-                                  ? "bg-[#c5a85c] text-[#011a12]"
-                                  : isDark
-                                    ? "bg-emerald-500 text-[#011a12]"
-                                    : theme === "navy-velvet" ? "bg-[#3F63C6] text-white" : "bg-emerald-600 text-white"
+                                theme === "emerald-velvet"
+                                  ? "bg-[#047857] text-white"
+                                  : theme === "gold-velvet"
+                                    ? "bg-[#c5a85c] text-[#011a12]"
+                                    : isDark
+                                      ? "bg-emerald-500 text-[#011a12]"
+                                      : theme === "navy-velvet" ? "bg-[#3F63C6] text-white" : "bg-emerald-600 text-white"
                               }`}>
                                 <Check size={11} className="stroke-[3]" />
                                 <span>المختار</span>
@@ -1097,7 +1121,7 @@ export default function RecitationScreen({
                     </div>
 
                     {/* Bottom Actions Row */}
-                    <div className="flex items-center gap-2 pt-2 border-t border-slate-200/40 dark:border-emerald-500/20">
+                    <div className={`flex items-center gap-2 pt-2 border-t ${theme === "emerald-velvet" ? "border-[#d1fae5]" : "border-slate-200/40 dark:border-emerald-500/20"}`}>
                       {/* Select button */}
                       <button
                         type="button"
@@ -1105,12 +1129,12 @@ export default function RecitationScreen({
                         className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${
                           isCurrent
                             ? theme === "emerald-velvet"
-                              ? "bg-[#c5a85c]/20 border-[#c5a85c]/60 text-[#f5d77f]"
+                              ? "bg-[#d1fae5] border-[#059669]/40 text-[#065f46]"
                               : isDark
                                 ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300 font-black"
                                 : "bg-emerald-500/10 border-emerald-500/40 text-emerald-700"
                             : theme === "emerald-velvet"
-                              ? "bg-[#012519] border-[#c5a85c]/30 text-[#FAF8F5]/90 hover:bg-[#c5a85c]/10"
+                              ? "bg-[#ecfbf5] border-[#a7f3d0] text-[#065f46] hover:bg-[#d1fae5]"
                               : isDark
                                 ? "bg-[#060f0d] border-emerald-500/25 text-emerald-300 hover:bg-emerald-500/15"
                                 : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
@@ -1134,7 +1158,7 @@ export default function RecitationScreen({
                           isPlayingThisReciter
                             ? "bg-amber-600 text-white hover:bg-amber-700"
                             : theme === "emerald-velvet"
-                              ? "bg-[#c5a85c] text-[#011a12] hover:bg-[#c5a85c]/90"
+                              ? "bg-[#059669] text-white hover:bg-[#047857]"
                               : theme === "navy-velvet"
                                 ? "bg-[#3F63C6] text-white hover:bg-[#3F63C6]/90"
                                 : theme === "gold-velvet"
@@ -1166,7 +1190,7 @@ export default function RecitationScreen({
         <div className="space-y-4 animate-fade-in">
           <div className={`p-4 rounded-2xl border space-y-4 ${
             theme === "emerald-velvet"
-              ? "bg-[#011a12] border-[#c5a85c]/25 text-[#FAF8F5]"
+              ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] text-[#0f172a] shadow-xs"
               : theme === "navy-velvet"
                 ? "bg-white border-slate-200 text-slate-800"
                 : theme === "gold-velvet"
@@ -1175,8 +1199,8 @@ export default function RecitationScreen({
           }`}>
             {/* Header */}
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-black flex items-center gap-2">
-                <Download size={15} className={isDark ? "text-emerald-400" : ""} />
+              <h3 className={`text-xs font-black flex items-center gap-2 ${theme === "emerald-velvet" ? "text-[#065f46]" : ""}`}>
+                <Download size={15} className={theme === "emerald-velvet" ? "text-[#059669]" : isDark ? "text-emerald-400" : ""} />
                 تحميل
               </h3>
             </div>
@@ -1184,7 +1208,7 @@ export default function RecitationScreen({
             {/* Quick Reciter Selection Window directly inside download page */}
             <div className={`p-3.5 rounded-xl border ${
               theme === "emerald-velvet"
-                ? "bg-[#012519]/80 border-[#c5a85c]/30"
+                ? "bg-[#ecfbf5] border-[#a7f3d0]"
                 : theme === "navy-velvet"
                   ? "bg-slate-50 border-slate-200"
                   : theme === "gold-velvet"
@@ -1195,13 +1219,15 @@ export default function RecitationScreen({
             }`}>
               <div className="flex items-center justify-between gap-2 mb-2">
                 <label className={`text-xs font-black flex items-center gap-1.5 ${
-                  theme === "emerald-velvet" || theme === "gold-velvet"
-                    ? "text-[#f5d77f]"
-                    : isDark
-                      ? "text-emerald-300"
-                      : theme === "navy-velvet"
-                        ? "text-[#3F63C6]"
-                        : "text-emerald-700"
+                  theme === "emerald-velvet"
+                    ? "text-[#065f46]"
+                    : theme === "gold-velvet"
+                      ? "text-[#f5d77f]"
+                      : isDark
+                        ? "text-emerald-300"
+                        : theme === "navy-velvet"
+                          ? "text-[#3F63C6]"
+                          : "text-emerald-700"
                 }`}>
                   <Mic size={14} />
                   <span>تحديد القارئ للتحميل:</span>
@@ -1210,7 +1236,7 @@ export default function RecitationScreen({
                 <div className="flex items-center gap-1.5">
                   <span className={`text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-bold border ${
                     theme === "emerald-velvet"
-                      ? "bg-[#c5a85c]/15 text-[#f5d77f] border-[#c5a85c]/30"
+                      ? "bg-white text-[#065f46] border-[#a7f3d0]"
                       : isDark
                         ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
                         : theme === "gold-velvet"
@@ -1238,12 +1264,12 @@ export default function RecitationScreen({
               <label className={`flex items-center justify-center p-3 rounded-xl border cursor-pointer select-none transition-all ${
                 downloadType === "ayah" 
                   ? theme === "emerald-velvet"
-                    ? "bg-[#c5a85c]/15 border-[#c5a85c]/60 text-[#f5d77f]"
+                    ? "bg-[#047857] border-[#047857] text-white shadow-xs"
                     : isDark
                       ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300"
                       : "bg-emerald-500/10 border-emerald-500/50 text-emerald-700" 
                   : theme === "emerald-velvet"
-                    ? "bg-[#012519] border-[#c5a85c]/15 text-[#FAF8F5]/80"
+                    ? "bg-white border-[#a7f3d0] text-[#065f46] hover:bg-[#ecfbf5]"
                     : isDark
                       ? "bg-[#060f0d] border-emerald-500/25 text-slate-300 hover:border-emerald-500/40"
                       : "bg-white border-slate-200 text-slate-600"
@@ -1254,12 +1280,12 @@ export default function RecitationScreen({
               <label className={`flex items-center justify-center p-3 rounded-xl border cursor-pointer select-none transition-all ${
                 downloadType === "surah" 
                   ? theme === "emerald-velvet"
-                    ? "bg-[#c5a85c]/15 border-[#c5a85c]/60 text-[#f5d77f]"
+                    ? "bg-[#047857] border-[#047857] text-white shadow-xs"
                     : isDark
                       ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300"
                       : "bg-emerald-500/10 border-emerald-500/50 text-emerald-700" 
                   : theme === "emerald-velvet"
-                    ? "bg-[#012519] border-[#c5a85c]/15 text-[#FAF8F5]/80"
+                    ? "bg-white border-[#a7f3d0] text-[#065f46] hover:bg-[#ecfbf5]"
                     : isDark
                       ? "bg-[#060f0d] border-emerald-500/25 text-slate-300 hover:border-emerald-500/40"
                       : "bg-white border-slate-200 text-slate-600"
@@ -1270,12 +1296,12 @@ export default function RecitationScreen({
               <label className={`flex items-center justify-center p-3 rounded-xl border cursor-pointer select-none transition-all ${
                 downloadType === "quran" 
                   ? theme === "emerald-velvet"
-                    ? "bg-[#c5a85c]/15 border-[#c5a85c]/60 text-[#f5d77f]"
+                    ? "bg-[#047857] border-[#047857] text-white shadow-xs"
                     : isDark
                       ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300"
                       : "bg-emerald-500/10 border-emerald-500/50 text-emerald-700" 
                   : theme === "emerald-velvet"
-                    ? "bg-[#012519] border-[#c5a85c]/15 text-[#FAF8F5]/80"
+                    ? "bg-white border-[#a7f3d0] text-[#065f46] hover:bg-[#ecfbf5]"
                     : isDark
                       ? "bg-[#060f0d] border-emerald-500/25 text-slate-300 hover:border-emerald-500/40"
                       : "bg-white border-slate-200 text-slate-600"
@@ -1393,7 +1419,7 @@ export default function RecitationScreen({
                   disabled={isDownloading}
                   className={`px-6 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow disabled:opacity-50 transition-all ${
                     theme === "emerald-velvet"
-                      ? "bg-[#c5a85c] text-[#011a12] hover:bg-[#d4b96f] font-black"
+                      ? "bg-[#059669] text-white hover:bg-[#047857] font-bold"
                       : isDark
                         ? "bg-emerald-500 text-[#011a12] hover:bg-emerald-400 font-black"
                         : "bg-emerald-600 hover:bg-emerald-500 text-white"
@@ -1431,12 +1457,12 @@ export default function RecitationScreen({
                     ? "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300"
                     : downloadSuccess 
                       ? theme === "emerald-velvet"
-                        ? "bg-[#c5a85c]/10 border-[#c5a85c]/30 text-[#FAF8F5]"
+                        ? "bg-[#ecfbf5] border-[#a7f3d0] text-[#065f46]"
                         : isDark
                           ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
                           : "bg-emerald-500/10 border-emerald-500/30 text-emerald-900" 
                       : theme === "emerald-velvet"
-                        ? "bg-[#011a12] border-[#c5a85c]/25 text-[#FAF8F5]/80"
+                        ? "bg-white border-[#a7f3d0] text-[#065f46]"
                         : isDark
                           ? "bg-[#091512] border-emerald-500/25 text-slate-200"
                           : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200"
@@ -1462,13 +1488,13 @@ export default function RecitationScreen({
                 </div>
 
                 {/* Progress bar */}
-                <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+                <div className={`w-full rounded-full h-2 overflow-hidden ${theme === "emerald-velvet" ? "bg-[#d1fae5]" : "bg-slate-200 dark:bg-slate-800"}`}>
                   <div
                     className={`${
                       downloadError
                         ? "bg-red-500"
                         : theme === "emerald-velvet"
-                          ? "bg-[#c5a85c]"
+                          ? "bg-[#059669]"
                           : "bg-emerald-500"
                     } h-full transition-all duration-150`}
                     style={{ width: `${downloadProgress}%` }}

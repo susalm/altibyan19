@@ -3,19 +3,10 @@ import { QuranSettings } from "../types";
 import { 
   Moon, 
   Sun, 
-  Sliders, 
   Check, 
   Palette,
-  X,
-  Languages,
-  ArrowUpDown,
-  ArrowLeftRight,
-  Star,
-  Share2,
-  MessageSquarePlus,
-  Send
+  Languages
 } from "lucide-react";
-import { shareTextOnCapacitor, copyTextWithFallback } from "../utils/nativeShare";
 
 interface SettingsScreenProps {
   settings: QuranSettings;
@@ -39,16 +30,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onClose,
 }) => {
   const [saveToast, setSaveToast] = useState<boolean>(false);
-  const [modalType, setModalType] = useState<"rate" | "share" | "feedback" | null>(null);
-  const [ratingScore, setRatingScore] = useState<number>(5);
-  const [feedbackText, setFeedbackText] = useState<string>("");
-  const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   // App Language
   const currentLang = settings.language || "ar";
-
-  // Page Scroll Direction
-  const isVertical = settings.scrollDirection === "vertical";
 
   // Dynamic Theme Colors calculation matching the screenshot & active theme
   const getThemeStyles = () => {
@@ -148,46 +132,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     }, 900);
   };
 
-  // Feedback Submission
-  const handleSubmitFeedback = (e: React.FormEvent) => {
-    e.preventDefault();
-    setActionNotice("شكراً جزيلاً لك! تم استلام مقترحك القيّم وسنعمل على دراسته وتطوير التطبيق به.");
-    setTimeout(() => {
-      setActionNotice(null);
-      setModalType(null);
-      setFeedbackText("");
-    }, 2000);
-  };
-
-  // Share Application
-  const handleShareApp = async () => {
-    const shareData = {
-      title: "مصحف التبيان الجامع",
-      text: "أنصحكم بتطبيق مصحف التبيان الجامع، قراءة وتفاسير وإعراب وتدبر بدون إنترنت وبأجمل الخطوط والتصاميم.",
-      url: window.location.origin.startsWith("http") ? window.location.origin : undefined,
-    };
-    const capRes = await shareTextOnCapacitor({
-      title: shareData.title,
-      text: shareData.text,
-      url: shareData.url,
-      dialogTitle: "مشاركة التطبيق",
-    });
-    if (capRes === "shared" || capRes === "cancelled") {
-      return;
-    }
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData);
-        return;
-      } catch (_) {}
-    }
-    const ok = await copyTextWithFallback(`${shareData.title}\n${shareData.text}${shareData.url ? `\n${shareData.url}` : ""}`);
-    if (ok) {
-      setActionNotice("تم نسخ رابط التطبيق ورسالة المشاركة بنجاح!");
-      setTimeout(() => setActionNotice(null), 2500);
-    }
-  };
-
   return (
     <div
       dir="rtl"
@@ -195,14 +139,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       className={`w-full h-full min-h-screen flex flex-col justify-between select-none transition-colors duration-300 ${styleTokens.pageBg} p-3 sm:p-5 md:p-6 pb-20`}
     >
       <div className="w-full max-w-3xl lg:max-w-4xl mx-auto flex flex-col gap-3.5 sm:gap-4 flex-1">
-        
-        {/* Notice Banner when toast active */}
-        {actionNotice && (
-          <div className="w-full p-3 sm:p-4 rounded-2xl bg-emerald-600 text-white font-bold text-xs sm:text-sm text-center shadow-lg animate-fade-in flex items-center justify-center gap-2">
-            <Check size={18} className="stroke-[3]" />
-            <span>{actionNotice}</span>
-          </div>
-        )}
 
         {/* 1. لغة التطبيق / App Language */}
         <div className={`p-4 sm:p-5 rounded-3xl border shadow-xs transition-all ${styleTokens.cardBg} ${styleTokens.cardBorder}`}>
@@ -334,88 +270,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </div>
 
-        {/* 4. تقليب الصفحات */}
-        <div className={`p-4 sm:p-5 rounded-3xl border shadow-xs transition-all ${styleTokens.cardBg} ${styleTokens.cardBorder}`}>
-          <div className="flex items-center justify-end gap-2 text-xs sm:text-sm font-semibold opacity-75 mb-1">
-            <div className="flex flex-col items-end">
-              <span>تقليب الصفحات</span>
-              <span className="text-xs sm:text-sm opacity-70">
-                {isVertical
-                  ? "الوضع المفعّل: رأسي لأعلى وأسفل فقط"
-                  : "الوضع المفعّل: أفقي على اليمين واليسار فقط"}
-              </span>
-            </div>
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center ${styleTokens.badgeBg}`}>
-              <Sliders size={15} className={styleTokens.iconColor} />
-            </div>
-          </div>
-          <div className={`w-full h-[1px] ${styleTokens.divider} my-3`} />
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            {/* رأسي */}
-            <button
-              type="button"
-              onClick={() => onChangeSettings({ scrollDirection: "vertical" })}
-              className={`h-14 sm:h-16 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 border-2 active:scale-98 ${
-                isVertical ? styleTokens.activeBtn : styleTokens.inactiveBtn
-              }`}
-            >
-              <ArrowUpDown size={17} className="shrink-0" />
-              <span>رأسي (أعلى وأسفل)</span>
-            </button>
-
-            {/* أفقي */}
-            <button
-              type="button"
-              onClick={() => onChangeSettings({ scrollDirection: "horizontal" })}
-              className={`h-14 sm:h-16 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 border-2 active:scale-98 ${
-                !isVertical ? styleTokens.activeBtn : styleTokens.inactiveBtn
-              }`}
-            >
-              <ArrowLeftRight size={17} className="shrink-0" />
-              <span>أفقي (يمين ويسار)</span>
-            </button>
-          </div>
-        </div>
-
-        {/* 5. الثلاث أزرار: التقييم | مشاركة التطبيق | مقترحات */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-4">
-          {/* مقترحات */}
-          <button
-            type="button"
-            onClick={() => setModalType("feedback")}
-            className={`p-3.5 sm:p-4 rounded-3xl border shadow-xs flex flex-col items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.02] active:scale-95 ${styleTokens.cardBg} ${styleTokens.cardBorder}`}
-          >
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${styleTokens.badgeBg}`}>
-              <MessageSquarePlus size={18} className={styleTokens.iconColor} />
-            </div>
-            <span className="text-xs sm:text-sm font-bold">مقترحات</span>
-          </button>
-
-          {/* مشاركة التطبيق */}
-          <button
-            type="button"
-            onClick={handleShareApp}
-            className={`p-3.5 sm:p-4 rounded-3xl border shadow-xs flex flex-col items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.02] active:scale-95 ${styleTokens.cardBg} ${styleTokens.cardBorder}`}
-          >
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${styleTokens.badgeBg}`}>
-              <Share2 size={18} className={styleTokens.iconColor} />
-            </div>
-            <span className="text-xs sm:text-sm font-bold">مشاركة التطبيق</span>
-          </button>
-
-          {/* التقييم */}
-          <button
-            type="button"
-            onClick={() => setModalType("rate")}
-            className={`p-3.5 sm:p-4 rounded-3xl border shadow-xs flex flex-col items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.02] active:scale-95 ${styleTokens.cardBg} ${styleTokens.cardBorder}`}
-          >
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${styleTokens.badgeBg}`}>
-              <Star size={18} className={styleTokens.iconColor} />
-            </div>
-            <span className="text-xs sm:text-sm font-bold">التقييم</span>
-          </button>
-        </div>
-
       </div>
 
       {/* 7. الزر السفلي العريض: حفظ وتطبيق الخيارات */}
@@ -435,84 +289,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           )}
         </button>
       </div>
-
-      {/* Interactive Modal: Rate App */}
-      {modalType === "rate" && (
-        <div className="fixed inset-0 z-[400] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in" onClick={() => setModalType(null)}>
-          <div className={`w-full max-w-sm sm:max-w-md rounded-3xl p-6 border shadow-2xl flex flex-col items-center text-center gap-4 ${styleTokens.cardBg} ${styleTokens.cardBorder}`} onClick={(e) => e.stopPropagation()}>
-            <div className={`w-14 h-14 rounded-full flex items-center justify-center ${styleTokens.badgeBg}`}>
-              <Star size={28} className={styleTokens.iconColor} />
-            </div>
-            <h3 className="text-base sm:text-lg font-black">تقييم تطبيق مصحف التبيان</h3>
-            <p className="text-xs opacity-80 leading-relaxed">
-              نسعد بتقييمك لتطبيق مصحف التبيان ودعمك لنا في نشر كتاب الله الكريم وعلومه النافعة.
-            </p>
-            <div className="flex items-center justify-center gap-2 py-2">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => setRatingScore(star)}
-                  className="cursor-pointer transition-transform hover:scale-125"
-                >
-                  <Star
-                    size={28}
-                    className={star <= ratingScore ? "fill-amber-400 text-amber-400" : "text-slate-400"}
-                  />
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setActionNotice("شكراً جزيلاً لتقييمك ودعمك المبارك!");
-                setModalType(null);
-                setTimeout(() => setActionNotice(null), 2500);
-              }}
-              className={`w-full py-3 rounded-xl font-bold text-sm cursor-pointer ${styleTokens.saveBtn}`}
-            >
-              إرسال التقييم
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Interactive Modal: Feedback / Suggestions */}
-      {modalType === "feedback" && (
-        <div className="fixed inset-0 z-[400] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in" onClick={() => setModalType(null)}>
-          <div className={`w-full max-w-md rounded-3xl p-6 border shadow-2xl flex flex-col gap-4 ${styleTokens.cardBg} ${styleTokens.cardBorder}`} onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <button type="button" onClick={() => setModalType(null)} className="p-1.5 rounded-lg opacity-70 hover:opacity-100 cursor-pointer">
-                <X size={20} />
-              </button>
-              <div className="flex items-center gap-2 font-bold text-base">
-                <span>المقترحات والملاحظات</span>
-                <MessageSquarePlus size={20} className={styleTokens.iconColor} />
-              </div>
-            </div>
-            <p className="text-xs opacity-80 text-right leading-relaxed">
-              يسعدنا تلقي أي مقترح أو إضافة ترغب برؤيتها في تطبيق مصحف التبيان.
-            </p>
-            <form onSubmit={handleSubmitFeedback} className="flex flex-col gap-3">
-              <textarea
-                rows={4}
-                required
-                value={feedbackText}
-                onChange={(e) => setFeedbackText(e.target.value)}
-                placeholder="اكتب مقترحك أو ملاحظتك هنا..."
-                className={`w-full p-3.5 rounded-2xl text-xs sm:text-sm border ${styleTokens.inactiveBtn} focus:outline-hidden text-right resize-none`}
-              />
-              <button
-                type="submit"
-                className={`w-full py-3 rounded-xl font-bold text-sm cursor-pointer flex items-center justify-center gap-2 ${styleTokens.saveBtn}`}
-              >
-                <Send size={16} />
-                <span>إرسال المقترح</span>
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
 
     </div>
   );

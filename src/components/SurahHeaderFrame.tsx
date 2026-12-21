@@ -112,7 +112,7 @@ export const SurahHeaderFrame: React.FC<SurahHeaderFrameProps> = ({
         ? "#FAFCFF"
         : theme === "gold-velvet"
           ? "#FFFEFA"
-          : "#FAFDFB";
+          : "#F1FAF5";
 
     const defaultTextColor = isDark
       ? "#FFFFFF"

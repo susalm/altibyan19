@@ -277,11 +277,24 @@ const DEFAULT_PREFS: StudioPreferences = {
   frameStyle: "authentic",
   showSurahHeader: true,
   showIstiadhah: false,
-  showBismillah: true,
+  showBismillah: false,
   showAyahNumbers: true,
   showFooter: true,
   showMetadataInFooter: true,
 };
+
+function isSelectionAtSurahBeginning(
+  scope: ShareCardScope,
+  surahNumber: number,
+  ayahFrom: number,
+  pageNumber: number
+): boolean {
+  if (scope === "page") {
+    const headerPositions = SURAH_HEADER_POSITIONS[pageNumber];
+    return Boolean(headerPositions?.some((hp) => hp.surah !== 1 && hp.surah !== 9));
+  }
+  return ayahFrom === 1 && surahNumber !== 1 && surahNumber !== 9;
+}
 
 function normalizeSavedPrefs(parsed: Partial<StudioPreferences>): StudioPreferences {
   const merged = { ...DEFAULT_PREFS, ...parsed };
@@ -447,7 +460,44 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
   });
 
   // Studio preferences & active control sub-tab
-  const [prefs, setPrefs] = useState<StudioPreferences>(() => loadSavedPrefs(theme));
+  const [prefs, setPrefs] = useState<StudioPreferences>(() => {
+    const saved = loadSavedPrefs(theme);
+    const initScope =
+      isNavOpen && initialDefaultSelection
+        ? initialDefaultSelection.scope
+        : initialData?.mode || DEFAULT_SHARE_CARD_SELECTION.scope;
+    const initSurah =
+      isNavOpen && initialDefaultSelection
+        ? initialDefaultSelection.surahNumber
+        : initialData?.surahNumber || DEFAULT_SHARE_CARD_SELECTION.surahNumber;
+    const initAyahFrom =
+      isNavOpen && initialDefaultSelection
+        ? initialDefaultSelection.ayahFrom
+        : initialData?.ayah?.numberInSurah || DEFAULT_SHARE_CARD_SELECTION.ayahFrom;
+    const initPage =
+      isNavOpen && initialDefaultSelection
+        ? initialDefaultSelection.pageNumber
+        : initialData?.pageNumber ||
+          initialData?.ayah?.page ||
+          getSurahStartPage(initSurah) ||
+          DEFAULT_SHARE_CARD_SELECTION.pageNumber;
+    return {
+      ...saved,
+      showBismillah: isSelectionAtSurahBeginning(initScope, initSurah, initAyahFrom, initPage),
+    };
+  });
+
+  const bismillahContextKey =
+    scope === "page" ? `page:${pageNumber}` : `ayah:${surahNumber}:${ayahFrom}`;
+  const prevBismillahContextRef = useRef<string>(bismillahContextKey);
+
+  // Keep Bismillah hidden by default except at the beginning of Surahs whenever selection changes
+  useEffect(() => {
+    if (prevBismillahContextRef.current === bismillahContextKey) return;
+    prevBismillahContextRef.current = bismillahContextKey;
+    const defaultShow = isSelectionAtSurahBeginning(scope, surahNumber, ayahFrom, pageNumber);
+    setPrefs((prev) => (prev.showBismillah === defaultShow ? prev : { ...prev, showBismillah: defaultShow }));
+  }, [bismillahContextKey, scope, surahNumber, ayahFrom, pageNumber]);
 
   // Sync if caller passes fresh ayah data while page mounts/updates
   useEffect(() => {
@@ -455,8 +505,20 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
     if (initialData.isNavDefaultOpen) {
       canPersistSelectionRef.current = true;
       skippedSelectionKeyRef.current = null;
-      setPrefs(loadSavedPrefs(theme));
       const savedSelection = loadDefaultSelection() || DEFAULT_SHARE_CARD_SELECTION;
+      prevBismillahContextRef.current =
+        savedSelection.scope === "page"
+          ? `page:${savedSelection.pageNumber}`
+          : `ayah:${savedSelection.surahNumber}:${savedSelection.ayahFrom}`;
+      setPrefs({
+        ...loadSavedPrefs(theme),
+        showBismillah: isSelectionAtSurahBeginning(
+          savedSelection.scope,
+          savedSelection.surahNumber,
+          savedSelection.ayahFrom,
+          savedSelection.pageNumber
+        ),
+      });
       setScope(savedSelection.scope);
       setSurahNumber(savedSelection.surahNumber);
       setAyahFrom(savedSelection.ayahFrom);
@@ -1142,14 +1204,17 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
 
   const handleResetPrefs = () => {
     const factory = getFactoryDefaultPrefs(theme);
-    setPrefs(factory);
+    setPrefs({
+      ...factory,
+      showBismillah: isSelectionAtSurahBeginning(scope, surahNumber, ayahFrom, pageNumber),
+    });
     showToast("تمت استعادة الإعدادات الافتراضية");
   };
 
   // Surface styling tokens aligned with active app theme
   const surfaceBg =
     theme === "emerald-velvet"
-      ? "bg-[#011c14] text-[#FAF8F5]"
+      ? "bg-[#F1FAF5] text-[#0f172a]"
       : theme === "gold-velvet"
         ? "bg-[#FAF8F5] text-slate-900"
         : theme === "navy-velvet"
@@ -1160,7 +1225,7 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
 
   const panelBg =
     theme === "emerald-velvet"
-      ? "bg-[#022a1e]/90 border-[#10b981]/25 text-[#FAF8F5]"
+      ? "bg-white border-[#a7f3d0] text-[#0f172a]"
       : theme === "gold-velvet"
         ? "bg-white border-[#c5a85c]/30 text-slate-900"
         : theme === "navy-velvet"
@@ -1171,7 +1236,7 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
 
   const accentBtn =
     theme === "emerald-velvet"
-      ? "bg-[#10b981] text-[#011c14] hover:bg-[#34d399]"
+      ? "bg-[#059669] text-white hover:bg-[#047857]"
       : theme === "gold-velvet"
         ? "bg-[#b08d38] text-white hover:bg-[#9b7a2c]"
         : theme === "navy-velvet"
@@ -1180,7 +1245,7 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
 
   const mutedChip =
     theme === "emerald-velvet"
-      ? "bg-[#012017] border-[#10b981]/20 text-[#FAF8F5]/85 hover:border-[#10b981]/50"
+      ? "bg-[#ecfbf5] border-[#a7f3d0] text-[#065f46] hover:border-[#059669]"
       : theme === "gold-velvet"
         ? "bg-[#FAF6EC] border-[#c5a85c]/30 text-slate-800 hover:border-[#c5a85c]"
         : isDark
@@ -1284,9 +1349,11 @@ export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
               backgroundColor:
                 prefs.bgType === "transparent"
                   ? "transparent"
-                  : theme === "emerald-velvet" || isDark
+                  : isDark
                     ? "rgba(0,0,0,0.28)"
-                    : "rgba(15,23,42,0.04)",
+                    : theme === "emerald-velvet"
+                      ? "#ecfbf5"
+                      : "rgba(15,23,42,0.04)",
             }}
           >
             {fetchError && verses.length === 0 ? (

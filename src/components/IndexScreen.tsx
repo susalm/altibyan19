@@ -71,7 +71,7 @@ const renderQuarterIcon = (quarterNumber: number, isDark: boolean, theme?: strin
           : theme === "gold-velvet"
             ? "bg-[#c5a85c]/15 border-[#c5a85c]/35 text-[#c5a85c]"
             : theme === "emerald-velvet"
-              ? "bg-[#c5a85c]/15 border-[#c5a85c]/35 text-[#c5a85c]"
+              ? "bg-[#ecfbf5] border-[#a7f3d0] text-[#059669]"
               : isDark 
                 ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300" 
                 : "bg-emerald-50 border-emerald-100 text-emerald-800"
@@ -94,9 +94,9 @@ const renderQuarterIcon = (quarterNumber: number, isDark: boolean, theme?: strin
     sliceColor = "#c5a85c";  // gold
     dotColor = "#b2934a";
   } else if (theme === "emerald-velvet") {
-    strokeColor = "#012c1e"; // deep emerald border color
-    sliceColor = "#c5a85c";  // gold
-    dotColor = "#b2934a";
+    strokeColor = "#a7f3d0";
+    sliceColor = "#059669";
+    dotColor = "#047857";
   }
   
   if (fraction === 2) {
@@ -570,7 +570,7 @@ export default function IndexScreen({
         isDark
           ? "bg-slate-950 border-slate-800 text-slate-100"
           : theme === "emerald-velvet"
-            ? "bg-white border-[#c5a85c]/30 text-[#011c14]"
+            ? "bg-[#F1FAF5] border-[#a7f3d0] text-[#0f172a]"
             : theme === "gold-velvet"
               ? "bg-white border-[#c5a85c]/30 text-[#011c14]"
               : theme === "navy-velvet"
@@ -578,18 +578,20 @@ export default function IndexScreen({
                 : "bg-white border-slate-200/80 text-slate-800"
       }`}
       style={{
-        backgroundColor: isDark ? "#020617" : "#ffffff"
+        backgroundColor: isDark ? "#020617" : theme === "emerald-velvet" ? "#F1FAF5" : "#ffffff"
       }}
     >
       {/* Drag Handle Accent */}
       <div className={`w-12 h-1 rounded-full mx-auto mb-4 shrink-0 ${
-        theme === "emerald-velvet" || theme === "gold-velvet"
-          ? "bg-[#c5a85c]/30"
-          : theme === "navy-velvet"
-            ? "bg-[#3F63C6]/30"
-            : isDark
-              ? "bg-slate-700/50"
-              : "bg-slate-200"
+        theme === "emerald-velvet"
+          ? "bg-[#a7f3d0]"
+          : theme === "gold-velvet"
+            ? "bg-[#c5a85c]/30"
+            : theme === "navy-velvet"
+              ? "bg-[#3F63C6]/30"
+              : isDark
+                ? "bg-slate-700/50"
+                : "bg-slate-200"
       }`} />
       
       {/* Top Header Selector: Mic Button on left & tab switches on right */}
@@ -598,7 +600,7 @@ export default function IndexScreen({
           {/* Tab switcher on the right in RTL visual order: [السور] [الأرباع] [اذهب] */}
           <div id="index-tabs" className={`flex-1 grid grid-cols-3 p-1 sm:p-1.5 rounded-2xl h-12 sm:h-14 lg:h-16 items-center ${
             theme === "emerald-velvet"
-              ? "bg-[#011a12] border border-[#c5a85c]/30 text-[#FAF8F5]"
+              ? "bg-white border border-[#a7f3d0] text-[#065f46]"
               : theme === "navy-velvet"
                 ? "bg-[#EFF6FF] border border-[#3F63C6]/25 text-slate-800"
                 : theme === "gold-velvet"
@@ -613,8 +615,8 @@ export default function IndexScreen({
               onClick={() => handleTabSelect("surahs")}
               className={`flex items-center justify-center gap-1 py-2 rounded-xl text-xs sm:text-sm md:text-base lg:text-lg font-bold h-10 sm:h-11 lg:h-13 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "surahs"
-                  ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
-                  : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
+                  ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-sm font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
+                  : (theme === "emerald-velvet" ? "text-[#065f46] hover:bg-[#ecfbf5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
               }`}
             >
               <span>{language === "en" ? "Surahs" : "السور"}</span>
@@ -626,8 +628,8 @@ export default function IndexScreen({
               onClick={() => handleTabSelect("quarters")}
               className={`flex items-center justify-center gap-1 py-2 rounded-xl text-xs sm:text-sm md:text-base lg:text-lg font-bold h-10 sm:h-11 lg:h-13 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "quarters"
-                  ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
-                  : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
+                  ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-sm font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
+                  : (theme === "emerald-velvet" ? "text-[#065f46] hover:bg-[#ecfbf5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
               }`}
             >
               <span>{language === "en" ? "Quarters" : "الأرباع"}</span>
@@ -639,8 +641,8 @@ export default function IndexScreen({
               onClick={() => handleTabSelect("go")}
               className={`flex items-center justify-center gap-1 py-2 rounded-xl text-xs sm:text-sm md:text-base lg:text-lg font-bold h-10 sm:h-11 lg:h-13 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "go"
-                  ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
-                  : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
+                  ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-sm font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
+                  : (theme === "emerald-velvet" ? "text-[#065f46] hover:bg-[#ecfbf5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
               }`}
             >
               <span>{language === "en" ? "Quick Go" : "اذهب"}</span>
@@ -655,7 +657,7 @@ export default function IndexScreen({
           <label htmlFor="quran-search" className="sr-only">البحث في المصحف الشريف</label>
           <div id="search-input-wrapper" className={`relative flex items-center border-2 rounded-2xl shadow-xs overflow-hidden transition-all ${
             theme === "emerald-velvet"
-              ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5] focus-within:border-[#c5a85c] focus-within:ring-2 focus-within:ring-[#c5a85c]/30"
+              ? "bg-white border-[#a7f3d0] text-[#0f172a] focus-within:border-[#059669] focus-within:ring-2 focus-within:ring-[#059669]/20"
               : theme === "navy-velvet"
                 ? "bg-[#F8FAFC] border-[#3F63C6]/30 text-slate-900 focus-within:border-[#3F63C6] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#3F63C6]/20"
                 : theme === "gold-velvet"
@@ -672,7 +674,7 @@ export default function IndexScreen({
               placeholder={t.searchPlaceholder}
               className={`w-full py-3.5 pr-12 pl-4 bg-transparent outline-none font-medium h-12 sm:h-14 lg:h-[60px] text-sm sm:text-base lg:text-lg ${isRtl ? "text-right" : "text-left"} ${
                 theme === "emerald-velvet"
-                  ? "text-[#FAF8F5] placeholder-[#c5a85c]/50"
+                  ? "text-[#0f172a] placeholder-[#065f46]/45"
                   : theme === "gold-velvet"
                     ? "text-[#011c14] placeholder-[#8c6b23]/50"
                     : theme === "navy-velvet"
@@ -682,7 +684,7 @@ export default function IndexScreen({
             />
             <div className={`absolute ${isRtl ? "right-4" : "left-4"} ${
               theme === "emerald-velvet"
-                ? "text-[#c5a85c]"
+                ? "text-[#059669]"
                 : theme === "navy-velvet"
                   ? "text-[#3F63C6]"
                   : theme === "gold-velvet"
@@ -705,9 +707,9 @@ export default function IndexScreen({
             onClick={() => setRevelationFilter("all")}
             className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm lg:text-[15px] transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
               revelationFilter === "all"
-                ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border-transparent font-bold" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : isDark ? "bg-emerald-600 text-white font-black border-transparent" : "bg-emerald-800 text-white border-transparent")
+                ? (theme === "emerald-velvet" ? "bg-[#047857] text-white font-bold border-transparent shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border-transparent font-bold" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : isDark ? "bg-emerald-600 text-white font-black border-transparent" : "bg-emerald-800 text-white border-transparent")
                 : theme === "emerald-velvet"
-                  ? "bg-[#011a12] text-[#FAF8F5]/85 border-[#c5a85c]/30 hover:bg-[#012519]"
+                  ? "bg-white text-[#065f46] border-[#a7f3d0] hover:bg-[#ecfbf5]"
                   : theme === "navy-velvet"
                     ? "bg-[#EFF6FF] text-[#3F63C6] border-[#3F63C6]/25 hover:bg-[#DBEAFE]"
                     : theme === "gold-velvet"
@@ -722,9 +724,9 @@ export default function IndexScreen({
             onClick={() => setRevelationFilter("Meccan")}
             className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm lg:text-[15px] transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
               revelationFilter === "Meccan"
-                ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border-transparent font-bold" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : isDark ? "bg-emerald-600 text-white font-black border-transparent" : "bg-emerald-800 text-white border-transparent")
+                ? (theme === "emerald-velvet" ? "bg-[#047857] text-white font-bold border-transparent shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border-transparent font-bold" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : isDark ? "bg-emerald-600 text-white font-black border-transparent" : "bg-emerald-800 text-white border-transparent")
                 : theme === "emerald-velvet"
-                  ? "bg-[#011a12] text-[#FAF8F5]/85 border-[#c5a85c]/30 hover:bg-[#012519]"
+                  ? "bg-white text-[#065f46] border-[#a7f3d0] hover:bg-[#ecfbf5]"
                   : theme === "navy-velvet"
                     ? "bg-[#EFF6FF] text-[#3F63C6] border-[#3F63C6]/25 hover:bg-[#DBEAFE]"
                     : theme === "gold-velvet"
@@ -739,9 +741,9 @@ export default function IndexScreen({
             onClick={() => setRevelationFilter("Medinan")}
             className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm lg:text-[15px] transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
               revelationFilter === "Medinan"
-                ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border-transparent font-bold" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : isDark ? "bg-emerald-600 text-white font-black border-transparent" : "bg-emerald-800 text-white border-transparent")
+                ? (theme === "emerald-velvet" ? "bg-[#047857] text-white font-bold border-transparent shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white border-transparent font-bold" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] font-bold border-transparent" : isDark ? "bg-emerald-600 text-white font-black border-transparent" : "bg-emerald-800 text-white border-transparent")
                 : theme === "emerald-velvet"
-                  ? "bg-[#011a12] text-[#FAF8F5]/85 border-[#c5a85c]/30 hover:bg-[#012519]"
+                  ? "bg-white text-[#065f46] border-[#a7f3d0] hover:bg-[#ecfbf5]"
                   : theme === "navy-velvet"
                     ? "bg-[#EFF6FF] text-[#3F63C6] border-[#3F63C6]/25 hover:bg-[#DBEAFE]"
                     : theme === "gold-velvet"
@@ -770,7 +772,7 @@ export default function IndexScreen({
                   onClick={() => onSelectSurah(surah.number, 1, startPage)}
                   className={`flex flex-wrap sm:flex-nowrap items-center justify-between p-3 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.98] gap-x-3 gap-y-2 overflow-hidden min-w-0 w-full ${
                   theme === "emerald-velvet"
-                    ? "bg-[#011a12] border-[#c5a85c]/35 hover:border-[#c5a85c] text-[#FAF8F5] hover:bg-[#012519]"
+                    ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] hover:border-[#059669] text-[#0f172a] hover:bg-[#fbfefd] shadow-xs"
                     : theme === "navy-velvet"
                       ? "bg-[#F8FAFC] border-[#3F63C6]/25 hover:border-[#3F63C6] text-slate-850 hover:bg-[#EFF6FF]"
                       : theme === "gold-velvet"
@@ -787,7 +789,7 @@ export default function IndexScreen({
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 overflow-hidden">
                   <div className={`flex h-9 w-9 sm:h-10 sm:w-10 lg:h-11 lg:w-11 rounded-xl items-center justify-center font-amiri font-extrabold text-sm sm:text-base lg:text-lg border shrink-0 ${
                     theme === "emerald-velvet"
-                      ? "bg-[#c5a85c]/15 text-[#c5a85c] border-[#c5a85c]/30"
+                      ? "bg-[#ecfbf5] text-[#065f46] border-[#a7f3d0]"
                       : theme === "navy-velvet"
                         ? "bg-[#3F63C6]/10 text-[#3F63C6] border-[#3F63C6]/20"
                         : theme === "gold-velvet"
@@ -799,7 +801,7 @@ export default function IndexScreen({
                   <div className="text-right flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
                     <span className={`text-[18px] sm:text-[22px] md:text-[30px] lg:text-[34px] font-normal leading-tight select-none truncate max-w-full block ${
                       theme === "emerald-velvet"
-                        ? "text-[#FAF8F5]"
+                        ? "text-[#0f172a]"
                         : theme === "gold-velvet"
                           ? "text-[#011c14]"
                           : isDark ? "text-slate-100" : "text-slate-900"
@@ -814,7 +816,7 @@ export default function IndexScreen({
                   <span className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap ${
                     surah.revelationType === "Meccan" 
                       ? theme === "emerald-velvet"
-                        ? "bg-[#c5a85c]/15 text-[#c5a85c] border border-[#c5a85c]/30 font-bold"
+                        ? "bg-[#ecfbf5] text-[#065f46] border border-[#a7f3d0] font-bold"
                         : theme === "navy-velvet"
                           ? "bg-amber-50 text-amber-700 border border-amber-200/60"
                           : theme === "gold-velvet"
@@ -823,7 +825,7 @@ export default function IndexScreen({
                               ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold"
                               : "bg-amber-50 text-amber-700 border border-amber-100"
                       : theme === "emerald-velvet"
-                        ? "bg-[#011c12] text-[#FAF8F5]/90 border border-[#c5a85c]/20 font-bold"
+                        ? "bg-[#d1fae5]/60 text-[#064e3b] border border-[#a7f3d0] font-bold"
                         : theme === "navy-velvet"
                           ? "bg-[#3F63C6]/10 text-[#3F63C6] border border-[#3F63C6]/25"
                           : theme === "gold-velvet"
@@ -836,7 +838,7 @@ export default function IndexScreen({
                   </span>
                   <span className={`font-amiri text-xs sm:text-sm lg:text-[15px] font-bold px-2 sm:px-2.5 py-1 rounded-lg whitespace-nowrap ${
                     theme === "emerald-velvet"
-                      ? "text-[#c5a85c] bg-[#c5a85c]/10 border border-[#c5a85c]/20"
+                      ? "text-[#059669] bg-[#ecfbf5] border border-[#a7f3d0]"
                       : theme === "navy-velvet"
                         ? "text-[#3F63C6] bg-[#3F63C6]/10 border border-[#3F63C6]/20"
                         : theme === "gold-velvet"
@@ -902,7 +904,7 @@ export default function IndexScreen({
                         : theme === "gold-velvet"
                           ? "bg-[#f5eedc] text-[#8c6b23] border border-[#c5a85c]/40"
                           : theme === "emerald-velvet"
-                            ? "bg-[#011a12] text-[#c5a85c] border border-[#c5a85c]/30"
+                            ? "bg-[#ecfbf5] text-[#065f46] border border-[#a7f3d0] border-t-[3px] border-t-[#059669]"
                             : isDark
                               ? "bg-slate-900 text-emerald-400 border border-emerald-500/30"
                               : "bg-emerald-100/80 text-emerald-900 border border-emerald-200"
@@ -929,7 +931,7 @@ export default function IndexScreen({
                                   : theme === "gold-velvet"
                                     ? "bg-[#FFFDF5] border-[#c5a85c]/35 hover:border-[#c5a85c] text-[#011c14] hover:bg-[#FAF5E6]"
                                     : theme === "emerald-velvet"
-                                      ? "bg-[#011a12] border-[#c5a85c]/35 hover:border-[#c5a85c] text-[#FAF8F5] hover:bg-[#012519]"
+                                      ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] hover:border-[#059669] text-[#0f172a] hover:bg-[#fbfefd] shadow-xs"
                                       : isDark
                                         ? "bg-slate-900 border-slate-800 hover:border-emerald-500/50 text-slate-100"
                                         : "bg-white border-slate-200/80 hover:border-emerald-600 hover:bg-slate-50/70 hover:shadow-md text-slate-850"
@@ -946,7 +948,7 @@ export default function IndexScreen({
                                 <p 
                                   className={`text-xl sm:text-2xl leading-loose font-uthmanic font-bold ${
                                     theme === "emerald-velvet"
-                                      ? "text-[#FAF8F5]"
+                                      ? "text-[#0f172a]"
                                       : theme === "gold-velvet"
                                         ? "text-[#011c14]"
                                         : isDark ? "text-slate-100" : "text-slate-900"
@@ -970,22 +972,26 @@ export default function IndexScreen({
                                   <span className={`text-lg sm:text-xl md:text-2xl font-normal leading-none select-none ${
                                     theme === "navy-velvet"
                                       ? "text-[#3F63C6]"
-                                      : theme === "gold-velvet" || theme === "emerald-velvet"
-                                        ? "text-[#c5a85c]"
-                                        : isDark
-                                          ? "text-emerald-400"
-                                          : "text-emerald-700"
+                                      : theme === "emerald-velvet"
+                                        ? "text-[#065f46]"
+                                        : theme === "gold-velvet"
+                                          ? "text-[#c5a85c]"
+                                          : isDark
+                                            ? "text-emerald-400"
+                                            : "text-emerald-700"
                                   }`} style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}>
                                     {getSurahHeaderGlyph(quarter.surahNumber, surahsList.find(s => s.number === quarter.surahNumber)?.name)}
                                   </span>
                                   <span className={`font-amiri text-xs sm:text-sm font-semibold ${
                                     theme === "navy-velvet"
                                       ? "text-[#3F63C6]"
-                                      : theme === "gold-velvet" || theme === "emerald-velvet"
-                                        ? "text-[#c5a85c]/80"
-                                        : isDark
-                                          ? "text-emerald-300/80"
-                                          : "text-emerald-700"
+                                      : theme === "emerald-velvet"
+                                        ? "text-[#059669]"
+                                        : theme === "gold-velvet"
+                                          ? "text-[#c5a85c]/80"
+                                          : isDark
+                                            ? "text-emerald-300/80"
+                                            : "text-emerald-700"
                                   }`}>
                                     الآية {toArabicNumerals(quarter.ayahNumber)} • الصفحة {toArabicNumerals(quarter.page)}
                                   </span>
@@ -1028,26 +1034,26 @@ export default function IndexScreen({
                   : theme === "gold-velvet"
                     ? "bg-[#FAF5E6] border-[#c5a85c]/35 text-[#011c14]"
                     : theme === "emerald-velvet"
-                      ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+                      ? "bg-[#ecfbf5] border-[#a7f3d0] text-[#0f172a]"
                       : isDark 
                         ? "bg-slate-900 border-slate-800 text-slate-100" 
                         : "bg-emerald-50/80 border-emerald-200 text-[#1A3A22]"
               }`}>
-                <p className={`text-xs sm:text-sm font-bold mb-2 ${theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-700"}`}>الموقع الحالي في المصحف الشريف</p>
+                <p className={`text-xs sm:text-sm font-bold mb-2 ${theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-700"}`}>الموقع الحالي في المصحف الشريف</p>
                 <div className="flex justify-around items-center text-sm sm:text-base font-bold">
                   <div className="space-y-1">
-                    <span className="text-xs sm:text-sm text-slate-400 block">الجزء</span>
+                    <span className={`text-xs sm:text-sm block ${theme === "emerald-velvet" ? "text-[#065f46]/70" : "text-slate-400"}`}>الجزء</span>
                     <span className={`font-amiri text-lg sm:text-xl font-bold ${
-                      theme === "navy-velvet" ? "text-slate-800" : theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-amber-600"
+                      theme === "navy-velvet" ? "text-slate-800" : theme === "emerald-velvet" ? "text-[#059669]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-amber-600"
                     }`}>
                       الجزء {toArabicNumerals(curJuzNum)}
                     </span>
                   </div>
-                  <div className={`h-8 w-[1px] ${isDark ? "bg-slate-800" : "bg-slate-300"}`} />
+                  <div className={`h-8 w-[1px] ${theme === "emerald-velvet" ? "bg-[#a7f3d0]" : isDark ? "bg-slate-800" : "bg-slate-300"}`} />
                   <div className="space-y-1">
-                    <span className="text-xs sm:text-sm text-slate-400 block">السورة</span>
+                    <span className={`text-xs sm:text-sm block ${theme === "emerald-velvet" ? "text-[#065f46]/70" : "text-slate-400"}`}>السورة</span>
                     <span className={`font-amiri text-lg sm:text-xl font-bold ${
-                      theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-700"
+                      theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-700"
                     }`}>
                       سورة {curSurahName}
                     </span>
@@ -1062,12 +1068,12 @@ export default function IndexScreen({
                   : theme === "gold-velvet"
                     ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14] shadow-sm"
                     : theme === "emerald-velvet"
-                      ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+                      ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] text-[#0f172a] shadow-xs"
                       : isDark 
                         ? "bg-slate-900 border-slate-800 shadow-sm text-slate-100" 
                         : "bg-white border-slate-200/80 shadow-sm text-slate-850"
               }`}>
-                <span className={`text-xs sm:text-sm font-bold ${theme === "emerald-velvet" ? "text-[#FAF8F5]/70" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-400"}`}>اختر أو اكتب رقم الصفحة (١ - ٦٠٤)</span>
+                <span className={`text-xs sm:text-sm font-bold ${theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-400"}`}>اختر أو اكتب رقم الصفحة (١ - ٦٠٤)</span>
                 
                 {/* Numeric Controls Block */}
                 <div className="flex items-center gap-4 justify-center w-full">
@@ -1083,7 +1089,7 @@ export default function IndexScreen({
                         : theme === "gold-velvet"
                           ? "bg-[#FAF5E6] border-[#c5a85c]/40 hover:bg-[#f5eedc] text-[#011c14]"
                           : theme === "emerald-velvet"
-                            ? "bg-[#012519] border-[#c5a85c]/40 hover:bg-[#012c1e] text-[#c5a85c]"
+                            ? "bg-[#ecfbf5] border-[#a7f3d0] hover:bg-[#d1fae5] text-[#065f46]"
                             : isDark 
                               ? "bg-slate-800 border-slate-700 hover:bg-slate-750 text-emerald-400" 
                               : "bg-emerald-50 border-emerald-200 hover:bg-emerald-100 text-emerald-850"
@@ -1101,7 +1107,7 @@ export default function IndexScreen({
                           : theme === "gold-velvet"
                             ? "bg-[#FAF5E6] border-[#c5a85c]/40 text-[#011c14] focus-within:border-[#c5a85c] focus-within:bg-[#FFFDF5]"
                             : theme === "emerald-velvet"
-                              ? "bg-[#012519] border-[#c5a85c]/40 text-[#FAF8F5] focus-within:border-[#c5a85c]"
+                              ? "bg-[#fbfefd] border-[#a7f3d0] text-[#065f46] focus-within:border-[#059669]"
                               : isDark 
                                 ? "bg-slate-950 border-slate-800 text-emerald-400 focus-within:border-emerald-500" 
                                 : "bg-emerald-50/50 border-emerald-200 text-[#1A3A22] focus-within:border-emerald-600 focus-within:bg-white"
@@ -1128,7 +1134,7 @@ export default function IndexScreen({
                               }}
                               className={`h-[54px] w-full flex items-center justify-center snap-center shrink-0 cursor-pointer transition-all duration-200 font-amiri text-3xl font-extrabold ${
                                 isSel
-                                  ? (theme === "navy-velvet" ? "text-[#3F63C6] scale-100" : theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c] scale-100" : isDark ? "text-emerald-400 scale-100" : "text-[#1A3A22] scale-100")
+                                  ? (theme === "navy-velvet" ? "text-[#3F63C6] scale-100" : theme === "emerald-velvet" ? "text-[#059669] scale-100" : theme === "gold-velvet" ? "text-[#c5a85c] scale-100" : isDark ? "text-emerald-400 scale-100" : "text-[#1A3A22] scale-100")
                                   : "text-slate-300 dark:text-slate-700 scale-90"
                               }`}
                             >
@@ -1153,7 +1159,7 @@ export default function IndexScreen({
                         : theme === "gold-velvet"
                           ? "bg-[#FAF5E6] border-[#c5a85c]/40 hover:bg-[#f5eedc] text-[#011c14]"
                           : theme === "emerald-velvet"
-                            ? "bg-[#012519] border-[#c5a85c]/40 hover:bg-[#012c1e] text-[#c5a85c]"
+                            ? "bg-[#ecfbf5] border-[#a7f3d0] hover:bg-[#d1fae5] text-[#065f46]"
                             : isDark 
                               ? "bg-slate-800 border-slate-700 hover:bg-slate-750 text-emerald-400" 
                               : "bg-emerald-50 border-emerald-200 hover:bg-emerald-100 text-emerald-850"
@@ -1173,11 +1179,11 @@ export default function IndexScreen({
                     onChange={(e) => {
                       handlePageChange(Number(e.target.value));
                     }}
-                    className={`w-full cursor-pointer h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none ${
-                      theme === "navy-velvet" ? "accent-[#3F63C6]" : theme === "gold-velvet" || theme === "emerald-velvet" ? "accent-[#c5a85c]" : isDark ? "accent-emerald-500" : "accent-emerald-600"
+                    className={`w-full cursor-pointer h-2 rounded-lg appearance-none ${
+                      theme === "emerald-velvet" ? "bg-[#d1fae5] accent-[#059669]" : theme === "navy-velvet" ? "bg-slate-200 accent-[#3F63C6]" : theme === "gold-velvet" ? "bg-slate-200 accent-[#c5a85c]" : isDark ? "bg-slate-800 accent-emerald-500" : "bg-slate-200 accent-emerald-600"
                     }`}
                   />
-                  <div className="flex justify-between text-xs sm:text-sm text-slate-400 font-bold mt-2 px-1">
+                  <div className={`flex justify-between text-xs sm:text-sm font-bold mt-2 px-1 ${theme === "emerald-velvet" ? "text-[#065f46]/70" : "text-slate-400"}`}>
                     <span>الصفحة ١</span>
                     <span>الجزء ١٥ (نصف المصحف)</span>
                     <span>الصفحة ٦٠٤</span>
@@ -1196,7 +1202,7 @@ export default function IndexScreen({
                       : theme === "gold-velvet"
                         ? "border-[#c5a85c] bg-[#c5a85c] text-[#011c14] hover:bg-[#d8bd70] font-black"
                         : theme === "emerald-velvet"
-                          ? "border-[#c5a85c] bg-[#c5a85c] text-[#011a12] hover:bg-[#d8bd70] font-black"
+                          ? "border-[#047857] bg-[#059669] text-white hover:bg-[#047857] font-bold"
                           : isDark
                             ? "border-emerald-500 bg-emerald-600 text-white hover:bg-emerald-500 font-black"
                             : "border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800 font-bold"
@@ -1264,7 +1270,7 @@ function QuarterSvgPreview({ page, isDark, theme, onOpenPage }: QuarterSvgPrevie
       : theme === "gold-velvet"
         ? "bg-[#FCF9F2] border-[#c5a85c]/20"
         : theme === "emerald-velvet"
-          ? "bg-[#022319] border-[#c5a85c]/25 text-[#FAF8F5]"
+          ? "bg-white border-[#a7f3d0] text-[#0f172a]"
           : isDark
             ? "bg-[#030d0a] border-emerald-950 text-emerald-100"
             : "bg-[#fcfdfd] border-emerald-900/10 text-[#0f4c3a]",
@@ -1273,7 +1279,7 @@ function QuarterSvgPreview({ page, isDark, theme, onOpenPage }: QuarterSvgPrevie
       : theme === "gold-velvet"
         ? "bg-[#c5a85c] hover:bg-[#c5a85c]/90 text-[#011c14]"
         : theme === "emerald-velvet"
-          ? "bg-[#c5a85c] hover:bg-[#c5a85c]/90 text-[#011a12]"
+          ? "bg-[#059669] hover:bg-[#047857] text-white"
           : isDark
             ? "bg-emerald-600 hover:bg-emerald-500 text-white"
             : "bg-emerald-800 hover:bg-emerald-700 text-white",
@@ -1284,13 +1290,13 @@ function QuarterSvgPreview({ page, isDark, theme, onOpenPage }: QuarterSvgPrevie
       {loading && (
         <div className="py-8 flex flex-col items-center gap-2">
           <div className={`animate-spin rounded-full h-8 w-8 border-4 ${
-            theme === "emerald-velvet" ? "border-[#34d399]" :
+            theme === "emerald-velvet" ? "border-[#059669]" :
             theme === "gold-velvet" ? "border-[#c5a85c]" :
             theme === "navy-velvet" ? "border-[#3F63C6]" :
             "border-emerald-500"
           } border-t-transparent`}></div>
           <p className={`text-xs font-semibold ${
-            theme === "emerald-velvet" ? "text-[#34d399]" :
+            theme === "emerald-velvet" ? "text-[#065f46]" :
             theme === "gold-velvet" ? "text-[#c5a85c]" :
             theme === "navy-velvet" ? "text-[#3F63C6]" :
             "text-slate-400"

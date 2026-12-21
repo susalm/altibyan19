@@ -297,7 +297,7 @@ export async function fetchAuthenticAsbab(
 }
 
 /**
- * 4. التدبر: ليدبروا آياته + التفسير والتدبر والعمل
+ * 4. التدبر: ليدبروا آياته + القرآن تدبر وعمل
  */
 export async function fetchAuthenticTadabbur(
   surahNumber: number,
@@ -314,7 +314,8 @@ export async function fetchAuthenticTadabbur(
     return localTdabr;
   }
 
-  const remoteCacheKey = `${surahNumber}:${ayahNumber}:tadabbur_wa_amal_v3`;
+  const remoteCacheKey = `${surahNumber}:${ayahNumber}:tadabbur_wa_amal_v4`;
+  const oldRemoteCacheKey = `${surahNumber}:${ayahNumber}:tadabbur_wa_amal_v3`;
   const legacyCacheKey = `${surahNumber}:${ayahNumber}:${mode}`;
 
   return dedupeInFlight(`tadabbur:${surahNumber}:${ayahNumber}:${mode}`, async () => {
@@ -323,6 +324,7 @@ export async function fetchAuthenticTadabbur(
     if (oldCached) {
       deleteFromLibraryCache(legacyCacheKey).catch(() => {});
     }
+    deleteFromLibraryCache(oldRemoteCacheKey).catch(() => {});
 
     let remoteParsed: string | null = null;
     const cachedRemote = await getFromLibraryCache(remoteCacheKey);
@@ -367,7 +369,7 @@ export async function fetchAuthenticTadabbur(
       return parts.join("\n\n---\n\n");
     }
 
-    return "[ليدبروا آياته]\nالعنوان: توثيق مصادر التدبر\nالتدبر: لم ترد وقفة تدبرية مدونة لهذه الآية الكريمة في كتب التدبر المتوفرة حالياً.\nالقائل: مركز تدبر للدراسات والبحوث القرآنية\nالمصدر: ليدبروا آياته / التفسير والتدبر والعمل";
+    return "[ليدبروا آياته]\nالعنوان: توثيق مصادر التدبر\nالتدبر: لم ترد وقفة تدبرية مدونة لهذه الآية الكريمة في كتب التدبر المتوفرة حالياً.\nالقائل: مركز تدبر للدراسات والبحوث القرآنية\nالمصدر: ليدبروا آياته / القرآن تدبر وعمل";
   });
 }
 

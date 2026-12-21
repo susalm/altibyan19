@@ -133,7 +133,7 @@ export const SurahSelectModal: React.FC<SurahSelectDropdownProps> = ({
           align === "left" ? "left-0" : "right-0"
         } z-[9999] rounded-2xl border shadow-2xl flex flex-col overflow-hidden ${
           theme === "emerald-velvet"
-            ? "bg-[#011e15] border-[#c5a85c]/40 text-[#FAF8F5]"
+            ? "bg-[#F1FAF5] border-[#a7f3d0] text-[#0f172a]"
             : theme === "navy-velvet"
               ? "bg-[#F0F7FF] border-[#3F63C6]/30 text-slate-900"
               : theme === "gold-velvet"
@@ -157,7 +157,7 @@ export const SurahSelectModal: React.FC<SurahSelectDropdownProps> = ({
         <div className="p-2 border-b border-inherit shrink-0">
           <div className={`relative flex items-center px-2.5 py-1.5 rounded-xl border transition-all ${
             theme === "emerald-velvet"
-              ? "bg-[#01140e] border-[#c5a85c]/30 text-[#FAF8F5]"
+              ? "bg-white border-[#a7f3d0] text-[#0f172a]"
               : theme === "navy-velvet"
                 ? "bg-white border-[#3F63C6]/30 text-slate-900"
                 : theme === "gold-velvet"
@@ -219,14 +219,14 @@ export const SurahSelectModal: React.FC<SurahSelectDropdownProps> = ({
                   className={`w-full px-3 py-3 sm:py-3.5 min-h-[58px] sm:min-h-[64px] rounded-xl border flex items-center justify-between transition-all duration-150 cursor-pointer text-right group touch-pan-y ${
                     isSelected
                       ? theme === "emerald-velvet"
-                        ? "bg-[#012f20] border-[#34d399] text-[#FAF8F5] shadow-2xs"
+                        ? "bg-[#ecfbf5] border-[#059669] text-[#065f46] shadow-2xs"
                         : theme === "navy-velvet"
                           ? "bg-[#3F63C6]/15 border-[#3F63C6] text-slate-900 dark:text-white shadow-2xs"
                           : theme === "gold-velvet"
                             ? "bg-[#c5a85c]/25 border-[#c5a85c] text-amber-950 shadow-2xs"
                             : "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-slate-900 dark:text-slate-100 shadow-2xs"
                       : theme === "emerald-velvet"
-                        ? "bg-[#011a12] border-transparent text-[#FAF8F5] hover:bg-[#012519]"
+                        ? "bg-white border-[#d1fae5] text-[#0f172a] hover:bg-[#ecfbf5]"
                         : theme === "navy-velvet"
                           ? "bg-white border-transparent text-slate-800 hover:bg-[#EAEBED]"
                           : theme === "gold-velvet"
@@ -239,9 +239,9 @@ export const SurahSelectModal: React.FC<SurahSelectDropdownProps> = ({
                   <div className="flex items-center gap-3 overflow-visible py-0.5">
                     <span className={`flex h-7 w-7 sm:h-8 sm:w-8 rounded-lg items-center justify-center font-amiri font-bold text-xs sm:text-sm border shrink-0 ${
                       isSelected
-                        ? "bg-emerald-500 text-white border-emerald-400"
+                        ? "bg-[#059669] text-white border-[#059669]"
                         : theme === "emerald-velvet"
-                          ? "bg-[#c5a85c]/15 text-[#c5a85c] border-[#c5a85c]/30"
+                          ? "bg-[#ecfbf5] text-[#065f46] border-[#a7f3d0]"
                           : theme === "navy-velvet"
                             ? "bg-[#3F63C6]/10 text-[#3F63C6] border-[#3F63C6]/20"
                             : theme === "gold-velvet"

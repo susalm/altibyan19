@@ -293,7 +293,7 @@ const BismillahBanner = ({ theme, surahNumber, isDark }: { theme: string; surahN
             : theme === "gold-velvet"
               ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
               : theme === "emerald-velvet"
-                ? "via-[#34d399]/40 to-[#34d399]/85"
+                ? "via-[#059669]/40 to-[#059669]/85"
                 : theme === "navy-velvet"
                   ? "via-[#1b3168]/40 to-[#1b3168]/85"
                   : "via-emerald-700/30 to-emerald-700/75"
@@ -304,7 +304,7 @@ const BismillahBanner = ({ theme, surahNumber, isDark }: { theme: string; surahN
             isDark
               ? "text-slate-100"
               : theme === "emerald-velvet"
-                ? "text-[#FAF8F5]"
+                ? "text-[#064e3b]"
                 : theme === "gold-velvet"
                   ? "text-amber-950"
                   : "text-slate-950"
@@ -324,7 +324,7 @@ const BismillahBanner = ({ theme, surahNumber, isDark }: { theme: string; surahN
             : theme === "gold-velvet"
               ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
               : theme === "emerald-velvet"
-                ? "via-[#34d399]/40 to-[#34d399]/85"
+                ? "via-[#059669]/40 to-[#059669]/85"
                 : theme === "navy-velvet"
                   ? "via-[#1b3168]/40 to-[#1b3168]/85"
                   : "via-emerald-700/30 to-emerald-700/75"
@@ -381,10 +381,10 @@ const SurahMukhtasarMaqasidCard = ({
       : theme === "gold-velvet"
         ? "text-[#8c6b23]"
         : theme === "emerald-velvet"
-          ? "text-[#c5a85c]"
+          ? "text-[#059669]"
           : isDark
             ? "text-emerald-400"
-            : "text-emerald-700";
+            : "text-[#065f46]";
 
   return (
     <div
@@ -392,14 +392,14 @@ const SurahMukhtasarMaqasidCard = ({
       dir="rtl"
       className={`w-full rounded-2xl border-2 overflow-hidden shadow-xs relative select-none transition-colors duration-300 ${
         theme === "emerald-velvet"
-          ? "bg-[#012519] border-[#c5a85c]/35 text-[#FAF8F5]"
+          ? "bg-white border-[#a7f3d0] text-[#0f172a]"
           : theme === "gold-velvet"
             ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14]"
             : theme === "navy-velvet"
               ? "bg-white border-[#3F63C6]/25 text-slate-900"
               : isDark
                 ? "bg-slate-900 border-slate-800 text-slate-100"
-                : "bg-white border-emerald-200/80 text-slate-900"
+                : "bg-white border-[#a7f3d0] text-[#0f172a]"
       }`}
     >
       <div
@@ -407,26 +407,26 @@ const SurahMukhtasarMaqasidCard = ({
           theme === "gold-velvet"
             ? "bg-[#c5a85c]"
             : theme === "emerald-velvet"
-              ? "bg-[#c5a85c]"
+              ? "bg-[#00a870]"
               : theme === "navy-velvet"
                 ? "bg-[#3F63C6]"
                 : isDark
                   ? "bg-emerald-500"
-                  : "bg-emerald-600"
+                  : "bg-[#00a870]"
         }`}
       />
 
       <div
         className={`px-4 py-2.5 flex items-center justify-between border-b text-xs sm:text-sm font-bold gap-2 ${
           theme === "emerald-velvet"
-            ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+            ? "bg-[#ecfbf5] border-[#b7edd6] text-[#065f46]"
             : theme === "gold-velvet"
               ? "bg-[#FAF5E6] border-[#c5a85c]/35 text-[#011c14]"
               : theme === "navy-velvet"
                 ? "bg-[#EFF6FF] border-[#3F63C6]/25 text-slate-900"
                 : isDark
                   ? "bg-slate-950/90 border-slate-800 text-slate-200"
-                  : "bg-emerald-50/80 border-emerald-200/80 text-emerald-950"
+                  : "bg-[#ecfbf5] border-[#b7edd6] text-[#065f46]"
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -442,13 +442,13 @@ const SurahMukhtasarMaqasidCard = ({
             onClick={handleCopy}
             className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center shadow-2xs ${
               copied
-                ? "bg-emerald-500/25 border-emerald-400 text-emerald-300"
+                ? "bg-emerald-500/25 border-emerald-400 text-emerald-700"
                 : theme === "navy-velvet"
                   ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50"
                   : theme === "gold-velvet"
                     ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]"
                     : theme === "emerald-velvet"
-                      ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]"
+                      ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]"
                       : isDark
                         ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750"
                         : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
@@ -456,7 +456,7 @@ const SurahMukhtasarMaqasidCard = ({
             title={copied ? "تم النسخ" : "نسخ مقاصد السورة"}
             aria-label="نسخ مقاصد السورة"
           >
-            {copied ? <Check size={14} className="text-emerald-400 stroke-[2.5px]" /> : <Copy size={14} />}
+            {copied ? <Check size={14} className="text-emerald-600 stroke-[2.5px]" /> : <Copy size={14} />}
           </button>
 
           {onUpdateFontSize && (
@@ -474,7 +474,7 @@ const SurahMukhtasarMaqasidCard = ({
                     : theme === "gold-velvet"
                       ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]"
                       : theme === "emerald-velvet"
-                        ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]"
+                        ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]"
                         : isDark
                           ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750"
                           : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
@@ -496,7 +496,7 @@ const SurahMukhtasarMaqasidCard = ({
                     : theme === "gold-velvet"
                       ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]"
                       : theme === "emerald-velvet"
-                        ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]"
+                        ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]"
                         : isDark
                           ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750"
                           : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
@@ -564,9 +564,9 @@ const AyahReadingHeader = ({ page, theme, isDark }: { page: number; theme: strin
     borderColor = isDark ? "#fcd34d" : "#967228";
     textColor = isDark ? "#fef08a" : "#715112";
   } else if (theme === "emerald-velvet") {
-    bgFill = isDark ? "#01241A" : "#ECEAE4";
-    borderColor = isDark ? "#34D399" : "#044f31";
-    textColor = isDark ? "#a7f3d0" : "#044f31";
+    bgFill = isDark ? "#01241A" : "#ecfbf5";
+    borderColor = isDark ? "#34D399" : "#059669";
+    textColor = isDark ? "#a7f3d0" : "#065f46";
   } else if (isDark) {
     bgFill = "#1E293B";
     borderColor = "#34D399";
@@ -1057,7 +1057,7 @@ const parseGharibItems = parseLinguisticItems;
 
 const getBalaghaTitleColorClass = (t: string, dark: boolean): string => {
   if (t === "emerald-velvet") {
-    return "text-[#f87171]"; // Vivid crimson red on dark emerald
+    return "text-[#dc2626]"; // Vibrant red on crisp light emerald-and-white
   }
   if (t === "gold-velvet") {
     return "text-[#b91c1c]"; // Rich deep burgundy red on warm gold
@@ -1073,7 +1073,7 @@ const getBalaghaTitleColorClass = (t: string, dark: boolean): string => {
 
 const getLinguisticWordColorClass = (t: string, dark: boolean): string => {
   if (t === "emerald-velvet") {
-    return "text-[#f87171]"; // Vivid crimson red on dark emerald
+    return "text-[#dc2626]"; // Vibrant red on crisp light emerald-and-white
   }
   if (t === "navy-velvet") {
     return "text-[#ef4444]"; // Vivid bright red on navy
@@ -1408,8 +1408,8 @@ const AyahWithTafsirCard = ({
     fontColorClass = "text-slate-900";
     tafsirCardBgClass = "bg-white border-2 border-[#3F63C6]/25 text-slate-900 shadow-xs";
   } else if (theme === "emerald-velvet") {
-    fontColorClass = "text-[#FAF8F5]";
-    tafsirCardBgClass = "bg-[#012519] border-2 border-[#c5a85c]/35 text-[#FAF8F5] shadow-md";
+    fontColorClass = "text-[#0f172a]";
+    tafsirCardBgClass = "bg-white border-2 border-[#a7f3d0] text-[#0f172a] shadow-xs";
   } else if (isDark) {
     fontColorClass = "text-slate-100";
     tafsirCardBgClass = "bg-slate-900 border-2 border-slate-800 text-slate-100 shadow-md";
@@ -1679,40 +1679,40 @@ const AyahWithTafsirCard = ({
             : ""
         } ${
           theme === "emerald-velvet"
-            ? "bg-[#012519] border-[#c5a85c]/35 text-[#FAF8F5]"
+            ? "bg-white border-[#a7f3d0] text-[#0f172a]"
             : theme === "gold-velvet"
               ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14]"
               : theme === "navy-velvet"
                 ? "bg-white border-[#3F63C6]/25 text-slate-900"
                 : isDark
                   ? "bg-slate-900 border-slate-800 text-slate-100"
-                  : "bg-white border-emerald-200/80 text-slate-900"
+                  : "bg-white border-[#a7f3d0] text-[#0f172a]"
         }`}
         dir="rtl"
       >
         {/* Top Accent Color Line */}
         <div className={`absolute top-0 right-0 left-0 h-[4px] z-10 ${
           theme === "gold-velvet" ? "bg-[#c5a85c]" :
-          theme === "emerald-velvet" ? "bg-[#c5a85c]" :
+          theme === "emerald-velvet" ? "bg-[#00a870]" :
           theme === "navy-velvet" ? "bg-[#3F63C6]" :
           isDark ? "bg-emerald-500" :
-          "bg-emerald-600"
+          "bg-[#00a870]"
         }`} />
 
         {/* Header Bar */}
         <div className={`px-4 py-2.5 flex items-center justify-between border-b text-xs sm:text-sm font-bold select-none gap-2 ${
           theme === "emerald-velvet"
-            ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+            ? "bg-[#ecfbf5] border-[#b7edd6] text-[#065f46]"
             : theme === "gold-velvet"
               ? "bg-[#FAF5E6] border-[#c5a85c]/35 text-[#011c14]"
               : theme === "navy-velvet"
                 ? "bg-[#EFF6FF] border-[#3F63C6]/25 text-slate-900"
                 : isDark
                   ? "bg-slate-950/90 border-slate-800 text-slate-200"
-                  : "bg-emerald-50/80 border-emerald-200/80 text-emerald-950"
+                  : "bg-[#ecfbf5] border-[#b7edd6] text-[#065f46]"
         }`}>
           <div className="flex items-center gap-2 overflow-hidden">
-            <BookOpen size={16} className={theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-600"} />
+            <BookOpen size={16} className={theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "gold-velvet" ? "text-[#c5a85c]" : theme === "emerald-velvet" ? "text-[#059669]" : isDark ? "text-emerald-400" : "text-[#059669]"} />
             <span className="truncate font-bold">الآية الكريمة</span>
           </div>
 
@@ -1730,7 +1730,7 @@ const AyahWithTafsirCard = ({
               className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center shadow-2xs disabled:opacity-30 disabled:pointer-events-none ${
                 theme === "navy-velvet" ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50" :
                 theme === "gold-velvet" ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]" :
-                theme === "emerald-velvet" ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]" :
+                theme === "emerald-velvet" ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]" :
                 isDark ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750" : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
               }`}
               title="زيادة حجم خط الآيات (لجميع الآيات)"
@@ -1751,7 +1751,7 @@ const AyahWithTafsirCard = ({
               className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center shadow-2xs disabled:opacity-30 disabled:pointer-events-none ${
                 theme === "navy-velvet" ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50" :
                 theme === "gold-velvet" ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]" :
-                theme === "emerald-velvet" ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]" :
+                theme === "emerald-velvet" ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]" :
                 isDark ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750" : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
               }`}
               title="نقص حجم خط الآيات (لجميع الآيات)"
@@ -1770,7 +1770,7 @@ const AyahWithTafsirCard = ({
               className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center shadow-2xs ${
                 theme === "navy-velvet" ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50" :
                 theme === "gold-velvet" ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]" :
-                theme === "emerald-velvet" ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]" :
+                theme === "emerald-velvet" ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]" :
                 isDark ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750" : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
               }`}
               title="مشاركة الآية"
@@ -1789,14 +1789,16 @@ const AyahWithTafsirCard = ({
                 isBookmarked
                   ? theme === "navy-velvet"
                     ? "bg-[#3F63C6]/15 text-[#3F63C6] border-[#3F63C6]/60 font-bold"
-                    : theme === "gold-velvet" || theme === "emerald-velvet"
+                    : theme === "gold-velvet"
                       ? "bg-[#c5a85c]/15 text-[#c5a85c] border-[#c5a85c]/60 font-bold"
-                      : isDark
-                        ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/50"
-                        : "bg-emerald-100 text-emerald-800 border-emerald-300"
+                      : theme === "emerald-velvet"
+                        ? "bg-[#ecfbf5] text-[#059669] border-[#059669]/60 font-bold"
+                        : isDark
+                          ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/50"
+                          : "bg-emerald-100 text-emerald-800 border-emerald-300"
                   : theme === "navy-velvet" ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50" :
                     theme === "gold-velvet" ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]" :
-                    theme === "emerald-velvet" ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]" :
+                    theme === "emerald-velvet" ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]" :
                     isDark ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750" : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
               }`}
               title={isBookmarked ? "تعديل أو إزالة العلامة" : "وضع علامة (فاصلة)"}
@@ -1824,14 +1826,16 @@ const AyahWithTafsirCard = ({
                 internalHasNote
                   ? theme === "navy-velvet"
                     ? "bg-[#3F63C6]/15 text-[#3F63C6] border-[#3F63C6]/50"
-                    : theme === "gold-velvet" || theme === "emerald-velvet"
+                    : theme === "gold-velvet"
                       ? "bg-[#c5a85c]/15 text-[#c5a85c] border-[#c5a85c]/50"
-                      : isDark
-                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                        : "bg-emerald-50 text-emerald-700 border-emerald-300"
+                      : theme === "emerald-velvet"
+                        ? "bg-[#ecfbf5] text-[#059669] border-[#059669]/50"
+                        : isDark
+                          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                          : "bg-emerald-50 text-emerald-700 border-emerald-300"
                   : theme === "navy-velvet" ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50" :
                     theme === "gold-velvet" ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]" :
-                    theme === "emerald-velvet" ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]" :
+                    theme === "emerald-velvet" ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]" :
                     isDark ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750" : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
               }`}
               title={internalHasNote ? "عرض وتعديل الملاحظة" : "إضافة ملاحظة على الآية"}
@@ -1849,13 +1853,10 @@ const AyahWithTafsirCard = ({
           <div 
             className={`p-4 sm:p-5 rounded-2xl border-2 text-center transition-all duration-300 ${
               theme === "gold-velvet" ? "bg-[#FAF5E6]/90 border-[#c5a85c]/35 text-[#011c14]" :
-              theme === "emerald-velvet" ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]" :
+              theme === "emerald-velvet" ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a]" :
               theme === "navy-velvet" ? "bg-[#F8FAFC] border-[#3F63C6]/20 text-slate-900" :
-              isDark ? "bg-slate-950/80 border-slate-800/90 text-slate-100" : "bg-[#f7fff7] border-emerald-200/80 text-slate-900"
+              isDark ? "bg-slate-950/80 border-slate-800/90 text-slate-100" : "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a]"
             }`}
-            style={{
-              backgroundColor: theme === "emerald-velvet" ? undefined : theme === "gold-velvet" ? undefined : theme === "navy-velvet" ? undefined : isDark ? undefined : "#f7fff7"
-            }}
           >
             <p 
               className={`font-serif ${ayah.numberInSurah === 1 ? "font-normal" : "font-medium"} leading-loose text-center selection:bg-emerald-200 selection:text-slate-900 w-full ${fontColorClass} ${activeFontClass}`}
@@ -1886,40 +1887,40 @@ const AyahWithTafsirCard = ({
         style={{ touchAction: "pan-y pinch-zoom" }}
         className={`w-full rounded-2xl border-2 overflow-hidden shadow-xs transition-colors duration-300 relative cursor-pointer touch-pan-y ${
           theme === "emerald-velvet"
-            ? "bg-[#012519] border-[#c5a85c]/35 text-[#FAF8F5]"
+            ? "bg-white border-[#a7f3d0] text-[#0f172a]"
             : theme === "gold-velvet"
               ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14]"
               : theme === "navy-velvet"
                 ? "bg-white border-[#3F63C6]/25 text-slate-900"
                 : isDark
                   ? "bg-slate-900 border-slate-800 text-slate-100"
-                  : "bg-white border-emerald-200/80 text-slate-900"
+                  : "bg-white border-[#a7f3d0] text-[#0f172a]"
         }`}
         dir="rtl"
       >
         {/* Top Accent Color Line */}
         <div className={`absolute top-0 right-0 left-0 h-[4px] z-10 ${
           theme === "gold-velvet" ? "bg-[#c5a85c]" :
-          theme === "emerald-velvet" ? "bg-[#c5a85c]" :
+          theme === "emerald-velvet" ? "bg-[#00a870]" :
           theme === "navy-velvet" ? "bg-[#3F63C6]" :
           isDark ? "bg-emerald-500" :
-          "bg-emerald-600"
+          "bg-[#00a870]"
         }`} />
 
         {/* Header Bar */}
         <div className={`px-4 py-2.5 flex items-center justify-between border-b text-xs sm:text-sm font-bold select-none gap-2 ${
           theme === "emerald-velvet"
-            ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+            ? "bg-[#ecfbf5] border-[#b7edd6] text-[#065f46]"
             : theme === "gold-velvet"
               ? "bg-[#FAF5E6] border-[#c5a85c]/35 text-[#011c14]"
               : theme === "navy-velvet"
                 ? "bg-[#EFF6FF] border-[#3F63C6]/25 text-slate-900"
                 : isDark
                   ? "bg-slate-950/90 border-slate-800 text-slate-200"
-                  : "bg-emerald-50/80 border-emerald-200/80 text-emerald-950"
+                  : "bg-[#ecfbf5] border-[#b7edd6] text-[#065f46]"
         }`}>
           <div className="flex items-center gap-2 overflow-hidden">
-            <Sparkles size={16} className={theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "gold-velvet" || theme === "emerald-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-600"} />
+            <Sparkles size={16} className={theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "gold-velvet" ? "text-[#c5a85c]" : theme === "emerald-velvet" ? "text-[#059669]" : isDark ? "text-emerald-400" : "text-[#059669]"} />
             <span className="truncate font-bold">{serviceTitle}</span>
           </div>
 
@@ -1932,13 +1933,13 @@ const AyahWithTafsirCard = ({
               onClick={handleCopyTafsir}
               className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center shadow-2xs ${
                 copiedTafsir
-                  ? "bg-emerald-500/25 border-emerald-400 text-emerald-300"
+                  ? "bg-emerald-500/25 border-emerald-400 text-emerald-700"
                   : theme === "navy-velvet"
                     ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50"
                     : theme === "gold-velvet"
                       ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]"
                       : theme === "emerald-velvet"
-                        ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]"
+                        ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]"
                         : isDark
                           ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750"
                           : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
@@ -1947,7 +1948,7 @@ const AyahWithTafsirCard = ({
               aria-label="نسخ التفسير"
             >
               {copiedTafsir ? (
-                <Check size={14} className="text-emerald-400 stroke-[2.5px]" />
+                <Check size={14} className="text-emerald-600 stroke-[2.5px]" />
               ) : (
                 <Copy size={14} />
               )}
@@ -1966,7 +1967,7 @@ const AyahWithTafsirCard = ({
                   className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center shadow-2xs disabled:opacity-30 disabled:pointer-events-none ${
                     theme === "navy-velvet" ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50" :
                     theme === "gold-velvet" ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]" :
-                    theme === "emerald-velvet" ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]" :
+                    theme === "emerald-velvet" ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]" :
                     isDark ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750" : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
                   }`}
                   title="تصغير خط التفسير"
@@ -1984,7 +1985,7 @@ const AyahWithTafsirCard = ({
                   className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 flex items-center justify-center shadow-2xs disabled:opacity-30 disabled:pointer-events-none ${
                     theme === "navy-velvet" ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-blue-50" :
                     theme === "gold-velvet" ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40 hover:bg-[#f5eedc]" :
-                    theme === "emerald-velvet" ? "bg-[#011a12] text-[#c5a85c] border-[#c5a85c]/40 hover:bg-[#012519]" :
+                    theme === "emerald-velvet" ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]" :
                     isDark ? "bg-slate-800 text-emerald-400 border-slate-700 hover:bg-slate-750" : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
                   }`}
                   title="تكبير خط التفسير"
@@ -2035,7 +2036,7 @@ const AyahWithTafsirCard = ({
                         key={idx}
                         className={`pt-3 pb-1 text-sm font-bold flex items-center gap-2 select-text font-amiri font-amiri-naskh ${
                           theme === "emerald-velvet"
-                            ? "text-[#FAF8F5]/85"
+                            ? "text-[#065f46]"
                             : theme === "gold-velvet"
                               ? "text-[#011c14]/85"
                               : isDark
@@ -2065,7 +2066,7 @@ const AyahWithTafsirCard = ({
                       key={idx}
                       className={`leading-[2.2] ${contentFont} font-amiri font-amiri-naskh pb-3 border-b border-current/10 last:border-b-0 last:pb-0 ${
                         theme === "emerald-velvet"
-                          ? "text-[#FAF8F5]"
+                          ? "text-[#0f172a]"
                           : theme === "gold-velvet"
                             ? "text-[#011c14]"
                             : isDark
@@ -2201,7 +2202,7 @@ const AyahWithTafsirCard = ({
                           id={`tadabbur-card-${sIdx + 1}`}
                           className={`p-3.5 sm:p-4 rounded-xl border shadow-xs transition-all ${
                             theme === "emerald-velvet"
-                              ? "bg-[#012519]/80 border-[#c5a85c]/25 text-[#FAF8F5]"
+                              ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a]"
                               : theme === "gold-velvet"
                                 ? "bg-[#FAF8F5] border-[#c5a85c]/30 text-[#011c14]"
                                 : isDark
@@ -2250,7 +2251,7 @@ const AyahWithTafsirCard = ({
                               <td 
                                 className={`p-2.5 sm:p-3 leading-[2.2] whitespace-pre-line bg-transparent selection:bg-emerald-200 selection:text-slate-900 ${
                                   theme === "emerald-velvet"
-                                    ? "text-[#FAF8F5]/95"
+                                    ? "text-[#0f172a]"
                                     : theme === "gold-velvet"
                                       ? "text-[#011c14]/95"
                                       : isDark
@@ -2310,7 +2311,7 @@ const AyahWithTafsirCard = ({
               <div 
                 className={`leading-[2.2] ${contentFont} ${isEnglish ? "" : "font-amiri font-amiri-naskh"} whitespace-pre-line selection:bg-emerald-200 selection:text-slate-900 ${
                   theme === "emerald-velvet"
-                    ? "text-[#FAF8F5]"
+                    ? "text-[#0f172a]"
                     : theme === "gold-velvet"
                       ? "text-[#011c14]"
                       : isDark
@@ -2518,6 +2519,7 @@ export default function ReadingScreen({
       return 3873;
     }
   });
+  const statsTimeSpentRef = useRef<number>(statsTimeSpent);
 
   const [statsSearchedCount, setStatsSearchedCount] = useState<number>(() => {
     try {
@@ -2561,6 +2563,7 @@ export default function ReadingScreen({
 
   const handleResetCounter = (type: "all" | "time" | "pages" | "streak" | "shares" | "searched") => {
     if (type === "all" || type === "time") {
+      statsTimeSpentRef.current = 0;
       setStatsTimeSpent(0);
       localStorage.setItem("quran_stats_time_spent", "0");
     }
@@ -2592,17 +2595,46 @@ export default function ReadingScreen({
     setTimeout(() => setResetFeedback(null), 3000);
   };
 
-  // Increment time spent every second when active
+  // Increment time spent without triggering a full ReadingScreen re-render every second
+  const isReportsTabVisible = myFilesActiveTab === "reports" && (showMyFilesDrawer || serviceDrawerTab === "files");
   useEffect(() => {
+    if (isReportsTabVisible) {
+      setStatsTimeSpent(statsTimeSpentRef.current);
+    }
+  }, [isReportsTabVisible]);
+
+  useEffect(() => {
+    const flushStatsTime = () => {
+      try {
+        localStorage.setItem("quran_stats_time_spent", String(statsTimeSpentRef.current));
+      } catch {}
+    };
+    let tickCount = 0;
     const timer = setInterval(() => {
-      setStatsTimeSpent((prev) => {
-        const next = prev + 1;
-        localStorage.setItem("quran_stats_time_spent", String(next));
-        return next;
-      });
+      const next = statsTimeSpentRef.current + 1;
+      statsTimeSpentRef.current = next;
+      tickCount += 1;
+      if (isReportsTabVisible) {
+        setStatsTimeSpent(next);
+      }
+      if (tickCount % 10 === 0) {
+        flushStatsTime();
+      }
     }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        flushStatsTime();
+      }
+    };
+    window.addEventListener("beforeunload", flushStatsTime);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      clearInterval(timer);
+      flushStatsTime();
+      window.removeEventListener("beforeunload", flushStatsTime);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [isReportsTabVisible]);
 
   // Track streak
   useEffect(() => {
@@ -2962,15 +2994,16 @@ export default function ReadingScreen({
       return;
     }
 
-    // 1. في نمط صفحة المصحف المفردة: تمرير آية آية بالسحب الرأسي الواضح
+    // 1. في نمط صفحة المصحف المفردة: تقليب الصفحات صفحة صفحة بالسحب الرأسي الواضح
     if (Math.abs(diffY) >= 36 && Math.abs(diffY) > Math.abs(diffX) * 1.5) {
       if (diffY < 0) {
-        // السحب لأعلى -> الآية التالية (لأسفل)
-        navigateAyahStepRef.current("down");
+        // السحب لأعلى -> الصفحة التالية
+        setCurrentPage(prev => Math.min(604, prev + 1));
       } else {
-        // السحب لأسفل -> الآية السابقة (لأعلى)
-        navigateAyahStepRef.current("up");
+        // السحب لأسفل -> الصفحة السابقة
+        setCurrentPage(prev => Math.max(1, prev - 1));
       }
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
 
@@ -3868,7 +3901,25 @@ export default function ReadingScreen({
   };
 
   const [autoScrollStartPage, setAutoScrollStartPage] = useState<number | null>(null);
+  const [autoScrollPageCount, setAutoScrollPageCount] = useState<number>(12);
   const [scrollTargetPage, setScrollTargetPage] = useState<number | null>(null);
+  const autoScrollListRef = useRef<HTMLDivElement | null>(null);
+  const autoScrollVirtualYRef = useRef<number | null>(null);
+  const autoScrollSpeedRef = useRef<number>(settings.autoScrollSpeed || 3);
+  const pagesSvgRef = useRef<Record<number, string>>({});
+  const currentPageRef = useRef<number>(currentPage);
+
+  useEffect(() => {
+    autoScrollSpeedRef.current = settings.autoScrollSpeed || 3;
+  }, [settings.autoScrollSpeed]);
+
+  useEffect(() => {
+    pagesSvgRef.current = pagesSvg;
+  }, [pagesSvg]);
+
+  useEffect(() => {
+    currentPageRef.current = currentPage;
+  }, [currentPage]);
 
   useEffect(() => {
     ensureQbsmlLoaded();
@@ -3882,8 +3933,9 @@ export default function ReadingScreen({
   useEffect(() => {
     if (scrollTargetPage !== null) {
       if (autoScrollStartPage !== null) {
-        if (scrollTargetPage < autoScrollStartPage || scrollTargetPage >= autoScrollStartPage + 25) {
+        if (scrollTargetPage < autoScrollStartPage || scrollTargetPage >= autoScrollStartPage + autoScrollPageCount) {
           setAutoScrollStartPage(scrollTargetPage);
+          setAutoScrollPageCount(12);
         }
       }
       const timer = setTimeout(() => {
@@ -3895,7 +3947,7 @@ export default function ReadingScreen({
       }, 50);
       return () => clearTimeout(timer);
     }
-  }, [scrollTargetPage, autoScrollStartPage]);
+  }, [scrollTargetPage, autoScrollStartPage, autoScrollPageCount]);
 
   const isContinuousMode = settings.scrollDirection === "vertical"
     ? !!settings.autoScrollActive
@@ -3907,16 +3959,17 @@ export default function ReadingScreen({
     const now = Date.now();
     if (now - lastWheelTimeRef.current < 200) return;
 
-    // تمرير صفحة المصحف آية آية لأعلى ولأسفل بعجلة الماوس في نمط الصفحة المفردة
+    // تقليب صفحة المصحف صفحة صفحة لأعلى ولأسفل بعجلة الماوس في نمط الصفحة المفردة
     if (Math.abs(e.deltaY) >= 12 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
       lastWheelTimeRef.current = now;
       if (e.deltaY > 0) {
-        // Wheel down -> الآية التالية (لأسفل)
-        navigateAyahStep("down");
+        // Wheel down -> الصفحة التالية
+        setCurrentPage(prev => Math.min(604, prev + 1));
       } else {
-        // Wheel up -> الآية السابقة (لأعلى)
-        navigateAyahStep("up");
+        // Wheel up -> الصفحة السابقة
+        setCurrentPage(prev => Math.max(1, prev - 1));
       }
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
 
@@ -3933,7 +3986,7 @@ export default function ReadingScreen({
         window.scrollTo({ top: 0, behavior: "instant" });
       }
     }
-  }, [isContinuousMode, effectivePageMode, navigateAyahStep]);
+  }, [isContinuousMode, effectivePageMode]);
 
   // Global window wheel navigation listener across the reader
   useEffect(() => {
@@ -3947,14 +4000,15 @@ export default function ReadingScreen({
       const now = Date.now();
       if (now - lastWheelTimeRef.current < 200) return;
 
-      // تمرير صفحة المصحف آية آية لأعلى ولأسفل في نمط الصفحة المفردة
+      // تقليب صفحة المصحف صفحة صفحة لأعلى ولأسفل في نمط الصفحة المفردة
       if (Math.abs(e.deltaY) >= 12 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         lastWheelTimeRef.current = now;
         if (e.deltaY > 0) {
-          navigateAyahStep("down");
+          setCurrentPage(prev => Math.min(604, prev + 1));
         } else {
-          navigateAyahStep("up");
+          setCurrentPage(prev => Math.max(1, prev - 1));
         }
+        window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
 
@@ -3975,7 +4029,7 @@ export default function ReadingScreen({
     return () => {
       window.removeEventListener("wheel", handleGlobalWheel);
     };
-  }, [isContinuousMode, effectivePageMode, isIndexOpen, serviceDrawerTab, navigateAyahStep]);
+  }, [isContinuousMode, effectivePageMode, isIndexOpen, serviceDrawerTab]);
 
   // Global keyboard navigation listener
   useEffect(() => {
@@ -3988,23 +4042,15 @@ export default function ReadingScreen({
       if (hasActiveModal || isIndexOpen || serviceDrawerTab !== null) return;
       if (isContinuousMode) return;
 
-      // الأسهم لأعلى ولأسفل: تمرير المصحف آية آية
+      // الأسهم لأعلى ولأسفل: تقليب المصحف صفحة صفحة
       if (e.key === "ArrowDown" || e.key === "PageDown") {
         e.preventDefault();
-        if (e.shiftKey) {
-          setCurrentPage(prev => Math.min(604, prev + 1));
-          window.scrollTo({ top: 0, behavior: "instant" });
-        } else {
-          navigateAyahStep("down");
-        }
+        setCurrentPage(prev => Math.min(604, prev + 1));
+        window.scrollTo({ top: 0, behavior: "instant" });
       } else if (e.key === "ArrowUp" || e.key === "PageUp") {
         e.preventDefault();
-        if (e.shiftKey) {
-          setCurrentPage(prev => Math.max(1, prev - 1));
-          window.scrollTo({ top: 0, behavior: "instant" });
-        } else {
-          navigateAyahStep("up");
-        }
+        setCurrentPage(prev => Math.max(1, prev - 1));
+        window.scrollTo({ top: 0, behavior: "instant" });
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         setCurrentPage(prev => Math.min(604, prev + 1));
@@ -4020,17 +4066,24 @@ export default function ReadingScreen({
     return () => {
       window.removeEventListener("keydown", handleGlobalKeyDown);
     };
-  }, [isContinuousMode, isIndexOpen, serviceDrawerTab, navigateAyahStep]);
+  }, [isContinuousMode, isIndexOpen, serviceDrawerTab]);
 
   useEffect(() => {
     if ((settings.pageMode === "mushaf-svg" || !settings.pageMode) && isContinuousMode) {
-      if (autoScrollStartPage === null || currentPage < autoScrollStartPage || currentPage >= autoScrollStartPage + 20) {
-        setAutoScrollStartPage(Math.max(1, currentPage - 2));
+      if (autoScrollStartPage === null || currentPage < autoScrollStartPage) {
+        setAutoScrollStartPage(settings.autoScrollActive ? currentPage : Math.max(1, currentPage - 2));
+        setAutoScrollPageCount(12);
+      } else if (currentPage >= autoScrollStartPage + autoScrollPageCount - 4) {
+        const maxCount = Math.max(1, 605 - autoScrollStartPage);
+        if (autoScrollPageCount < maxCount) {
+          setAutoScrollPageCount((prev) => Math.min(maxCount, prev + 8));
+        }
       }
     } else if (settings.pageMode === "mushaf-svg" && !isContinuousMode) {
       setAutoScrollStartPage(null);
+      setAutoScrollPageCount(12);
     }
-  }, [settings.pageMode, currentPage, autoScrollStartPage, isContinuousMode]);
+  }, [settings.pageMode, settings.autoScrollActive, currentPage, autoScrollStartPage, autoScrollPageCount, isContinuousMode]);
 
   // Scroll to current page when entering continuous mode (fullscreen or landscape)
   const prevContinuousModeRef = useRef<boolean>(false);
@@ -4193,12 +4246,12 @@ export default function ReadingScreen({
 
   // Continuously prefetch needed pages when in continuous landscape, fullscreen, or auto-scroll mode
   useEffect(() => {
-    if (autoScrollStartPage === null) return;
-    const minP = Math.max(1, autoScrollStartPage - 2);
-    const maxP = Math.min(604, autoScrollStartPage + 25);
+    if (autoScrollStartPage === null || isQcf4) return;
+    const minP = Math.max(1, autoScrollStartPage - 1);
+    const maxP = Math.min(604, autoScrollStartPage + autoScrollPageCount + 3);
     const needed: number[] = [];
     for (let p = minP; p <= maxP; p++) {
-      if (!pagesSvg[p]) {
+      if (!pagesSvgRef.current[p]) {
         needed.push(p);
       }
     }
@@ -4210,10 +4263,12 @@ export default function ReadingScreen({
     const fetchQueue = async () => {
       for (const p of needed) {
         if (!isMounted || controller.signal.aborted) break;
+        if (pagesSvgRef.current[p]) continue;
         try {
           const text = await fetchQuranSvg(p, settings.mushafProvider || "quran-svg", controller.signal);
-          if (isMounted && text) {
-            setPagesSvg(prev => ({ ...prev, [p]: text }));
+          if (isMounted && text && !pagesSvgRef.current[p]) {
+            pagesSvgRef.current = { ...pagesSvgRef.current, [p]: text };
+            setPagesSvg((prev) => (prev[p] ? prev : { ...prev, [p]: text }));
           }
         } catch (e: any) {
           if (e?.name === "AbortError") break;
@@ -4226,38 +4281,47 @@ export default function ReadingScreen({
       isMounted = false;
       controller.abort();
     };
-  }, [autoScrollStartPage, settings.mushafProvider]);
+  }, [autoScrollStartPage, autoScrollPageCount, settings.mushafProvider, isQcf4]);
 
   useEffect(() => {
-    if (settings.pageMode !== "mushaf-svg" || autoScrollStartPage === null) return;
+    if ((settings.pageMode !== "mushaf-svg" && settings.pageMode !== "qcf4" && settings.pageMode) || autoScrollStartPage === null) return;
 
+    let rafId: number | null = null;
     const handleScrollDetectPage = () => {
-      const pageElements = document.querySelectorAll("[data-mushaf-page]");
-      let activePage = currentPage;
-      let minDiff = Infinity;
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const pageElements = document.querySelectorAll<HTMLElement>("[data-mushaf-page]");
+        if (pageElements.length === 0) return;
+        let activePage = currentPageRef.current;
+        let minDiff = Infinity;
 
-      pageElements.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        const diff = Math.abs(rect.top - 60);
-        if (diff < minDiff) {
-          minDiff = diff;
-          const pNum = Number(el.getAttribute("data-mushaf-page"));
-          if (pNum) {
-            activePage = pNum;
+        for (let i = 0; i < pageElements.length; i++) {
+          const el = pageElements[i];
+          const rect = el.getBoundingClientRect();
+          const diff = Math.abs(rect.top - 60);
+          if (diff < minDiff) {
+            minDiff = diff;
+            const pNum = Number(el.getAttribute("data-mushaf-page"));
+            if (pNum) {
+              activePage = pNum;
+            }
           }
         }
-      });
 
-      if (activePage !== currentPage && activePage >= 1 && activePage <= 604) {
-        setCurrentPage(activePage);
-      }
+        if (activePage !== currentPageRef.current && activePage >= 1 && activePage <= 604) {
+          currentPageRef.current = activePage;
+          setCurrentPage(activePage);
+        }
+      });
     };
 
     window.addEventListener("scroll", handleScrollDetectPage, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScrollDetectPage);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [settings.pageMode, autoScrollStartPage, currentPage]);
+  }, [settings.pageMode, autoScrollStartPage]);
 
   // Track scroll position in Library continuous mode to show floating scroll-to-top button
   useEffect(() => {
@@ -4314,6 +4378,8 @@ export default function ReadingScreen({
     if (!wasActive && isActive) {
       // User activated auto-scroll: start strictly from the current page
       setAutoScrollStartPage(currentPage);
+      setAutoScrollPageCount(12);
+      autoScrollVirtualYRef.current = 0;
       try {
         localStorage.removeItem("quran_scroll_position");
       } catch {}
@@ -4322,12 +4388,15 @@ export default function ReadingScreen({
         const el = document.querySelector(`[data-mushaf-page="${currentPage}"]`);
         if (el) {
           el.scrollIntoView({ behavior: "instant", block: "start" });
+          autoScrollVirtualYRef.current = window.scrollY || document.documentElement.scrollTop || 0;
         }
       });
     } else if (wasActive && !isActive) {
       // User stopped auto-scroll
+      autoScrollVirtualYRef.current = null;
       if (isPortrait) {
         setAutoScrollStartPage(null);
+        setAutoScrollPageCount(12);
       }
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -4341,6 +4410,8 @@ export default function ReadingScreen({
     if (wasOpen && !isIndexOpen) {
       if (settings.autoScrollActive) {
         setAutoScrollStartPage(currentPage);
+        setAutoScrollPageCount(12);
+        autoScrollVirtualYRef.current = 0;
         try {
           localStorage.removeItem("quran_scroll_position");
         } catch {}
@@ -4349,6 +4420,7 @@ export default function ReadingScreen({
           const el = document.querySelector(`[data-mushaf-page="${currentPage}"]`);
           if (el) {
             el.scrollIntoView({ behavior: "instant", block: "start" });
+            autoScrollVirtualYRef.current = window.scrollY || document.documentElement.scrollTop || 0;
           }
         });
       } else {
@@ -4361,6 +4433,8 @@ export default function ReadingScreen({
     const nextActive = forceState !== undefined ? forceState : !settings.autoScrollActive;
     if (nextActive) {
       setAutoScrollStartPage(currentPage);
+      setAutoScrollPageCount(12);
+      autoScrollVirtualYRef.current = 0;
       try {
         localStorage.removeItem("quran_scroll_position");
       } catch {}
@@ -4370,12 +4444,15 @@ export default function ReadingScreen({
         const el = document.querySelector(`[data-mushaf-page="${currentPage}"]`);
         if (el) {
           el.scrollIntoView({ behavior: "instant", block: "start" });
+          autoScrollVirtualYRef.current = window.scrollY || document.documentElement.scrollTop || 0;
         }
       });
     } else {
+      autoScrollVirtualYRef.current = null;
       onChangeSettings({ autoScrollActive: false });
       if (isPortrait) {
         setAutoScrollStartPage(null);
+        setAutoScrollPageCount(12);
       }
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -4401,11 +4478,14 @@ export default function ReadingScreen({
     setCurrentPage(sliderPage);
     if (settings.autoScrollActive) {
       setAutoScrollStartPage(sliderPage);
+      setAutoScrollPageCount(12);
+      autoScrollVirtualYRef.current = 0;
       requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: "instant" });
         const el = document.querySelector(`[data-mushaf-page="${sliderPage}"]`);
         if (el) {
           el.scrollIntoView({ behavior: "instant", block: "start" });
+          autoScrollVirtualYRef.current = window.scrollY || document.documentElement.scrollTop || 0;
         }
       });
     } else {
@@ -4414,18 +4494,16 @@ export default function ReadingScreen({
   };
 
   useEffect(() => {
-    if (settings.pageMode !== "mushaf-svg") return;
+    if (settings.pageMode !== "mushaf-svg" || autoScrollStartPage !== null) return;
 
-    const pageToLoad = autoScrollStartPage !== null
-      ? autoScrollStartPage
-      : currentPage;
+    const pageToLoad = currentPage;
 
     let isMounted = true;
     const controller = new AbortController();
 
     // Check if pageToLoad is already cached in pagesSvg
-    if (pagesSvg[pageToLoad]) {
-      setSvgContent(pagesSvg[pageToLoad]);
+    if (pagesSvgRef.current[pageToLoad]) {
+      setSvgContent(pagesSvgRef.current[pageToLoad]);
       setSvgLoading(false);
       setSvgError(null);
     } else {
@@ -4436,13 +4514,14 @@ export default function ReadingScreen({
     const loadAndPrefetch = async () => {
       try {
         // Step 1: Ensure current/target page is loaded first
-        if (!pagesSvg[pageToLoad]) {
+        if (!pagesSvgRef.current[pageToLoad]) {
           const text = await fetchQuranSvg(
             pageToLoad,
             settings.mushafProvider || "quran-svg",
             controller.signal
           );
           if (isMounted) {
+            pagesSvgRef.current = { ...pagesSvgRef.current, [pageToLoad]: text };
             setPagesSvg(prev => ({ ...prev, [pageToLoad]: text }));
             setSvgContent(text);
             setSvgLoading(false);
@@ -4461,15 +4540,16 @@ export default function ReadingScreen({
 
         for (const p of nearbyPages) {
           if (!isMounted || controller.signal.aborted) break;
-          if (pagesSvg[p]) continue;
+          if (pagesSvgRef.current[p]) continue;
           try {
             const preText = await fetchQuranSvg(
               p,
               settings.mushafProvider || "quran-svg",
               controller.signal
             );
-            if (isMounted && !controller.signal.aborted) {
-              setPagesSvg(prev => ({ ...prev, [p]: preText }));
+            if (isMounted && !controller.signal.aborted && !pagesSvgRef.current[p]) {
+              pagesSvgRef.current = { ...pagesSvgRef.current, [p]: preText };
+              setPagesSvg(prev => (prev[p] ? prev : { ...prev, [p]: preText }));
             }
           } catch (err: any) {
             if (err?.name === "AbortError") break;
@@ -4547,24 +4627,55 @@ export default function ReadingScreen({
     }
   };
 
-  // Scroll capsule visibility state - keep visible while autoScrollActive is true
+  // Scroll capsule visibility & auto-collapse state (collapses to left icon after 5 seconds)
   const [scrollCapsuleVisible, setScrollCapsuleVisible] = useState<boolean>(true);
+  const [scrollCapsuleCollapsed, setScrollCapsuleCollapsed] = useState<boolean>(false);
+  const scrollCollapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollCapsulePinnedOpenRef = useRef<boolean>(false);
+
+  const clearScrollCollapseTimer = useCallback(() => {
+    if (scrollCollapseTimerRef.current) {
+      clearTimeout(scrollCollapseTimerRef.current);
+      scrollCollapseTimerRef.current = null;
+    }
+  }, []);
+
+  const resetScrollCollapseTimer = useCallback(() => {
+    clearScrollCollapseTimer();
+    setScrollCapsuleCollapsed(false);
+    if (scrollCapsulePinnedOpenRef.current) return;
+    scrollCollapseTimerRef.current = setTimeout(() => {
+      setScrollCapsuleCollapsed(true);
+      scrollCollapseTimerRef.current = null;
+    }, 5000);
+  }, [clearScrollCollapseTimer]);
 
   useEffect(() => {
     if (settings.autoScrollActive) {
+      scrollCapsulePinnedOpenRef.current = false;
       setScrollCapsuleVisible(true);
+      resetScrollCollapseTimer();
     } else {
+      scrollCapsulePinnedOpenRef.current = false;
+      clearScrollCollapseTimer();
       setScrollCapsuleVisible(false);
+      setScrollCapsuleCollapsed(false);
     }
-  }, [settings.autoScrollActive]);
+    return () => {
+      clearScrollCollapseTimer();
+    };
+  }, [settings.autoScrollActive, resetScrollCollapseTimer, clearScrollCollapseTimer]);
 
   useEffect(() => {
     if (scrollCapsuleToggleTrigger && scrollCapsuleToggleTrigger > 0) {
       if (settings.autoScrollActive) {
         setScrollCapsuleVisible(true);
+        if (!scrollCapsulePinnedOpenRef.current) {
+          resetScrollCollapseTimer();
+        }
       }
     }
-  }, [scrollCapsuleToggleTrigger, settings.autoScrollActive]);
+  }, [scrollCapsuleToggleTrigger, settings.autoScrollActive, resetScrollCollapseTimer]);
 
   // Also reset timer whenever playing state or index changes
   useEffect(() => {
@@ -4788,8 +4899,8 @@ export default function ReadingScreen({
 
     if (items.length === 0) return "";
 
-    const opacity = theme === "navy-velvet" ? "0.18" : (theme === "gold-velvet" || theme === "emerald-velvet" ? "0.16" : "0.14");
-    const fillColor = theme === "navy-velvet" ? "#3F63C6" : (theme === "gold-velvet" || theme === "emerald-velvet" ? "#c5a85c" : "#10b981");
+    const opacity = theme === "navy-velvet" ? "0.18" : theme === "gold-velvet" ? "0.16" : theme === "emerald-velvet" ? "0.14" : "0.14";
+    const fillColor = theme === "navy-velvet" ? "#3F63C6" : theme === "gold-velvet" ? "#c5a85c" : theme === "emerald-velvet" ? "#059669" : "#10b981";
 
     const selectors = items.flatMap(({ sNum, aNum }) => [
       `#mushaf-svg-wrapper .ayahPolygon[surah="${sNum}"][ayah="${aNum}"]`,
@@ -5143,56 +5254,63 @@ export default function ReadingScreen({
   useEffect(() => {
     if (effectivePageMode !== "continuous") return;
 
+    let rafId: number | null = null;
     const handleContinuousScroll = () => {
-      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
-      const winHeight = window.innerHeight || 800;
-      const docHeight = document.documentElement.scrollHeight;
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        const winHeight = window.innerHeight || 800;
+        const docHeight = document.documentElement.scrollHeight;
 
-      if (docHeight - (scrollY + winHeight) < 900) {
-        setContinuousEndPage((prev) => (prev < 604 ? Math.min(604, prev + 2) : prev));
-      }
-
-      const pageEls = document.querySelectorAll<HTMLElement>("[data-continuous-page]");
-      if (pageEls.length === 0) return;
-
-      const anchorY = 190;
-      let detectedPage = currentPage;
-      let bestTop = -Infinity;
-      let fallbackClosest = currentPage;
-      let closestDist = Infinity;
-
-      pageEls.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        const pNum = Number(el.getAttribute("data-continuous-page"));
-        if (!pNum) return;
-        const dist = Math.abs(rect.top - anchorY);
-        if (dist < closestDist) {
-          closestDist = dist;
-          fallbackClosest = pNum;
+        if (docHeight - (scrollY + winHeight) < 900) {
+          setContinuousEndPage((prev) => (prev < 604 ? Math.min(604, prev + 2) : prev));
         }
-        if (rect.top <= anchorY && rect.bottom > anchorY && rect.top > bestTop) {
-          bestTop = rect.top;
-          detectedPage = pNum;
+
+        const pageEls = document.querySelectorAll<HTMLElement>("[data-continuous-page]");
+        if (pageEls.length === 0) return;
+
+        const anchorY = 190;
+        let detectedPage = currentPageRef.current;
+        let bestTop = -Infinity;
+        let fallbackClosest = currentPageRef.current;
+        let closestDist = Infinity;
+
+        for (let i = 0; i < pageEls.length; i++) {
+          const el = pageEls[i];
+          const rect = el.getBoundingClientRect();
+          const pNum = Number(el.getAttribute("data-continuous-page"));
+          if (!pNum) continue;
+          const dist = Math.abs(rect.top - anchorY);
+          if (dist < closestDist) {
+            closestDist = dist;
+            fallbackClosest = pNum;
+          }
+          if (rect.top <= anchorY && rect.bottom > anchorY && rect.top > bestTop) {
+            bestTop = rect.top;
+            detectedPage = pNum;
+          }
+        }
+
+        if (bestTop === -Infinity) {
+          detectedPage = fallbackClosest;
+        }
+
+        if (detectedPage !== currentPageRef.current && detectedPage >= 1 && detectedPage <= 604) {
+          continuousScrollSyncPageRef.current = detectedPage;
+          currentPageRef.current = detectedPage;
+          setCurrentPage(detectedPage);
+          try {
+            localStorage.setItem("quran_last_opened_page", String(detectedPage));
+          } catch {}
+          const pageData = continuousPagesMap[detectedPage];
+          const firstA = pageData?.[0];
+          if (firstA && onPageChange) {
+            const sNum = (firstA as any).surah?.number || surahNumber;
+            onPageChange(detectedPage, sNum, firstA.numberInSurah);
+          }
         }
       });
-
-      if (bestTop === -Infinity) {
-        detectedPage = fallbackClosest;
-      }
-
-      if (detectedPage !== currentPage && detectedPage >= 1 && detectedPage <= 604) {
-        continuousScrollSyncPageRef.current = detectedPage;
-        setCurrentPage(detectedPage);
-        try {
-          localStorage.setItem("quran_last_opened_page", String(detectedPage));
-        } catch {}
-        const pageData = continuousPagesMap[detectedPage];
-        const firstA = pageData?.[0];
-        if (firstA && onPageChange) {
-          const sNum = (firstA as any).surah?.number || surahNumber;
-          onPageChange(detectedPage, sNum, firstA.numberInSurah);
-        }
-      }
     };
 
     let observer: IntersectionObserver | null = null;
@@ -5211,9 +5329,10 @@ export default function ReadingScreen({
     window.addEventListener("scroll", handleContinuousScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleContinuousScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
       if (observer) observer.disconnect();
     };
-  }, [effectivePageMode, currentPage, continuousPagesMap, onPageChange, surahNumber]);
+  }, [effectivePageMode, continuousPagesMap, onPageChange, surahNumber]);
 
   const continuousDisplayAyahs = useMemo(() => {
     const mappedPage = continuousPagesMap[currentPage];
@@ -5476,31 +5595,258 @@ export default function ReadingScreen({
     }
   }, [loading, ayahs]);
 
-  // Auto Scroll Engine for reading pages smoothly
+  // Auto Scroll Engine for reading pages smoothly (pure GPU compositor translate3d on list view)
   useEffect(() => {
     const isScrollEnabled = settings.autoScrollActive || false;
-    const scrollSpeed = settings.autoScrollSpeed || 3;
-
     if (!isScrollEnabled || loading) return;
 
+    const getTargetPxPerMs = (spd: number) => {
+      const s = Math.max(1, Math.min(10, spd || 3));
+      // Smooth progressive reading curve (px/sec):
+      // 1 -> 5, 2 -> 10, 3 -> 15, 4 -> 22.5, 5 -> 30, 6 -> 37.5, 7 -> 45, 8 -> 52.5, 9 -> 60, 10 -> 67.5
+      const pxPerSec = 5 * s + (s > 3 ? (s - 3) * 2.5 : 0);
+      return pxPerSec / 1000;
+    };
+
+    const getWinScrollY = () => window.scrollY || document.documentElement.scrollTop || 0;
+
     let lastTime = performance.now();
-    let accumulatedScroll = 0;
-    let animationId: number;
+    let lastPageDetectTime = lastTime;
+    let currentVelocity = 0; // Eased smoothly toward target velocity (no jolts on start/speed change)
+    let baseScrollY = getWinScrollY();
+    let transformOffset = 0;
+    let cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    let isTouching = false;
+    let activeTouchStartedOnPage = false;
+    let pausedUntil = 0;
+    let activeListEl: HTMLDivElement | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let animationId = 0;
+
+    autoScrollVirtualYRef.current = baseScrollY;
+
+    const measureMaxScroll = () => {
+      cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    };
+
+    const observeListEl = (el: HTMLDivElement | null) => {
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
+      if (el && typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver(() => {
+          measureMaxScroll();
+        });
+        resizeObserver.observe(el);
+      }
+    };
+
+    const clearTransformOnly = (el: HTMLDivElement | null) => {
+      if (!el) return;
+      el.style.transform = "";
+      el.style.willChange = "";
+    };
+
+    const flushTransformToScroll = (el: HTMLDivElement | null) => {
+      const totalY = baseScrollY + transformOffset;
+      if (el) {
+        clearTransformOnly(el);
+      }
+      if (transformOffset > 0.01) {
+        measureMaxScroll();
+        const targetY = Math.max(0, Math.min(cachedMaxScroll, totalY));
+        transformOffset = 0;
+        baseScrollY = targetY;
+        window.scrollTo({ top: targetY, behavior: "instant" });
+      } else {
+        transformOffset = 0;
+        baseScrollY = getWinScrollY();
+      }
+      autoScrollVirtualYRef.current = baseScrollY;
+    };
+
+    const detectVisiblePage = () => {
+      const pageElements = document.querySelectorAll<HTMLElement>("[data-mushaf-page]");
+      if (pageElements.length === 0) return;
+      let activePage = currentPageRef.current;
+      let minDiff = Infinity;
+      for (let i = 0; i < pageElements.length; i++) {
+        const el = pageElements[i];
+        const rect = el.getBoundingClientRect();
+        const diff = Math.abs(rect.top - 60);
+        if (diff < minDiff) {
+          minDiff = diff;
+          const pNum = Number(el.getAttribute("data-mushaf-page"));
+          if (pNum) activePage = pNum;
+        }
+      }
+      if (activePage !== currentPageRef.current && activePage >= 1 && activePage <= 604) {
+        currentPageRef.current = activePage;
+        setCurrentPage(activePage);
+      }
+    };
+
+    const isControlTarget = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      if (!el || !el.closest) return false;
+      return !!el.closest(
+        "#scroll-capsule, #scroll-capsule-toggle-btn, #floating-recitation-bar, #floating-bottom-menu, #reading-header, button, input, select, textarea, [data-no-toggle='true']"
+      );
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (isControlTarget(e.target)) {
+        activeTouchStartedOnPage = false;
+        return;
+      }
+      activeTouchStartedOnPage = true;
+      isTouching = true;
+      currentVelocity = 0;
+      flushTransformToScroll(activeListEl);
+    };
+
+    const handleTouchEnd = () => {
+      if (!activeTouchStartedOnPage) return;
+      activeTouchStartedOnPage = false;
+      isTouching = false;
+      pausedUntil = performance.now() + 280;
+      baseScrollY = getWinScrollY();
+      transformOffset = 0;
+      autoScrollVirtualYRef.current = baseScrollY;
+      measureMaxScroll();
+    };
+
+    const handleWheel = () => {
+      pausedUntil = performance.now() + 450;
+      currentVelocity = 0;
+      flushTransformToScroll(activeListEl);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT")) {
+        return;
+      }
+      if (
+        e.key === "ArrowDown" ||
+        e.key === "ArrowUp" ||
+        e.key === "PageDown" ||
+        e.key === "PageUp" ||
+        e.key === "Home" ||
+        e.key === "End" ||
+        e.key === " "
+      ) {
+        pausedUntil = performance.now() + 450;
+        currentVelocity = 0;
+        flushTransformToScroll(activeListEl);
+      }
+    };
+
+    const handleResize = () => {
+      measureMaxScroll();
+    };
+
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", handleTouchEnd, { passive: true });
+    window.addEventListener("wheel", handleWheel, { passive: true });
+    window.addEventListener("keydown", handleKeyDown, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
 
     const scrollStep = (time: number) => {
-      const delta = time - lastTime;
+      const rawDelta = time - lastTime;
       lastTime = time;
+      // Clamp frame delta to prevent sudden jumps after tab switches or GC pauses
+      const delta = Math.min(Math.max(rawDelta, 0), 50);
 
-      // Speed 1: ~0.005px/ms (5px/sec)
-      // Speed 3: ~0.015px/ms (15px/sec)
-      // Speed 10: ~0.06px/ms (60px/sec)
-      const pixelsPerMs = 0.005 * scrollSpeed;
-      accumulatedScroll += pixelsPerMs * delta;
+      const listEl = autoScrollListRef.current;
+      if (activeListEl !== listEl) {
+        if (activeListEl) {
+          flushTransformToScroll(activeListEl);
+        }
+        activeListEl = listEl;
+        observeListEl(listEl);
+        measureMaxScroll();
+      }
 
-      if (accumulatedScroll >= 1) {
-        const scrollAmount = Math.floor(accumulatedScroll);
-        window.scrollBy(0, scrollAmount);
-        accumulatedScroll -= scrollAmount;
+      // Respect active user gestures without fighting or snapping back
+      if (isTouching || time < pausedUntil) {
+        baseScrollY = getWinScrollY();
+        transformOffset = 0;
+        autoScrollVirtualYRef.current = baseScrollY;
+        animationId = requestAnimationFrame(scrollStep);
+        return;
+      }
+
+      const virtualTotalY = baseScrollY + transformOffset;
+
+      // Sync if an external jump occurred (index navigation, slider, initial scrollIntoView)
+      if (
+        autoScrollVirtualYRef.current !== null &&
+        Math.abs(autoScrollVirtualYRef.current - virtualTotalY) > 16
+      ) {
+        clearTransformOnly(listEl);
+        transformOffset = 0;
+        baseScrollY = autoScrollVirtualYRef.current;
+        measureMaxScroll();
+      } else {
+        const realY = getWinScrollY();
+        if (listEl) {
+          // Pure compositor mode keeps window.scrollY pinned at baseScrollY;
+          // drift > 16px guarantees a real external scroll (e.g. scrollbar drag).
+          if (Math.abs(realY - baseScrollY) > 16) {
+            clearTransformOnly(listEl);
+            transformOffset = 0;
+            baseScrollY = realY;
+            autoScrollVirtualYRef.current = realY;
+            measureMaxScroll();
+          }
+        } else if (Math.abs(realY - virtualTotalY) > 25) {
+          transformOffset = 0;
+          baseScrollY = realY;
+          autoScrollVirtualYRef.current = realY;
+          measureMaxScroll();
+        }
+      }
+
+      // Smooth exponential velocity easing (~180ms time constant on start / speed changes)
+      const targetVelocity = getTargetPxPerMs(autoScrollSpeedRef.current);
+      const easeFactor = 1 - Math.exp(-delta / 180);
+      currentVelocity += (targetVelocity - currentVelocity) * easeFactor;
+
+      const currentTotalY = baseScrollY + transformOffset;
+      if (cachedMaxScroll > 0 && currentTotalY >= cachedMaxScroll - 0.5) {
+        measureMaxScroll();
+        if (currentTotalY >= cachedMaxScroll - 0.5) {
+          animationId = requestAnimationFrame(scrollStep);
+          return;
+        }
+      }
+
+      const maxAdvance = Math.max(0, cachedMaxScroll - currentTotalY);
+      const step = Math.min(maxAdvance, currentVelocity * delta);
+
+      if (listEl) {
+        // Pure GPU compositor scrolling: ZERO window.scrollTo calls and ZERO scroll events during playback.
+        // Eliminates scroll-thread vs compositor-thread phase mismatch and integer-pixel snap jitter completely.
+        transformOffset += step;
+        autoScrollVirtualYRef.current = baseScrollY + transformOffset;
+        if (listEl.style.willChange !== "transform") {
+          listEl.style.willChange = "transform";
+        }
+        listEl.style.transform = `translate3d(0, ${(-transformOffset).toFixed(3)}px, 0)`;
+
+        // Lightweight throttled page detection so header metadata and bottom pagination stay current
+        if (time - lastPageDetectTime >= 450) {
+          lastPageDetectTime = time;
+          detectVisiblePage();
+        }
+      } else {
+        // Fallback for non-list views (e.g. continuous ayah-by-ayah reading mode): pure fractional scroll
+        baseScrollY = Math.min(cachedMaxScroll, baseScrollY + step);
+        autoScrollVirtualYRef.current = baseScrollY;
+        window.scrollTo({ top: baseScrollY, behavior: "instant" });
       }
 
       animationId = requestAnimationFrame(scrollStep);
@@ -5512,8 +5858,22 @@ export default function ReadingScreen({
       if (animationId) {
         cancelAnimationFrame(animationId);
       }
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
+      flushTransformToScroll(activeListEl);
+      if (autoScrollListRef.current && autoScrollListRef.current !== activeListEl) {
+        clearTransformOnly(autoScrollListRef.current);
+      }
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchend", handleTouchEnd);
+      window.removeEventListener("touchcancel", handleTouchEnd);
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleResize);
     };
-  }, [settings.autoScrollActive, settings.autoScrollSpeed, loading]);
+  }, [settings.autoScrollActive, loading]);
 
   // Track latest settings in ref to eliminate stale closure bugs during reciter switches
   const settingsRef = useRef(settings);
@@ -6196,21 +6556,15 @@ export default function ReadingScreen({
   
   const paddingBottomClass = isPortraitScrollLocked
     ? "pb-0"
-    : showBars
-      ? isPlayerActive
-        ? "pb-24 sm:pb-32"
-        : "pb-16 sm:pb-24"
-      : isPlayerActive
-        ? "pb-16 sm:pb-20"
-        : "pb-10 sm:pb-14";
+    : isPlayerActive
+      ? "pb-24 sm:pb-32"
+      : "pb-16 sm:pb-24";
 
   const paddingTopClass = (effectivePageMode === "mushaf-svg" || effectivePageMode === "qcf4" || settings.mushafProvider === "qcf4") 
     ? "pt-2 sm:pt-3" 
     : effectivePageMode === "continuous"
       ? "pt-[calc(var(--header-height)+env(safe-area-inset-top,0px))]"
-      : showBars 
-        ? "pt-16 md:pt-20" 
-        : "pt-2 sm:pt-4";
+      : "pt-16 md:pt-20";
 
   return (
     <div 
@@ -6227,7 +6581,7 @@ export default function ReadingScreen({
         }
         toggleBarsUnified(undefined, e);
       }}
-      className={`w-full mx-auto transition-all duration-300 ${
+      className={`w-full mx-auto ${
         (effectivePageMode === "mushaf-svg" || effectivePageMode === "qcf4" || settings.mushafProvider === "qcf4" || effectivePageMode === "continuous")
           ? "max-w-none px-0 sm:px-2 md:px-4"
           : "max-w-5xl xl:max-w-6xl px-1.5 sm:px-5 lg:px-8"
@@ -6301,7 +6655,7 @@ export default function ReadingScreen({
             border: 1px solid ${
               theme === "gold-velvet" ? "rgba(197, 168, 92, 0.4)" :
               theme === "navy-velvet" ? "#e2e8f0" :
-              isDark ? "#1e293b" : "rgba(16, 185, 129, 0.15)"
+              isDark ? "#1e293b" : "#d1fae5"
             } !important;
           }
 
@@ -6356,7 +6710,7 @@ export default function ReadingScreen({
           showBars || serviceDrawerTab !== null || showMyFilesDrawer || activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation" || (activeTab === "home" && effectivePageMode === "continuous") ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
         } ${
           theme === "emerald-velvet"
-            ? "bg-[#011a12] border-b border-[#c5a85c]/30 text-[#FAF8F5]"
+            ? "bg-gradient-to-l from-[#064e3b] via-[#065f46] to-[#064e3b] border-b border-[#047857]/60 text-white"
             : theme === "gold-velvet"
               ? "bg-[#FAF8F5] border-b border-[#c5a85c]/30 text-[#011c14]"
               : theme === "navy-velvet"
@@ -6387,29 +6741,29 @@ export default function ReadingScreen({
                 }
               }}
               className={`py-1.5 sm:py-2 px-2.5 sm:px-3.5 lg:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm lg:text-[15px] font-bold whitespace-nowrap shrink-0 ${
-                serviceDrawerTab === "index"
-                  ? theme === "emerald-velvet"
-                    ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black"
-                    : theme === "navy-velvet"
-                      ? "bg-[#3F63C6] text-white shadow-sm font-black"
-                      : theme === "gold-velvet"
-                        ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
-                        : isDark
-                          ? "bg-emerald-600 text-white shadow-sm font-black"
-                          : "bg-emerald-700 text-white shadow-sm font-black"
-                  : theme === "emerald-velvet"
-                    ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
-                    : theme === "navy-velvet"
-                      ? "bg-[#3F63C6]/15 hover:bg-[#3F63C6]/30 text-white"
-                      : theme === "gold-velvet"
-                        ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
-                        : isDark
-                          ? "bg-slate-800 hover:bg-slate-700 text-slate-200"
-                          : "bg-white/10 hover:bg-white/20 text-white"
+                theme === "emerald-velvet"
+                  ? serviceDrawerTab === "index"
+                    ? "bg-[#059669] text-white shadow-sm font-black border border-[#34d399]/60"
+                    : "bg-white/10 hover:bg-white/20 text-white border border-white/20"
+                  : serviceDrawerTab === "index"
+                  ? theme === "navy-velvet"
+                    ? "bg-[#3F63C6] text-white shadow-sm font-black"
+                    : theme === "gold-velvet"
+                      ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
+                      : isDark
+                        ? "bg-emerald-600 text-white shadow-sm font-black"
+                        : "bg-emerald-700 text-white shadow-sm font-black"
+                  : theme === "navy-velvet"
+                    ? "bg-[#3F63C6]/15 hover:bg-[#3F63C6]/30 text-white"
+                    : theme === "gold-velvet"
+                      ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
+                      : isDark
+                        ? "bg-slate-800 hover:bg-slate-700 text-slate-200"
+                        : "bg-white/10 hover:bg-white/20 text-white"
               }`}
               title={serviceDrawerTab === "index" ? "العودة إلى المصحف" : "فهرس القرآن الكريم"}
             >
-              <BookOpen size={16} className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 shrink-0 ${theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (serviceDrawerTab === "index" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
+              <BookOpen size={16} className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 shrink-0 ${theme === "emerald-velvet" ? "text-white" : theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? (serviceDrawerTab === "index" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
               <span>الفهرس</span>
             </button>
           </div>
@@ -6433,29 +6787,29 @@ export default function ReadingScreen({
                   setShowMyFilesDrawer(prev => !prev);
                 }}
                 className={`p-2 sm:p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 ${
-                  showMyFilesDrawer
-                    ? theme === "emerald-velvet"
-                      ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
-                      : theme === "navy-velvet"
-                        ? "bg-[#3F63C6] text-white shadow-sm font-black"
-                        : theme === "gold-velvet"
-                          ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
-                          : isDark
-                            ? "bg-emerald-600 text-white shadow-sm font-black"
-                            : "bg-emerald-700 text-white shadow-sm font-black"
-                    : theme === "emerald-velvet"
-                      ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
-                      : theme === "navy-velvet"
-                        ? "bg-[#3F63C6]/15 hover:bg-[#3F63C6]/30 text-white"
-                        : theme === "gold-velvet"
-                          ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
-                          : isDark
-                            ? "bg-slate-800 hover:bg-slate-700 text-slate-200"
-                            : "bg-white/10 hover:bg-white/20 text-white"
+                  theme === "emerald-velvet"
+                    ? showMyFilesDrawer
+                      ? "bg-[#059669] text-white shadow-sm font-black border border-[#34d399]/60"
+                      : "bg-white/10 hover:bg-white/20 text-white border border-white/20"
+                    : showMyFilesDrawer
+                    ? theme === "navy-velvet"
+                      ? "bg-[#3F63C6] text-white shadow-sm font-black"
+                      : theme === "gold-velvet"
+                        ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
+                        : isDark
+                          ? "bg-emerald-600 text-white shadow-sm font-black"
+                          : "bg-emerald-700 text-white shadow-sm font-black"
+                    : theme === "navy-velvet"
+                      ? "bg-[#3F63C6]/15 hover:bg-[#3F63C6]/30 text-white"
+                      : theme === "gold-velvet"
+                        ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
+                        : isDark
+                          ? "bg-slate-800 hover:bg-slate-700 text-slate-200"
+                          : "bg-white/10 hover:bg-white/20 text-white"
                 }`}
                 title="ملفاتي (الفواصل والملاحظات والتقارير)"
               >
-                <FolderHeart size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (showMyFilesDrawer ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
+                <FolderHeart size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${theme === "emerald-velvet" ? "text-white" : theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? (showMyFilesDrawer ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
               </button>
             </div>
 
@@ -6473,29 +6827,29 @@ export default function ReadingScreen({
                   setServiceDrawerTab(serviceDrawerTab === "search" ? null : "search");
                 }}
                 className={`p-2 sm:p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 ${
-                  serviceDrawerTab === "search"
-                    ? theme === "emerald-velvet"
-                      ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
-                      : theme === "navy-velvet"
-                        ? "bg-[#3F63C6] text-white shadow-sm font-black"
-                        : theme === "gold-velvet"
-                          ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
-                          : isDark
-                            ? "bg-emerald-600 text-white shadow-sm font-black"
-                            : "bg-emerald-700 text-white shadow-sm font-black"
-                    : theme === "emerald-velvet"
-                      ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
-                      : theme === "navy-velvet"
-                        ? "bg-[#3F63C6]/15 hover:bg-[#3F63C6]/30 text-white"
-                        : theme === "gold-velvet"
-                          ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
-                          : isDark
-                            ? "bg-slate-800 hover:bg-slate-700 text-slate-200"
-                            : "bg-white/10 hover:bg-white/20 text-white"
+                  theme === "emerald-velvet"
+                    ? serviceDrawerTab === "search"
+                      ? "bg-[#059669] text-white shadow-sm font-black border border-[#34d399]/60"
+                      : "bg-white/10 hover:bg-white/20 text-white border border-white/20"
+                    : serviceDrawerTab === "search"
+                    ? theme === "navy-velvet"
+                      ? "bg-[#3F63C6] text-white shadow-sm font-black"
+                      : theme === "gold-velvet"
+                        ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
+                        : isDark
+                          ? "bg-emerald-600 text-white shadow-sm font-black"
+                          : "bg-emerald-700 text-white shadow-sm font-black"
+                    : theme === "navy-velvet"
+                      ? "bg-[#3F63C6]/15 hover:bg-[#3F63C6]/30 text-white"
+                      : theme === "gold-velvet"
+                        ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
+                        : isDark
+                          ? "bg-slate-800 hover:bg-slate-700 text-slate-200"
+                          : "bg-white/10 hover:bg-white/20 text-white"
                 }`}
                 title="البحث في ألفاظ القرآن الكريم فقط (دون التفاسير)"
               >
-                <Search size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (serviceDrawerTab === "search" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
+                <Search size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${theme === "emerald-velvet" ? "text-white" : theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? (serviceDrawerTab === "search" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
               </button>
             </div>
 
@@ -6512,29 +6866,29 @@ export default function ReadingScreen({
                 setServiceDrawerTab(serviceDrawerTab === "settings" ? null : "settings");
               }}
               className={`p-2 sm:p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 ${
-                serviceDrawerTab === "settings"
-                  ? theme === "emerald-velvet"
-                    ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
-                    : theme === "navy-velvet"
-                      ? "bg-[#3F63C6] text-white shadow-sm font-black"
-                      : theme === "gold-velvet"
-                        ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
-                        : isDark
-                          ? "bg-emerald-600 text-white shadow-sm font-black"
-                          : "bg-emerald-700 text-white shadow-sm font-black"
-                  : theme === "emerald-velvet"
-                    ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
-                    : theme === "navy-velvet"
-                      ? "bg-[#3F63C6]/15 hover:bg-[#3F63C6]/30 text-white"
-                      : theme === "gold-velvet"
-                        ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
-                        : isDark
-                          ? "bg-slate-800 hover:bg-slate-700 text-slate-200"
-                          : "bg-white/10 hover:bg-white/20 text-white"
+                theme === "emerald-velvet"
+                  ? serviceDrawerTab === "settings"
+                    ? "bg-[#059669] text-white shadow-sm font-black border border-[#34d399]/60"
+                    : "bg-white/10 hover:bg-white/20 text-white border border-white/20"
+                  : serviceDrawerTab === "settings"
+                  ? theme === "navy-velvet"
+                    ? "bg-[#3F63C6] text-white shadow-sm font-black"
+                    : theme === "gold-velvet"
+                      ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black"
+                      : isDark
+                        ? "bg-emerald-600 text-white shadow-sm font-black"
+                        : "bg-emerald-700 text-white shadow-sm font-black"
+                  : theme === "navy-velvet"
+                    ? "bg-[#3F63C6]/15 hover:bg-[#3F63C6]/30 text-white"
+                    : theme === "gold-velvet"
+                      ? "bg-[#c5a85c]/10 hover:bg-[#c5a85c]/25 text-[#c5a85c]"
+                      : isDark
+                        ? "bg-slate-800 hover:bg-slate-700 text-slate-200"
+                        : "bg-white/10 hover:bg-white/20 text-white"
               }`}
               title="إعدادات القراءة والمصحف"
             >
-              <Settings size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" || theme === "emerald-velvet" ? (serviceDrawerTab === "settings" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
+              <Settings size={18} className={`w-[18px] h-[18px] sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${theme === "emerald-velvet" ? "text-white" : theme === "navy-velvet" ? "text-white" : theme === "gold-velvet" ? (serviceDrawerTab === "settings" ? "text-[#011c14]" : "text-[#c5a85c]") : "text-inherit"}`} />
             </button>
           </div>
         </div>
@@ -6573,7 +6927,7 @@ export default function ReadingScreen({
                     : `max-w-6xl xl:max-w-7xl h-[84vh] md:h-[85vh] rounded-[24px] border mb-12 sm:mb-14 ${serviceDrawerTab === "index" ? "mt-[var(--header-height)]" : ""}`
                 } ${
                 theme === "emerald-velvet"
-                  ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+                  ? "bg-[#F1FAF5] border-[#a7f3d0] text-[#0f172a]"
                   : theme === "navy-velvet"
                     ? "bg-white border-[#3F63C6]/30 text-slate-900"
                     : theme === "gold-velvet"
@@ -6586,7 +6940,7 @@ export default function ReadingScreen({
               {/* Top Drag Handle Bar & Navigation Tabs */}
               <div className={`px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3 border-b flex flex-col gap-2.5 shrink-0 ${
                 theme === "emerald-velvet"
-                  ? "border-[#c5a85c]/25 bg-[#012519]"
+                  ? "border-[#b7edd6] bg-[#ecfbf5]"
                   : theme === "navy-velvet"
                     ? "border-[#3F63C6]/25 bg-slate-50 text-slate-900"
                     : theme === "gold-velvet"
@@ -6600,7 +6954,7 @@ export default function ReadingScreen({
                   <div className="flex items-center justify-between gap-2 w-full">
                     <div className={`grid grid-cols-4 p-1 rounded-2xl h-11 sm:h-12 lg:h-14 items-center flex-1 w-full ${
                       theme === "emerald-velvet"
-                        ? "bg-[#011a12] border border-[#c5a85c]/30 text-[#FAF8F5]"
+                        ? "bg-white border border-[#a7f3d0] text-[#065f46]"
                         : theme === "navy-velvet"
                           ? "bg-[#3F63C6]/10 border border-[#3F63C6]/20 text-slate-800 dark:text-white"
                           : theme === "gold-velvet"
@@ -6614,7 +6968,7 @@ export default function ReadingScreen({
                           setServiceDrawerTab("index");
                         }}
                         className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm lg:text-base font-bold h-9 sm:h-10 lg:h-12 transition-all cursor-pointer w-full whitespace-nowrap ${
-                          theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950"
+                          theme === "emerald-velvet" ? "text-[#065f46]/75 hover:text-[#065f46]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950"
                         }`}
                       >
                         <BookOpen size={15} className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
@@ -6628,8 +6982,8 @@ export default function ReadingScreen({
                         }}
                         className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm lg:text-base font-bold h-9 sm:h-10 lg:h-12 transition-all cursor-pointer w-full whitespace-nowrap ${
                           showMyFilesDrawer
-                            ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
-                            : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
+                            ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
+                            : (theme === "emerald-velvet" ? "text-[#065f46]/75 hover:text-[#065f46]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
                         }`}
                       >
                         <FolderHeart size={15} className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
@@ -6640,8 +6994,8 @@ export default function ReadingScreen({
                         onClick={() => setServiceDrawerTab("search")}
                         className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm lg:text-base font-bold h-9 sm:h-10 lg:h-12 transition-all cursor-pointer w-full whitespace-nowrap ${
                           serviceDrawerTab === "search"
-                            ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
-                            : (theme === "emerald-velvet" ? "text-[#34d399]/80 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
+                            ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
+                            : (theme === "emerald-velvet" ? "text-[#065f46]/75 hover:text-[#065f46]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
                         }`}
                       >
                         <Search size={15} className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
@@ -6659,8 +7013,8 @@ export default function ReadingScreen({
                         }}
                         className={`flex items-center justify-center gap-1.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm lg:text-base font-bold h-9 sm:h-10 lg:h-12 transition-all cursor-pointer w-full whitespace-nowrap ${
                           serviceDrawerTab === "settings" || activeTab === "settings"
-                            ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
-                            : (theme === "emerald-velvet" ? "text-[#34d399]/80 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
+                            ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
+                            : (theme === "emerald-velvet" ? "text-[#065f46]/75 hover:text-[#065f46]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 dark:text-slate-300 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] dark:text-amber-300/80 hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
                         }`}
                       >
                         <Settings size={15} className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
@@ -6685,7 +7039,7 @@ export default function ReadingScreen({
                 {serviceDrawerTab === "index" && (
                   <div className={`grid grid-cols-3 p-1 rounded-xl h-10 sm:h-11 lg:h-12 items-center w-full shadow-inner ${
                     theme === "emerald-velvet"
-                      ? "bg-[#01160e] border border-[#c5a85c]/25 text-[#FAF8F5]"
+                      ? "bg-white border border-[#a7f3d0] text-[#065f46]"
                       : theme === "navy-velvet"
                         ? "bg-[#EFF6FF] border border-[#3F63C6]/20 text-slate-800"
                         : theme === "gold-velvet"
@@ -6698,8 +7052,8 @@ export default function ReadingScreen({
                       onClick={() => setIndexSubTab("surahs")}
                       className={`flex items-center justify-center gap-1 py-1 rounded-lg text-xs sm:text-sm lg:text-base font-bold h-8 sm:h-9 lg:h-10 transition-all cursor-pointer w-full whitespace-nowrap ${
                         indexSubTab === "surahs"
-                          ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
-                          : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
+                          ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
+                          : (theme === "emerald-velvet" ? "text-[#065f46]/75 hover:text-[#065f46]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
                       }`}
                     >
                       <span>السور</span>
@@ -6709,8 +7063,8 @@ export default function ReadingScreen({
                       onClick={() => setIndexSubTab("quarters")}
                       className={`flex items-center justify-center gap-1 py-1 rounded-lg text-xs sm:text-sm lg:text-base font-bold h-8 sm:h-9 lg:h-10 transition-all cursor-pointer w-full whitespace-nowrap ${
                         indexSubTab === "quarters"
-                          ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
-                          : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
+                          ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
+                          : (theme === "emerald-velvet" ? "text-[#065f46]/75 hover:text-[#065f46]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
                       }`}
                     >
                       <span>الأرباع</span>
@@ -6720,8 +7074,8 @@ export default function ReadingScreen({
                       onClick={() => setIndexSubTab("go")}
                       className={`flex items-center justify-center gap-1 py-1 rounded-lg text-xs sm:text-sm lg:text-base font-bold h-8 sm:h-9 lg:h-10 transition-all cursor-pointer w-full whitespace-nowrap ${
                         indexSubTab === "go"
-                          ? (theme === "emerald-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
-                          : (theme === "emerald-velvet" ? "text-[#c5a85c]/70 hover:text-[#FAF8F5]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
+                          ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-xs font-black" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-sm font-black" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-sm font-black" : isDark ? "bg-emerald-600 text-white shadow-sm font-black" : "bg-emerald-700 text-white shadow-sm font-black")
+                          : (theme === "emerald-velvet" ? "text-[#065f46]/75 hover:text-[#065f46]" : theme === "navy-velvet" ? "text-[#3F63C6]/80 hover:text-[#2563EB]" : theme === "gold-velvet" ? "text-[#8c6b23] hover:text-[#011c14]" : isDark ? "text-slate-400 hover:text-slate-100" : "text-emerald-800/70 hover:text-emerald-950")
                       }`}
                     >
                       <span>اذهب</span>
@@ -6733,7 +7087,7 @@ export default function ReadingScreen({
               {/* Drawer Content Area according to active tab */}
               <div className={`flex-1 overflow-y-auto custom-scrollbar ${
                 theme === "emerald-velvet"
-                  ? "bg-[#011a12]"
+                  ? "bg-[#F1FAF5]"
                   : theme === "navy-velvet"
                     ? "bg-white"
                     : theme === "gold-velvet"
@@ -6745,7 +7099,7 @@ export default function ReadingScreen({
                 {serviceDrawerTab === "index" && (
                   <div className={`p-2 sm:p-4 h-full ${
                     theme === "emerald-velvet"
-                      ? "bg-[#011a12]"
+                      ? "bg-[#F1FAF5]"
                       : theme === "navy-velvet"
                         ? "bg-white"
                         : theme === "gold-velvet"
@@ -6865,30 +7219,34 @@ export default function ReadingScreen({
                   return null;
                   const themePrimaryBg = theme === "navy-velvet"
                     ? "bg-[#3F63C6] hover:bg-[#3452a8] text-white"
-                    : theme === "gold-velvet" || theme === "emerald-velvet"
+                    : theme === "gold-velvet"
                       ? "bg-[#c5a85c] hover:bg-[#b3954a] text-[#011c14]"
-                      : "bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-600";
+                      : theme === "emerald-velvet"
+                        ? "bg-[#059669] hover:bg-[#047857] text-white"
+                        : "bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-600";
 
                   const themePrimaryText = theme === "navy-velvet"
                     ? "text-[#3F63C6]"
                     : theme === "gold-velvet"
                       ? "text-[#8c6b23]"
                       : theme === "emerald-velvet"
-                        ? "text-[#c5a85c]"
+                        ? "text-[#059669]"
                         : "text-emerald-600 dark:text-emerald-400";
 
                   const themePrimaryBorderHover = theme === "navy-velvet"
                     ? "hover:border-[#3F63C6]"
-                    : theme === "gold-velvet" || theme === "emerald-velvet"
+                    : theme === "gold-velvet"
                       ? "hover:border-[#c5a85c]"
-                      : "hover:border-emerald-600";
+                      : theme === "emerald-velvet"
+                        ? "hover:border-[#059669]"
+                        : "hover:border-emerald-600";
 
                   const themeCardBg = theme === "navy-velvet"
                     ? "bg-[#F8FAFC] border-2 border-[#3F63C6]/25 text-slate-900"
                     : theme === "gold-velvet"
                       ? "bg-[#FFFDF5] border-2 border-[#c5a85c]/35 text-[#011c14]"
                       : theme === "emerald-velvet"
-                        ? "bg-[#012519] border-2 border-[#c5a85c]/35 text-[#FAF8F5]"
+                        ? "bg-white border border-[#a7f3d0] border-t-[3px] border-t-[#059669] text-[#0f172a]"
                         : isDark
                           ? "bg-slate-900 border-2 border-slate-800 text-slate-100"
                           : "bg-white border-2 border-emerald-200/80 text-slate-900";
@@ -6898,7 +7256,7 @@ export default function ReadingScreen({
                     : theme === "gold-velvet"
                       ? "bg-[#FAF5E6] border-2 border-[#c5a85c]/35 text-[#011c14]"
                       : theme === "emerald-velvet"
-                        ? "bg-[#012519] border-2 border-[#c5a85c]/35 text-[#FAF8F5]"
+                        ? "bg-white border border-[#a7f3d0] border-t-[3px] border-t-[#059669] text-[#0f172a]"
                         : isDark
                           ? "bg-slate-900 border-2 border-slate-800 text-slate-100"
                           : "bg-white border-2 border-slate-200/80 text-slate-900";
@@ -6908,7 +7266,7 @@ export default function ReadingScreen({
                     : theme === "gold-velvet"
                       ? "border-2 border-[#c5a85c]/35 bg-[#FAF5E6]"
                       : theme === "emerald-velvet"
-                        ? "border-2 border-[#c5a85c]/35 bg-[#012519]"
+                        ? "border border-[#a7f3d0] bg-[#ecfbf5]"
                         : "border-2 border-emerald-200 dark:border-slate-800 bg-emerald-50/50 dark:bg-slate-900";
 
                   return (
@@ -6927,13 +7285,13 @@ export default function ReadingScreen({
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               {/* Surah Picker with Dropdown Popup */}
                               <div className="relative">
-                                <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#FAF8F5]/70" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>اسم السورة</label>
+                                <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>اسم السورة</label>
                                 <button
                                   type="button"
                                   onClick={() => setSurahSelectDropdownOpen(prev => !prev)}
                                   className={`w-full px-3 py-2 rounded-xl text-xs border-2 font-bold flex items-center justify-between text-right cursor-pointer shadow-2xs ${
                                     theme === "emerald-velvet"
-                                      ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+                                      ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                                       : theme === "gold-velvet"
                                         ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14]"
                                         : theme === "navy-velvet"
@@ -6951,7 +7309,7 @@ export default function ReadingScreen({
                                 {surahSelectDropdownOpen && (
                                   <div className={`absolute top-full right-0 left-0 mt-1 z-50 p-2 rounded-2xl border-2 shadow-2xl space-y-2 max-h-60 overflow-y-auto custom-scrollbar ${
                                     theme === "emerald-velvet"
-                                      ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+                                      ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                                       : theme === "gold-velvet"
                                         ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14]"
                                         : theme === "navy-velvet"
@@ -6967,7 +7325,7 @@ export default function ReadingScreen({
                                       onChange={(e) => setSurahSelectSearchQuery(e.target.value)}
                                       className={`w-full p-2 text-xs rounded-xl border-2 focus:outline-none ${
                                         theme === "emerald-velvet"
-                                          ? "bg-[#012519] border-[#c5a85c]/35 text-[#FAF8F5]"
+                                          ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a]"
                                           : theme === "gold-velvet"
                                             ? "bg-[#FAF5E6] border-[#c5a85c]/35 text-[#011c14]"
                                             : theme === "navy-velvet"
@@ -6994,7 +7352,7 @@ export default function ReadingScreen({
                                               bookmarkFormSurah === s.number
                                                 ? themePrimaryBg
                                                 : theme === "emerald-velvet"
-                                                  ? "hover:bg-[#012519] text-[#FAF8F5]"
+                                                  ? "hover:bg-[#ecfbf5] text-[#065f46]"
                                                   : theme === "gold-velvet"
                                                     ? "hover:bg-[#FAF5E6] text-[#011c14]"
                                                     : theme === "navy-velvet"
@@ -7015,7 +7373,7 @@ export default function ReadingScreen({
 
                               {/* Ayah Number Input */}
                               <div>
-                                <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#FAF8F5]/70" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>رقم الآية</label>
+                                <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>رقم الآية</label>
                                 <input
                                   type="number"
                                   min="1"
@@ -7024,7 +7382,7 @@ export default function ReadingScreen({
                                   onChange={(e) => setBookmarkFormAyah(Math.max(1, parseInt(e.target.value) || 1))}
                                   className={`w-full px-3 py-2 text-xs rounded-xl border-2 font-bold focus:outline-none text-center shadow-2xs ${
                                     theme === "emerald-velvet"
-                                      ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+                                      ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                                       : theme === "gold-velvet"
                                         ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14]"
                                         : theme === "navy-velvet"
@@ -7039,7 +7397,7 @@ export default function ReadingScreen({
 
                             {/* Category Selector inside Form */}
                             <div>
-                              <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#FAF8F5]/70" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>نوع الفاصلة</label>
+                              <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>نوع الفاصلة</label>
                               <div className="grid grid-cols-4 gap-1.5">
                                 {[
                                   { id: "reading", label: "قراءة" },
@@ -7055,7 +7413,7 @@ export default function ReadingScreen({
                                       bookmarkFormCategory === c.id
                                         ? `${themePrimaryBg} font-black border-transparent`
                                         : theme === "emerald-velvet"
-                                          ? "bg-[#011a12] text-[#FAF8F5] border-[#c5a85c]/30"
+                                          ? "bg-white text-[#065f46] border-[#a7f3d0]"
                                           : theme === "gold-velvet"
                                             ? "bg-[#FFFDF5] text-[#011c14] border-[#c5a85c]/30"
                                             : theme === "navy-velvet"
@@ -7121,7 +7479,7 @@ export default function ReadingScreen({
                                         <h4 className="text-xs font-bold">
                                           فاصلة {catLabel} ({b.surahName} : {b.ayahNumber || 1})
                                         </h4>
-                                        <p className={`text-[10px] mt-0.5 ${theme === "emerald-velvet" ? "text-[#FAF8F5]/60" : theme === "gold-velvet" ? "text-[#8c6b23]/80" : "text-slate-400"}`}>
+                                        <p className={`text-[10px] mt-0.5 ${theme === "emerald-velvet" ? "text-[#065f46]/70" : theme === "gold-velvet" ? "text-[#8c6b23]/80" : "text-slate-400"}`}>
                                           {b.timestamp || ""}
                                         </p>
                                       </div>
@@ -7174,7 +7532,7 @@ export default function ReadingScreen({
                               }}
                               className={`px-3 py-1.5 rounded-xl border-2 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
                                 theme === "emerald-velvet"
-                                  ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5] hover:bg-[#012519]"
+                                  ? "bg-white border-[#a7f3d0] text-[#065f46] hover:bg-[#ecfbf5]"
                                   : theme === "gold-velvet"
                                     ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14] hover:bg-[#FAF5E6]"
                                     : theme === "navy-velvet"
@@ -7194,13 +7552,13 @@ export default function ReadingScreen({
                           <div className={`p-4 rounded-2xl space-y-3 ${themePrimaryFormBorderBg}`}>
                             <div className="grid grid-cols-2 gap-3">
                               <div>
-                                <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#FAF8F5]/70" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>السورة</label>
+                                <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>السورة</label>
                                 <select
                                   value={noteFormSurah}
                                   onChange={(e) => setNoteFormSurah(parseInt(e.target.value))}
                                   className={`w-full px-3 py-2 rounded-xl text-xs border-2 font-bold focus:outline-none ${
                                     theme === "emerald-velvet"
-                                      ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+                                      ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                                       : theme === "gold-velvet"
                                         ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14]"
                                         : theme === "navy-velvet"
@@ -7211,13 +7569,13 @@ export default function ReadingScreen({
                                   }`}
                                 >
                                   {surahsList.map(s => (
-                                    <option key={s.number} value={s.number} className={theme === "emerald-velvet" ? "bg-[#011a12] text-[#FAF8F5]" : ""}>{s.name}</option>
+                                    <option key={s.number} value={s.number} className={theme === "emerald-velvet" ? "bg-white text-[#0f172a]" : ""}>{s.name}</option>
                                   ))}
                                 </select>
                               </div>
 
                               <div>
-                                <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#FAF8F5]/70" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>الآية</label>
+                                <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>الآية</label>
                                 <input
                                   type="number"
                                   min="1"
@@ -7226,7 +7584,7 @@ export default function ReadingScreen({
                                   onChange={(e) => setNoteFormAyah(Math.max(1, parseInt(e.target.value) || 1))}
                                   className={`w-full px-3 py-2 text-xs rounded-xl border-2 font-bold focus:outline-none text-center ${
                                     theme === "emerald-velvet"
-                                      ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+                                      ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                                       : theme === "gold-velvet"
                                         ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14]"
                                         : theme === "navy-velvet"
@@ -7240,7 +7598,7 @@ export default function ReadingScreen({
                             </div>
 
                             <div>
-                              <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#FAF8F5]/70" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>الملاحظة</label>
+                              <label className={`block text-[10px] font-bold mb-1 ${theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-600 dark:text-slate-400"}`}>الملاحظة</label>
                               <textarea
                                 placeholder="اكتب هنا الفائدة أو الكناشة التدبرية..."
                                 value={noteFormContent}
@@ -7248,7 +7606,7 @@ export default function ReadingScreen({
                                 rows={3}
                                 className={`w-full p-3 rounded-xl text-xs border-2 focus:outline-none ${
                                   theme === "emerald-velvet"
-                                    ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5] placeholder-[#c5a85c]/50"
+                                    ? "bg-white border-[#a7f3d0] text-[#0f172a] placeholder-[#065f46]/45"
                                     : theme === "gold-velvet"
                                       ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14] placeholder-[#8c6b23]/50"
                                       : theme === "navy-velvet"
@@ -7308,7 +7666,7 @@ export default function ReadingScreen({
                                     {n.surahName} {n.ayahNumber ? `• ${toArabicNumerals(n.ayahNumber)}` : ""}
                                   </span>
                                   <div className="flex items-center gap-2">
-                                    <span className={`text-[10px] ${theme === "emerald-velvet" ? "text-[#FAF8F5]/60" : theme === "gold-velvet" ? "text-[#8c6b23]/80" : "text-slate-400"}`}>{n.timestamp}</span>
+                                    <span className={`text-[10px] ${theme === "emerald-velvet" ? "text-[#065f46]/70" : theme === "gold-velvet" ? "text-[#8c6b23]/80" : "text-slate-400"}`}>{n.timestamp}</span>
                                     <button
                                       onClick={(e) => {
                                         e.stopPropagation();
@@ -7323,7 +7681,7 @@ export default function ReadingScreen({
                                     </button>
                                   </div>
                                 </div>
-                                <p className={`text-xs leading-relaxed font-medium whitespace-pre-wrap ${theme === "emerald-velvet" ? "text-[#FAF8F5]/90" : theme === "gold-velvet" ? "text-[#011c14]/90" : "text-slate-700 dark:text-slate-300"}`}>{n.content}</p>
+                                <p className={`text-xs leading-relaxed font-medium whitespace-pre-wrap ${theme === "emerald-velvet" ? "text-[#0f172a]" : theme === "gold-velvet" ? "text-[#011c14]/90" : "text-slate-700 dark:text-slate-300"}`}>{n.content}</p>
                               </div>
                             ))
                           )}
@@ -7338,7 +7696,7 @@ export default function ReadingScreen({
                         <div className="w-full flex items-center justify-between pb-2.5 pt-0.5 border-b border-black/5 dark:border-white/10">
                           <span className={`text-xs font-bold ${
                             theme === "emerald-velvet"
-                              ? "text-[#c5a85c]"
+                              ? "text-[#065f46]"
                               : theme === "gold-velvet"
                                 ? "text-[#8c6b23]"
                                 : theme === "navy-velvet"
@@ -7354,7 +7712,7 @@ export default function ReadingScreen({
                             onClick={() => setResetConfirmType(resetConfirmType === "all" ? null : "all")}
                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer border ${
                               theme === "emerald-velvet"
-                                ? "bg-[#011a12] hover:bg-[#012c1e] text-rose-400 border-rose-500/30"
+                                ? "bg-white hover:bg-rose-50 text-rose-600 border-rose-200"
                                 : theme === "gold-velvet"
                                   ? "bg-[#FFFDF5] hover:bg-[#FAF5E6] text-rose-600 border-rose-200"
                                   : theme === "navy-velvet"
@@ -7374,7 +7732,7 @@ export default function ReadingScreen({
                         {resetConfirmType === "all" && (
                           <div className={`p-3 rounded-xl border flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs animate-in fade-in duration-200 ${
                             theme === "emerald-velvet"
-                              ? "bg-[#011a12] border-rose-500/40 text-[#FAF8F5]"
+                              ? "bg-rose-50 border-rose-200 text-[#0f172a]"
                               : theme === "gold-velvet"
                                 ? "bg-[#FFFDF5] border-rose-300 text-slate-800"
                                 : isDark
@@ -7415,7 +7773,7 @@ export default function ReadingScreen({
                           <div className={`p-4 rounded-2xl transition-all shadow-2xs ${themeReportCardBg}`}>
                             <p className={`text-[11px] font-bold mb-1.5 ${
                               theme === "emerald-velvet"
-                                ? "text-[#c5a85c]"
+                                ? "text-[#065f46]"
                                 : theme === "gold-velvet"
                                   ? "text-[#8c6b23]"
                                   : theme === "navy-velvet"
@@ -7437,7 +7795,7 @@ export default function ReadingScreen({
                           <div className={`p-4 rounded-2xl transition-all shadow-2xs ${themeReportCardBg}`}>
                             <p className={`text-[11px] font-bold mb-1.5 ${
                               theme === "emerald-velvet"
-                                ? "text-[#c5a85c]"
+                                ? "text-[#065f46]"
                                 : theme === "gold-velvet"
                                   ? "text-[#8c6b23]"
                                   : theme === "navy-velvet"
@@ -7447,7 +7805,7 @@ export default function ReadingScreen({
                                       : "text-emerald-800"
                             }`}>المداومة المستمرة</p>
                             <h4 className={`text-base font-black ${
-                              theme === "emerald-velvet" ? "text-[#e2f0db]" : theme === "gold-velvet" ? "text-amber-700 font-black" : "text-amber-600 dark:text-amber-400"
+                              theme === "emerald-velvet" ? "text-[#059669]" : theme === "gold-velvet" ? "text-amber-700 font-black" : "text-amber-600 dark:text-amber-400"
                             }`}>{statsStreak} يوم</h4>
                           </div>
 
@@ -7455,7 +7813,7 @@ export default function ReadingScreen({
                           <div className={`p-4 rounded-2xl transition-all shadow-2xs ${themeReportCardBg}`}>
                             <p className={`text-[11px] font-bold mb-1.5 ${
                               theme === "emerald-velvet"
-                                ? "text-[#c5a85c]"
+                                ? "text-[#065f46]"
                                 : theme === "gold-velvet"
                                   ? "text-[#8c6b23]"
                                   : theme === "navy-velvet"
@@ -7471,7 +7829,7 @@ export default function ReadingScreen({
                           <div className={`p-4 rounded-2xl transition-all shadow-2xs ${themeReportCardBg}`}>
                             <p className={`text-[11px] font-bold mb-1.5 ${
                               theme === "emerald-velvet"
-                                ? "text-[#c5a85c]"
+                                ? "text-[#065f46]"
                                 : theme === "gold-velvet"
                                   ? "text-[#8c6b23]"
                                   : theme === "navy-velvet"
@@ -7487,7 +7845,7 @@ export default function ReadingScreen({
                           <div className={`p-4 rounded-2xl transition-all shadow-2xs ${themeReportCardBg}`}>
                             <p className={`text-[11px] font-bold mb-1.5 ${
                               theme === "emerald-velvet"
-                                ? "text-[#c5a85c]"
+                                ? "text-[#065f46]"
                                 : theme === "gold-velvet"
                                   ? "text-[#8c6b23]"
                                   : theme === "navy-velvet"
@@ -7497,7 +7855,7 @@ export default function ReadingScreen({
                                       : "text-emerald-800"
                             }`}>الآيات المشاركة</p>
                             <h4 className={`text-base font-black ${
-                              theme === "emerald-velvet" ? "text-purple-300" : theme === "gold-velvet" ? "text-purple-800" : theme === "navy-velvet" ? "text-purple-700" : "text-purple-600 dark:text-purple-400"
+                              theme === "emerald-velvet" ? "text-[#047857]" : theme === "gold-velvet" ? "text-purple-800" : theme === "navy-velvet" ? "text-purple-700" : "text-purple-600 dark:text-purple-400"
                             }`}>{statsSharesCount} آية</h4>
                           </div>
 
@@ -7505,7 +7863,7 @@ export default function ReadingScreen({
                           <div className={`p-4 rounded-2xl transition-all shadow-2xs ${themeReportCardBg}`}>
                             <p className={`text-[11px] font-bold mb-1.5 ${
                               theme === "emerald-velvet"
-                                ? "text-[#c5a85c]"
+                                ? "text-[#065f46]"
                                 : theme === "gold-velvet"
                                   ? "text-[#8c6b23]"
                                   : theme === "navy-velvet"
@@ -7515,7 +7873,7 @@ export default function ReadingScreen({
                                       : "text-emerald-800"
                             }`}>الصفحات المقروءة</p>
                             <h4 className={`text-base font-black ${
-                              theme === "emerald-velvet" ? "text-sky-300" : theme === "gold-velvet" ? "text-sky-800" : theme === "navy-velvet" ? "text-sky-700" : "text-sky-600 dark:text-sky-400"
+                              theme === "emerald-velvet" ? "text-[#059669]" : theme === "gold-velvet" ? "text-sky-800" : theme === "navy-velvet" ? "text-sky-700" : "text-sky-600 dark:text-sky-400"
                             }`}>{statsPagesRead} صفحة</h4>
                           </div>
                         </div>
@@ -7564,7 +7922,7 @@ export default function ReadingScreen({
                 }}
                 className={`fixed left-0 right-0 bottom-0 w-full max-w-full rounded-none border-0 z-[310] overflow-hidden flex flex-col transition-colors duration-300 ${
                   theme === "emerald-velvet"
-                    ? "bg-[#011a12] text-[#FAF8F5]"
+                    ? "bg-[#F1FAF5] text-[#0f172a]"
                     : theme === "navy-velvet"
                       ? "bg-white text-slate-900"
                       : theme === "gold-velvet"
@@ -7576,34 +7934,40 @@ export default function ReadingScreen({
               >
                 {/* Header Title with Center Alignment and Close Button */}
                 <div className={`px-4 sm:px-5 py-3 flex items-center justify-between border-b ${
-                  theme === "gold-velvet" || theme === "emerald-velvet"
-                    ? "border-[#c5a85c]/25"
-                    : theme === "navy-velvet"
-                      ? "border-[#3F63C6]/25"
-                      : isDark
-                        ? "border-slate-800"
-                        : "border-slate-200/70"
+                  theme === "emerald-velvet"
+                    ? "bg-gradient-to-l from-[#064e3b] via-[#065f46] to-[#064e3b] border-[#047857]/60 text-white"
+                    : theme === "gold-velvet"
+                      ? "border-[#c5a85c]/25"
+                      : theme === "navy-velvet"
+                        ? "border-[#3F63C6]/25"
+                        : isDark
+                          ? "border-slate-800"
+                          : "border-slate-200/70"
                 } shrink-0`}>
                   <div className="flex items-center gap-2">
                     <div className={`p-1.5 rounded-lg ${
-                      theme === "navy-velvet"
-                        ? "bg-[#3F63C6]/15 text-[#3F63C6]"
-                        : theme === "gold-velvet" || theme === "emerald-velvet"
-                          ? "bg-[#c5a85c]/15 text-[#c5a85c]"
-                          : isDark
-                            ? "bg-emerald-500/15 text-emerald-400"
-                            : "bg-emerald-100 text-emerald-800"
+                      theme === "emerald-velvet"
+                        ? "bg-white/15 text-white"
+                        : theme === "navy-velvet"
+                          ? "bg-[#3F63C6]/15 text-[#3F63C6]"
+                          : theme === "gold-velvet"
+                            ? "bg-[#c5a85c]/15 text-[#c5a85c]"
+                            : isDark
+                              ? "bg-emerald-500/15 text-emerald-400"
+                              : "bg-emerald-100 text-emerald-800"
                     }`}>
                       <FolderHeart size={16} />
                     </div>
                     <h3 className={`font-black text-xs sm:text-sm ${
-                      theme === "navy-velvet"
-                        ? "text-[#3F63C6]"
-                        : theme === "gold-velvet" || theme === "emerald-velvet"
-                          ? "text-[#c5a85c]"
-                          : isDark
-                            ? "text-emerald-400"
-                            : "text-emerald-850"
+                      theme === "emerald-velvet"
+                        ? "text-white"
+                        : theme === "navy-velvet"
+                          ? "text-[#3F63C6]"
+                          : theme === "gold-velvet"
+                            ? "text-[#c5a85c]"
+                            : isDark
+                              ? "text-emerald-400"
+                              : "text-emerald-850"
                     }`}>
                       ملفاتي (الفواصل والملاحظات والتقارير)
                     </h3>
@@ -7619,7 +7983,7 @@ export default function ReadingScreen({
 
               {/* Tab Selector Segment */}
               <div className={`flex items-center justify-around border-b px-3 shrink-0 ${
-                theme === "gold-velvet" ? "border-[#c5a85c]/15" : theme === "emerald-velvet" ? "border-[#34d399]/15" : theme === "navy-velvet" ? "border-[#3F63C6]/20" : isDark ? "border-slate-900" : "border-slate-100"
+                theme === "gold-velvet" ? "border-[#c5a85c]/15" : theme === "emerald-velvet" ? "bg-white border-[#a7f3d0]" : theme === "navy-velvet" ? "border-[#3F63C6]/20" : isDark ? "border-slate-900" : "border-slate-100"
               }`}>
                 {[
                   { id: "bookmarks", label: "فواصل" },
@@ -7633,8 +7997,8 @@ export default function ReadingScreen({
                       onClick={() => setMyFilesActiveTab(tb.id as any)}
                       className={`py-3 px-6 text-xs font-black relative transition-all duration-300 cursor-pointer ${
                         isActive 
-                          ? (theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "gold-velvet" ? "text-[#c5a85c]" : theme === "emerald-velvet" ? "text-[#34d399]" : "text-emerald-600 dark:text-emerald-400")
-                          : "text-slate-400 hover:text-slate-500"
+                          ? (theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "gold-velvet" ? "text-[#c5a85c]" : theme === "emerald-velvet" ? "text-[#059669]" : "text-emerald-600 dark:text-emerald-400")
+                          : (theme === "emerald-velvet" ? "text-[#065f46]/60 hover:text-[#065f46]" : "text-slate-400 hover:text-slate-500")
                       }`}
                     >
                       <span>{tb.label}</span>
@@ -7642,7 +8006,7 @@ export default function ReadingScreen({
                         <motion.div 
                           layoutId="myFilesTabLine"
                           className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full ${
-                            theme === "navy-velvet" ? "bg-[#3F63C6]" : theme === "gold-velvet" ? "bg-[#c5a85c]" : theme === "emerald-velvet" ? "bg-[#34d399]" : "bg-emerald-500"
+                            theme === "navy-velvet" ? "bg-[#3F63C6]" : theme === "gold-velvet" ? "bg-[#c5a85c]" : theme === "emerald-velvet" ? "bg-[#059669]" : "bg-emerald-500"
                           }`}
                         />
                       )}
@@ -7659,7 +8023,7 @@ export default function ReadingScreen({
                     {/* 1. Quick Add Bookmark inline form */}
                     <div className={`p-3.5 sm:p-4 rounded-2xl border shadow-xs transition-all duration-300 ${
                       theme === "emerald-velvet"
-                        ? "bg-[#011a12] border-[#c5a85c]/25 text-[#FAF8F5]"
+                        ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                         : theme === "gold-velvet"
                           ? "bg-[#FFFDF5] border-[#c5a85c]/25 text-[#011c14]"
                           : theme === "navy-velvet"
@@ -7670,14 +8034,16 @@ export default function ReadingScreen({
                     }`}>
                       <div className="flex items-center justify-between mb-3">
                         <h4 className={`text-xs font-black flex items-center gap-2 ${
-                          theme === "emerald-velvet" || theme === "gold-velvet" ? "text-[#c5a85c]" : theme === "navy-velvet" ? "text-[#3F63C6]" : "text-emerald-600 dark:text-emerald-400"
+                          theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#c5a85c]" : theme === "navy-velvet" ? "text-[#3F63C6]" : "text-emerald-600 dark:text-emerald-400"
                         }`}>
                           <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${
-                            theme === "emerald-velvet" || theme === "gold-velvet"
-                              ? "bg-[#c5a85c]/15 text-[#c5a85c]"
-                              : theme === "navy-velvet"
-                                ? "bg-[#3F63C6]/15 text-[#3F63C6]"
-                                : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                            theme === "emerald-velvet"
+                              ? "bg-[#ecfbf5] text-[#059669]"
+                              : theme === "gold-velvet"
+                                ? "bg-[#c5a85c]/15 text-[#c5a85c]"
+                                : theme === "navy-velvet"
+                                  ? "bg-[#3F63C6]/15 text-[#3F63C6]"
+                                  : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                           }`}>
                             <BookmarkPlus size={14} className="stroke-[2.2px]" />
                           </span>
@@ -7708,7 +8074,7 @@ export default function ReadingScreen({
                             onChange={(e) => setNoteFormSurah(parseInt(e.target.value))}
                             className={`w-full h-8.5 px-2.5 text-xs rounded-xl border transition-all focus:outline-none cursor-pointer ${
                               theme === "emerald-velvet"
-                                ? "bg-[#012519] border-[#c5a85c]/35 text-[#FAF8F5] focus:border-[#c5a85c]"
+                                ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a] focus:border-[#059669]"
                                 : theme === "gold-velvet"
                                   ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14] focus:border-[#c5a85c]"
                                   : theme === "navy-velvet"
@@ -7736,7 +8102,7 @@ export default function ReadingScreen({
                             onChange={(e) => setNoteFormAyah(Math.max(1, parseInt(e.target.value) || 1))}
                             className={`w-full h-8.5 px-2 border rounded-xl text-xs font-bold text-center transition-all focus:outline-none ${
                               theme === "emerald-velvet"
-                                ? "bg-[#012519] border-[#c5a85c]/35 text-[#FAF8F5] focus:border-[#c5a85c]"
+                                ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a] focus:border-[#059669]"
                                 : theme === "gold-velvet"
                                   ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14] focus:border-[#c5a85c]"
                                   : theme === "navy-velvet"
@@ -7754,11 +8120,13 @@ export default function ReadingScreen({
                               onToggleBookmark(noteFormSurah, surahMeta?.name || "", noteFormAyah, bookmarkCategory === "all" ? "reading" : bookmarkCategory);
                             }}
                             className={`w-full sm:w-auto h-8.5 px-4 rounded-xl text-xs font-black text-center cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-all active:scale-98 shadow-sm ${
-                              theme === "emerald-velvet" || theme === "gold-velvet"
-                                ? "bg-[#c5a85c] hover:bg-[#b3954a] text-[#011c14]"
-                                : theme === "navy-velvet"
-                                  ? "bg-[#3F63C6] hover:bg-[#3452a8] text-white"
-                                  : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                              theme === "emerald-velvet"
+                                ? "bg-[#059669] hover:bg-[#047857] text-white"
+                                : theme === "gold-velvet"
+                                  ? "bg-[#c5a85c] hover:bg-[#b3954a] text-[#011c14]"
+                                  : theme === "navy-velvet"
+                                    ? "bg-[#3F63C6] hover:bg-[#3452a8] text-white"
+                                    : "bg-emerald-600 hover:bg-emerald-700 text-white"
                             }`}
                           >
                             <Check size={14} className="stroke-[2.5px]" />
@@ -7811,7 +8179,7 @@ export default function ReadingScreen({
                               isActive 
                                 ? cat.activeClass
                                 : theme === "emerald-velvet"
-                                  ? "bg-[#011a12] text-[#FAF8F5]/75 border-[#c5a85c]/25 hover:bg-[#012c1e] hover:text-[#FAF8F5]"
+                                  ? "bg-white text-[#065f46] border-[#a7f3d0] hover:bg-[#ecfbf5]"
                                   : theme === "navy-velvet"
                                     ? "bg-[#162752] text-slate-200 border-[#3F63C6]/30 hover:bg-[#1f3468]"
                                     : theme === "gold-velvet"
@@ -7840,7 +8208,7 @@ export default function ReadingScreen({
                       {bookmarks.filter(b => (b.category || "reading") === bookmarkCategory).length === 0 ? (
                         <div className={`p-8 rounded-2xl border text-center transition-all flex flex-col items-center justify-center ${
                           theme === "emerald-velvet"
-                            ? "bg-[#011a12]/50 border-[#c5a85c]/20 text-[#FAF8F5]"
+                            ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                             : theme === "gold-velvet"
                               ? "bg-[#FFFDF5] border-[#c5a85c]/20 text-[#011c14]"
                               : theme === "navy-velvet"
@@ -7850,11 +8218,13 @@ export default function ReadingScreen({
                                   : "bg-white border-slate-200/80 text-slate-800 shadow-xs"
                         }`}>
                           <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3 border ${
-                            theme === "emerald-velvet" || theme === "gold-velvet"
-                              ? "bg-[#c5a85c]/10 text-[#c5a85c] border-[#c5a85c]/25"
-                              : theme === "navy-velvet"
-                                ? "bg-[#3F63C6]/10 text-[#3F63C6] border-[#3F63C6]/25"
-                                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                            theme === "emerald-velvet"
+                              ? "bg-[#ecfbf5] text-[#059669] border-[#a7f3d0]"
+                              : theme === "gold-velvet"
+                                ? "bg-[#c5a85c]/10 text-[#c5a85c] border-[#c5a85c]/25"
+                                : theme === "navy-velvet"
+                                  ? "bg-[#3F63C6]/10 text-[#3F63C6] border-[#3F63C6]/25"
+                                  : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
                           }`}>
                             <BookmarkIcon size={26} />
                           </div>
@@ -7881,7 +8251,7 @@ export default function ReadingScreen({
                                 exit={{ opacity: 0, x: -20 }}
                                 className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all ${
                                   theme === "emerald-velvet"
-                                    ? "bg-[#011a12] border-[#c5a85c]/25 text-[#FAF8F5]"
+                                    ? "bg-white border-[#a7f3d0] text-[#0f172a] shadow-xs"
                                     : theme === "gold-velvet"
                                       ? "bg-white border-[#c5a85c]/25 text-[#011c14]"
                                       : theme === "navy-velvet"
@@ -7936,7 +8306,7 @@ export default function ReadingScreen({
                     {/* Header Row: Title & Action Button */}
                     <div className={`p-3 sm:p-3.5 rounded-2xl border flex items-center justify-between transition-all duration-300 shadow-xs ${
                       theme === "emerald-velvet"
-                        ? "bg-[#011a12] border-[#c5a85c]/30 text-[#FAF8F5]"
+                        ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                         : theme === "gold-velvet"
                           ? "bg-[#FFFDF5] border-[#c5a85c]/30 text-[#011c14]"
                           : theme === "navy-velvet"
@@ -7947,11 +8317,13 @@ export default function ReadingScreen({
                     }`}>
                       <div className="flex items-center gap-2.5">
                         <span className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold border shrink-0 ${
-                          theme === "emerald-velvet" || theme === "gold-velvet"
-                            ? "bg-[#c5a85c]/15 text-[#c5a85c] border-[#c5a85c]/30"
-                            : theme === "navy-velvet"
-                              ? "bg-[#3F63C6]/15 text-[#3F63C6] border-[#3F63C6]/30"
-                              : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                          theme === "emerald-velvet"
+                            ? "bg-[#ecfbf5] text-[#059669] border-[#a7f3d0]"
+                            : theme === "gold-velvet"
+                              ? "bg-[#c5a85c]/15 text-[#c5a85c] border-[#c5a85c]/30"
+                              : theme === "navy-velvet"
+                                ? "bg-[#3F63C6]/15 text-[#3F63C6] border-[#3F63C6]/30"
+                                : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
                         }`}>
                           <FileText size={16} />
                         </span>
@@ -7973,9 +8345,11 @@ export default function ReadingScreen({
                             ? "bg-rose-500 hover:bg-rose-600 text-white"
                             : (theme === "navy-velvet"
                                 ? "bg-[#3F63C6] hover:bg-[#3452a8] text-white"
-                                : theme === "gold-velvet" || theme === "emerald-velvet"
-                                  ? "bg-[#c5a85c] hover:bg-[#b3954a] text-[#011c14]"
-                                  : "bg-emerald-600 hover:bg-emerald-700 text-white")
+                                : theme === "emerald-velvet"
+                                  ? "bg-[#059669] hover:bg-[#047857] text-white"
+                                  : theme === "gold-velvet"
+                                    ? "bg-[#c5a85c] hover:bg-[#b3954a] text-[#011c14]"
+                                    : "bg-emerald-600 hover:bg-emerald-700 text-white")
                         }`}
                       >
                         {showAddNoteForm ? (
@@ -7999,7 +8373,7 @@ export default function ReadingScreen({
                         exit={{ opacity: 0, height: 0, scale: 0.98 }}
                         className={`p-4 rounded-2xl border space-y-3.5 overflow-hidden shadow-sm transition-all ${
                           theme === "emerald-velvet"
-                            ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+                            ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                             : theme === "gold-velvet"
                               ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14]"
                               : theme === "navy-velvet"
@@ -8011,7 +8385,7 @@ export default function ReadingScreen({
                       >
                         <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
                           <span className="text-xs font-black flex items-center gap-1.5">
-                            <Plus size={14} className="text-amber-500" />
+                            <Plus size={14} className="text-[#059669]" />
                             <span>تدوين كناشة جديدة</span>
                           </span>
                           <span className="text-[11px] sm:text-xs opacity-60">اختر موضع الآية واكتب تعليقك</span>
@@ -8028,7 +8402,7 @@ export default function ReadingScreen({
                               onChange={(e) => setNoteFormSurah(parseInt(e.target.value))}
                               className={`w-full h-9 px-2.5 text-xs font-bold rounded-xl border focus:outline-none transition-all cursor-pointer ${
                                 theme === "emerald-velvet"
-                                  ? "bg-[#012519] border-[#c5a85c]/35 text-[#FAF8F5] focus:border-[#c5a85c]"
+                                  ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a] focus:border-[#059669]"
                                   : theme === "gold-velvet"
                                     ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14] focus:border-[#c5a85c]"
                                     : theme === "navy-velvet"
@@ -8039,7 +8413,7 @@ export default function ReadingScreen({
                               }`}
                             >
                               {surahsList.map(s => (
-                                <option key={s.number} value={s.number} className="bg-slate-900 text-white">{s.number}. {s.name}</option>
+                                <option key={s.number} value={s.number} className={theme === "emerald-velvet" ? "bg-white text-[#0f172a]" : "bg-slate-900 text-white"}>{s.number}. {s.name}</option>
                               ))}
                             </select>
                           </div>
@@ -8056,7 +8430,7 @@ export default function ReadingScreen({
                               onChange={(e) => setNoteFormAyah(Math.max(1, parseInt(e.target.value) || 1))}
                               className={`w-full h-9 px-3 border rounded-xl text-xs font-black text-center focus:outline-none transition-all ${
                                 theme === "emerald-velvet"
-                                  ? "bg-[#012519] border-[#c5a85c]/35 text-[#FAF8F5] focus:border-[#c5a85c]"
+                                  ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a] focus:border-[#059669]"
                                   : theme === "gold-velvet"
                                     ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14] focus:border-[#c5a85c]"
                                     : theme === "navy-velvet"
@@ -8081,7 +8455,7 @@ export default function ReadingScreen({
                             rows={3}
                             className={`w-full p-3 rounded-xl text-xs sm:text-[13px] border text-right focus:outline-none custom-scrollbar leading-relaxed transition-all ${
                               theme === "emerald-velvet"
-                                ? "bg-[#012519] border-[#c5a85c]/35 text-[#FAF8F5] focus:border-[#c5a85c] placeholder:text-slate-400"
+                                ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a] focus:border-[#059669] placeholder:text-slate-400"
                                 : theme === "gold-velvet"
                                   ? "bg-[#FFFDF5] border-[#c5a85c]/35 text-[#011c14] focus:border-[#c5a85c] placeholder:text-slate-400"
                                   : theme === "navy-velvet"
@@ -8114,9 +8488,11 @@ export default function ReadingScreen({
                           className={`w-full py-2.5 rounded-xl text-xs font-black text-center cursor-pointer transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-98 ${
                             theme === "navy-velvet" 
                               ? "bg-[#3F63C6] hover:bg-[#3452a8] text-white" 
-                              : theme === "gold-velvet" || theme === "emerald-velvet" 
-                                ? "bg-[#c5a85c] hover:bg-[#b3954a] text-[#011c14]" 
-                                : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                              : theme === "emerald-velvet"
+                                ? "bg-[#059669] hover:bg-[#047857] text-white"
+                                : theme === "gold-velvet" 
+                                  ? "bg-[#c5a85c] hover:bg-[#b3954a] text-[#011c14]" 
+                                  : "bg-emerald-600 hover:bg-emerald-700 text-white"
                           }`}
                         >
                           <Check size={14} className="stroke-[2.5px]" />
@@ -8130,7 +8506,7 @@ export default function ReadingScreen({
                       {notes.length === 0 ? (
                         <div className={`p-8 rounded-2xl border text-center transition-all flex flex-col items-center justify-center ${
                           theme === "emerald-velvet"
-                            ? "bg-[#011a12]/50 border-[#c5a85c]/20 text-[#FAF8F5]"
+                            ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                             : theme === "gold-velvet"
                               ? "bg-[#FFFDF5] border-[#c5a85c]/20 text-[#011c14]"
                               : theme === "navy-velvet"
@@ -8140,11 +8516,13 @@ export default function ReadingScreen({
                                   : "bg-white border-slate-200/80 text-slate-800 shadow-xs"
                         }`}>
                           <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3 border ${
-                            theme === "emerald-velvet" || theme === "gold-velvet"
-                              ? "bg-[#c5a85c]/10 text-[#c5a85c] border-[#c5a85c]/25"
-                              : theme === "navy-velvet"
-                                ? "bg-[#3F63C6]/10 text-[#3F63C6] border-[#3F63C6]/25"
-                                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                            theme === "emerald-velvet"
+                              ? "bg-[#ecfbf5] text-[#059669] border-[#a7f3d0]"
+                              : theme === "gold-velvet"
+                                ? "bg-[#c5a85c]/10 text-[#c5a85c] border-[#c5a85c]/25"
+                                : theme === "navy-velvet"
+                                  ? "bg-[#3F63C6]/10 text-[#3F63C6] border-[#3F63C6]/25"
+                                  : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
                           }`}>
                             <FileText size={26} />
                           </div>
@@ -8157,9 +8535,11 @@ export default function ReadingScreen({
                             className={`mt-4 px-4 py-2 rounded-xl text-xs font-black cursor-pointer transition-all flex items-center gap-1.5 shadow-xs ${
                               theme === "navy-velvet"
                                 ? "bg-[#3F63C6] text-white hover:bg-[#3452a8]"
-                                : theme === "gold-velvet" || theme === "emerald-velvet"
-                                  ? "bg-[#c5a85c] text-[#011c14] hover:bg-[#b3954a]"
-                                  : "bg-emerald-600 text-white hover:bg-emerald-700"
+                                : theme === "emerald-velvet"
+                                  ? "bg-[#059669] text-white hover:bg-[#047857]"
+                                  : theme === "gold-velvet"
+                                    ? "bg-[#c5a85c] text-[#011c14] hover:bg-[#b3954a]"
+                                    : "bg-emerald-600 text-white hover:bg-emerald-700"
                             }`}
                           >
                             <Plus size={14} className="stroke-[2.5px]" />
@@ -8172,7 +8552,7 @@ export default function ReadingScreen({
                             key={n.id}
                             className={`p-4 rounded-2xl border transition-all duration-200 shadow-xs hover:shadow-md ${
                               theme === "emerald-velvet"
-                                ? "bg-gradient-to-br from-[#012519] to-[#011a12] border-[#c5a85c]/30 text-[#FAF8F5]"
+                                ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                                 : theme === "gold-velvet"
                                   ? "bg-gradient-to-br from-white to-[#FFFDF5] border-[#c5a85c]/30 text-[#011c14]"
                                   : theme === "navy-velvet"
@@ -8195,20 +8575,24 @@ export default function ReadingScreen({
                                 title="الانتقال إلى موضع الآية"
                               >
                                 <span className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
-                                  theme === "emerald-velvet" || theme === "gold-velvet"
-                                    ? "bg-[#c5a85c]/15 text-[#c5a85c]"
-                                    : theme === "navy-velvet"
-                                      ? "bg-[#3F63C6]/15 text-[#3F63C6]"
-                                      : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                  theme === "emerald-velvet"
+                                    ? "bg-[#ecfbf5] text-[#059669]"
+                                    : theme === "gold-velvet"
+                                      ? "bg-[#c5a85c]/15 text-[#c5a85c]"
+                                      : theme === "navy-velvet"
+                                        ? "bg-[#3F63C6]/15 text-[#3F63C6]"
+                                        : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                                 }`}>
                                   <BookOpen size={12} />
                                 </span>
                                 <span className={`text-xs sm:text-sm font-black group-hover:underline ${
-                                  theme === "emerald-velvet" || theme === "gold-velvet"
-                                    ? "text-[#c5a85c]"
-                                    : theme === "navy-velvet"
-                                      ? "text-[#7a9dff]"
-                                      : "text-emerald-600 dark:text-emerald-400"
+                                  theme === "emerald-velvet"
+                                    ? "text-[#065f46]"
+                                    : theme === "gold-velvet"
+                                      ? "text-[#c5a85c]"
+                                      : theme === "navy-velvet"
+                                        ? "text-[#7a9dff]"
+                                        : "text-emerald-600 dark:text-emerald-400"
                                 }`}>
                                   {n.surahName} • آية {toArabicNumerals(n.ayahNumber || 1)}
                                 </span>
@@ -8251,7 +8635,7 @@ export default function ReadingScreen({
                 {myFilesActiveTab === "reports" && (() => {
                   const reportCardBg = 
                     theme === "emerald-velvet"
-                      ? "bg-gradient-to-br from-[#012519] to-[#011a12] border-[#c5a85c]/30 text-[#FAF8F5] shadow-xs hover:border-[#c5a85c]/60"
+                      ? "bg-white border-[#a7f3d0] text-[#0f172a] shadow-xs hover:border-[#059669]"
                       : theme === "gold-velvet"
                         ? "bg-gradient-to-br from-[#FFFDF5] to-[#FAF6EA] border-[#c5a85c]/35 text-[#011c14] shadow-xs hover:border-[#c5a85c]/60"
                         : theme === "navy-velvet"
@@ -8265,7 +8649,7 @@ export default function ReadingScreen({
                       {/* Header Row: Title & Action Button */}
                       <div className={`p-3 sm:p-3.5 rounded-2xl border flex items-center justify-between transition-all duration-300 shadow-xs ${
                         theme === "emerald-velvet"
-                          ? "bg-[#011a12] border-[#c5a85c]/30 text-[#FAF8F5]"
+                          ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                           : theme === "gold-velvet"
                             ? "bg-[#FFFDF5] border-[#c5a85c]/30 text-[#011c14]"
                             : theme === "navy-velvet"
@@ -8276,11 +8660,13 @@ export default function ReadingScreen({
                       }`}>
                         <div className="flex items-center gap-2.5">
                           <span className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold border shrink-0 ${
-                            theme === "emerald-velvet" || theme === "gold-velvet"
-                              ? "bg-[#c5a85c]/15 text-[#c5a85c] border-[#c5a85c]/30"
-                              : theme === "navy-velvet"
-                                ? "bg-[#3F63C6]/15 text-[#3F63C6] border-[#3F63C6]/30"
-                                : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                            theme === "emerald-velvet"
+                              ? "bg-[#ecfbf5] text-[#059669] border-[#a7f3d0]"
+                              : theme === "gold-velvet"
+                                ? "bg-[#c5a85c]/15 text-[#c5a85c] border-[#c5a85c]/30"
+                                : theme === "navy-velvet"
+                                  ? "bg-[#3F63C6]/15 text-[#3F63C6] border-[#3F63C6]/30"
+                                  : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
                           }`}>
                             <Activity size={16} />
                           </span>
@@ -8305,7 +8691,7 @@ export default function ReadingScreen({
                       {resetConfirmType === "all" && (
                         <div className={`p-3.5 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs animate-in fade-in duration-200 shadow-sm ${
                           theme === "emerald-velvet"
-                            ? "bg-[#011a12] border-rose-500/40 text-[#FAF8F5]"
+                            ? "bg-white border-rose-300 text-[#0f172a]"
                             : theme === "gold-velvet"
                               ? "bg-[#FFFDF5] border-rose-300 text-slate-800"
                               : isDark
@@ -8781,7 +9167,7 @@ export default function ReadingScreen({
 
                         const surahTextFormatted = pageMeta.surahName;
 
-                        const bgCol = theme === "emerald-velvet" ? "#FAFDFB" : theme === "gold-velvet" ? "#FFFEFA" : theme === "navy-velvet" ? "#FAFCFF" : isDark ? "#061510" : "#FFFFFF";
+                        const bgCol = theme === "emerald-velvet" ? "#F1FAF5" : theme === "gold-velvet" ? "#FFFEFA" : theme === "navy-velvet" ? "#FAFCFF" : isDark ? "#061510" : "#FFFFFF";
                         const borderCol = theme === "emerald-velvet" ? "#34d399" : theme === "gold-velvet" ? "#c5a85c" : theme === "navy-velvet" ? "#1b3168" : isDark ? "#10b981" : "#065f46";
                         const textCol = (theme === "emerald-velvet" || theme === "gold-velvet") ? "#000000" : theme === "navy-velvet" ? "#1b3168" : isDark ? "#ecfdf5" : "#044f31";
 
@@ -8807,7 +9193,7 @@ export default function ReadingScreen({
                               theme === "gold-velvet"
                                 ? "border-[#c5a85c] bg-[#FFFEFA]/90 text-[#c5a85c]"
                                 : theme === "emerald-velvet"
-                                  ? "border-[#34d399] bg-[#FAFDFB]/90 text-[#10b981]"
+                                  ? "border-[#34d399] bg-[#F1FAF5]/95 text-[#10b981]"
                                   : theme === "navy-velvet"
                                     ? "border-[#1b3168] bg-[#FAFCFF] text-[#1b3168]"
                                     : isDark
@@ -8821,7 +9207,7 @@ export default function ReadingScreen({
                                 theme === "gold-velvet"
                                   ? "bg-[#FFFEFA]"
                                   : theme === "emerald-velvet"
-                                    ? "bg-[#FAFDFB]"
+                                    ? "bg-[#F1FAF5]"
                                     : theme === "navy-velvet"
                                       ? "bg-[#FAFCFF]"
                                       : isDark
@@ -9227,7 +9613,7 @@ export default function ReadingScreen({
                                 ? "#FAFCFF"
                                 : theme === "gold-velvet"
                                   ? "#FFFEFA"
-                                  : "#FAFDFB"
+                                  : "#F1FAF5"
                           };
                           --surah-text-color: ${
                             isDark
@@ -9392,7 +9778,7 @@ export default function ReadingScreen({
                                 ? "#FAFCFF"
                                 : theme === "gold-velvet"
                                   ? "#FFFEFA"
-                                  : "#FAFDFB"
+                                  : "#F1FAF5"
                           } !important;
                           fill-opacity: 1 !important;
                           stroke: none !important;
@@ -9581,7 +9967,7 @@ export default function ReadingScreen({
                             max-height: none !important;
                             background-color: ${
                               theme === "emerald-velvet"
-                                ? "#FAFDFB"
+                                ? "#F1FAF5"
                                 : theme === "gold-velvet"
                                   ? "#FFFEFA"
                                   : theme === "navy-velvet"
@@ -9696,8 +10082,10 @@ export default function ReadingScreen({
 
                       {/* 2. SVG Canvas wrapper / Image Canvas wrapper */}
                       {isContinuousMode && autoScrollStartPage !== null ? (
-                        /* Continuous list of pages - follow seamlessly on swipe without discrete barriers */
+                        /* Continuous list of pages - wrapped to clip GPU translate3d cleanly beneath header */
+                        <div className="w-full" style={{ overflow: "hidden" }}>
                         <div 
+                          ref={autoScrollListRef}
                           className="w-full flex flex-col gap-6 sm:gap-8"
                           onTouchStart={handleSvgTouchStart}
                           onTouchEnd={handleSvgTouchEnd}
@@ -9707,9 +10095,9 @@ export default function ReadingScreen({
                           onMouseUp={handleSvgMouseUp}
                           onMouseMove={handleSvgMouseMove}
                           onMouseLeave={handleMouseLeave}
-                          style={{ touchAction: "pan-y" }}
+                          style={{ touchAction: "pan-y", contain: "layout style" }}
                         >
-                          {Array.from({ length: Math.min(30, 605 - autoScrollStartPage) }, (_, idx) => {
+                          {Array.from({ length: Math.min(autoScrollPageCount, 605 - autoScrollStartPage) }, (_, idx) => {
                             const pageNum = autoScrollStartPage + idx;
                             const content = pagesSvg[pageNum];
                             
@@ -9718,6 +10106,7 @@ export default function ReadingScreen({
                                 key={pageNum}
                                 data-mushaf-page={pageNum}
                                 className="w-full flex flex-col items-center gap-2"
+                                style={{ contain: "layout style" }}
                               >
                                 {/* Surah Header Frame for Opening Pages (Surah Al-Fatihah & Surah Al-Baqarah) */}
                                 {!isQcf4 && (pageNum === 1 || pageNum === 2) && (
@@ -9747,6 +10136,7 @@ export default function ReadingScreen({
                                   onMouseMove={handleSvgMouseMove}
                                   onContextMenu={handleSvgContextMenu}
                                   data-fullscreen={isFullScreenOrLandscape ? "true" : "false"}
+                                  style={{ contain: "layout style paint" }}
                                   className={`mushaf-page-list-item relative w-full ${
                                     !isQcf4 && (pageNum === 1 || pageNum === 2)
                                       ? "mushaf-opening-page"
@@ -9813,11 +10203,11 @@ export default function ReadingScreen({
                                       <div className={`inline-block animate-spin rounded-full h-8 w-8 border-4 ${
                                         theme === "navy-velvet" ? "border-[#3F63C6]" :
                                         theme === "gold-velvet" ? "border-[#c5a85c]" :
-                                        theme === "emerald-velvet" ? "border-[#34d399]" :
+                                        theme === "emerald-velvet" ? "border-[#059669]" :
                                         isDark ? "border-emerald-500" : "border-emerald-600"
                                       } border-t-transparent`}></div>
                                       <p className={`text-xs font-semibold ${
-                                        theme === "emerald-velvet" ? "text-[#34d399]" :
+                                        theme === "emerald-velvet" ? "text-[#065f46]" :
                                         theme === "gold-velvet" ? "text-[#c5a85c]" :
                                         theme === "navy-velvet" ? "text-[#3F63C6]" :
                                         isDark ? "text-emerald-400" : "text-emerald-800"
@@ -9841,7 +10231,7 @@ export default function ReadingScreen({
                                         theme === "gold-velvet"
                                           ? "border-[#c5a85c]/40 bg-[#FFFEFA] text-black"
                                           : theme === "emerald-velvet"
-                                            ? "border-[#34d399]/40 bg-[#FAFDFB] text-[#011c14]"
+                                            ? "border-[#a7f3d0] bg-[#F1FAF5] text-[#065f46]"
                                             : theme === "navy-velvet"
                                                 ? "border-[#1b3168]/30 bg-[#FAFCFF] text-[#1b3168]"
                                                 : isDark
@@ -9860,15 +10250,17 @@ export default function ReadingScreen({
                                             settings.autoScrollActive
                                               ? theme === "navy-velvet"
                                                 ? "bg-[#1b3168] border-[#1b3168] text-white"
-                                                : theme === "gold-velvet" || theme === "emerald-velvet"
-                                                  ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12]"
-                                                  : "bg-emerald-600 border-emerald-600 text-white"
+                                                : theme === "emerald-velvet"
+                                                  ? "bg-[#059669] border-[#059669] text-white"
+                                                  : theme === "gold-velvet"
+                                                    ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12]"
+                                                    : "bg-emerald-600 border-emerald-600 text-white"
                                               : theme === "navy-velvet"
                                                 ? "bg-[#1b3168]/10 border-[#1b3168]/50 text-[#1b3168] hover:bg-[#1b3168]/20"
                                                 : theme === "gold-velvet"
                                                   ? "bg-[#FFFEFA] border-[#c5a85c]/60 text-[#c5a85c] hover:bg-[#c5a85c]/10"
                                                   : theme === "emerald-velvet"
-                                                    ? "bg-[#FAFDFB] border-[#34d399]/60 text-[#10b981] hover:bg-[#FAFDFB]"
+                                                    ? "bg-white border-[#a7f3d0] text-[#059669] hover:bg-[#ecfbf5]"
                                                     : isDark
                                                       ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/20"
                                                       : "bg-emerald-50 border-emerald-800/40 text-emerald-850 hover:bg-emerald-100/50"
@@ -9895,7 +10287,7 @@ export default function ReadingScreen({
                                           className="mushaf-footer-page-num font-normal text-center cursor-pointer hover:opacity-75 active:scale-95 flex items-center justify-center select-none leading-none"
                                           style={{
                                             fontFamily: "'UthmanTaha', 'UthmanTahaNaskh', serif",
-                                            color: theme === "emerald-velvet" || theme === "gold-velvet" ? "#011c14" : theme === "navy-velvet" ? "#1b3168" : isDark ? "#34d399" : "#044f31",
+                                            color: theme === "emerald-velvet" ? "#065f46" : theme === "gold-velvet" ? "#011c14" : theme === "navy-velvet" ? "#1b3168" : isDark ? "#34d399" : "#044f31",
                                           }}
                                         >
                                           {toArabicNumerals(pageNum)}
@@ -9910,7 +10302,7 @@ export default function ReadingScreen({
                                         <div 
                                           className="flex items-center justify-center p-0.5 rounded-md h-6 w-9 sm:h-7 sm:w-10 lg:h-8 lg:w-11"
                                           style={{
-                                            color: theme === "emerald-velvet" ? "#34d399" : theme === "gold-velvet" ? "#c5a85c" : theme === "navy-velvet" ? "#3b82f6" : isDark ? "#10b981" : "#065f46",
+                                            color: theme === "emerald-velvet" ? "#059669" : theme === "gold-velvet" ? "#c5a85c" : theme === "navy-velvet" ? "#3b82f6" : isDark ? "#10b981" : "#065f46",
                                           }}
                                           title={isRightPage ? "الصفحة على اليمين" : "الصفحة على اليسار"}
                                         >
@@ -9940,6 +10332,7 @@ export default function ReadingScreen({
                               </div>
                             );
                           })}
+                        </div>
                         </div>
                       ) : (
                         /* Single Page Mode with Swipe */
@@ -10070,7 +10463,7 @@ export default function ReadingScreen({
                                   <div className={`animate-spin rounded-full h-8 w-8 border-3 ${
                                     theme === "navy-velvet" ? "border-[#3F63C6]" :
                                     theme === "gold-velvet" ? "border-[#c5a85c]" :
-                                    theme === "emerald-velvet" ? "border-[#34d399]" :
+                                    theme === "emerald-velvet" ? "border-[#059669]" :
                                     isDark ? "border-emerald-500" : "border-emerald-600"
                                   } border-t-transparent`}></div>
                                   <p className="text-xs font-semibold mt-2 opacity-80">جاري تحميل الصفحة {toArabicNumerals(currentPage)}...</p>
@@ -10096,7 +10489,7 @@ export default function ReadingScreen({
                               theme === "gold-velvet"
                                 ? "border-[#c5a85c]/40 bg-[#FFFEFA] text-black"
                                 : theme === "emerald-velvet"
-                                  ? "border-[#34d399]/40 bg-[#FAFDFB] text-[#011c14]"
+                                  ? "border-[#a7f3d0] bg-[#F1FAF5] text-[#065f46]"
                                   : theme === "navy-velvet"
                                       ? "border-[#1b3168]/30 bg-[#FAFCFF] text-[#1b3168]"
                                       : isDark
@@ -10115,15 +10508,17 @@ export default function ReadingScreen({
                                   settings.autoScrollActive
                                     ? theme === "navy-velvet"
                                       ? "bg-[#1b3168] border-[#1b3168] text-white"
-                                      : theme === "gold-velvet" || theme === "emerald-velvet"
-                                        ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12]"
-                                        : "bg-emerald-600 border-emerald-600 text-white"
+                                      : theme === "emerald-velvet"
+                                        ? "bg-[#059669] border-[#059669] text-white"
+                                        : theme === "gold-velvet"
+                                          ? "bg-[#c5a85c] border-[#c5a85c] text-[#011a12]"
+                                          : "bg-emerald-600 border-emerald-600 text-white"
                                     : theme === "navy-velvet"
                                       ? "bg-[#1b3168]/10 border-[#1b3168]/50 text-[#1b3168] hover:bg-[#1b3168]/20"
                                       : theme === "gold-velvet"
                                         ? "bg-[#FFFEFA] border-[#c5a85c]/60 text-[#c5a85c] hover:bg-[#c5a85c]/10"
                                         : theme === "emerald-velvet"
-                                          ? "bg-[#FAFDFB] border-[#34d399]/60 text-[#10b981] hover:bg-[#FAFDFB]"
+                                          ? "bg-white border-[#a7f3d0] text-[#059669] hover:bg-[#ecfbf5]"
                                           : isDark
                                             ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/20"
                                             : "bg-emerald-50 border-emerald-800/40 text-emerald-850 hover:bg-emerald-100/50"
@@ -10150,7 +10545,7 @@ export default function ReadingScreen({
                                 className="mushaf-footer-page-num font-normal text-center cursor-pointer hover:opacity-75 active:scale-95 flex items-center justify-center select-none leading-none"
                                 style={{
                                   fontFamily: "'UthmanTaha', 'UthmanTahaNaskh', serif",
-                                  color: theme === "emerald-velvet" || theme === "gold-velvet" ? "#011c14" : theme === "navy-velvet" ? "#1b3168" : isDark ? "#34d399" : "#044f31",
+                                  color: theme === "emerald-velvet" ? "#065f46" : theme === "gold-velvet" ? "#011c14" : theme === "navy-velvet" ? "#1b3168" : isDark ? "#34d399" : "#044f31",
                                 }}
                               >
                                 {toArabicNumerals(currentPage)}
@@ -10166,7 +10561,7 @@ export default function ReadingScreen({
                               <div 
                                 className="flex items-center justify-center p-0.5 rounded-md h-6 w-9 sm:h-7 sm:w-10 lg:h-8 lg:w-11"
                                 style={{
-                                  color: theme === "emerald-velvet" ? "#34d399" : theme === "gold-velvet" ? "#c5a85c" : theme === "navy-velvet" ? "#3b82f6" : isDark ? "#10b981" : "#065f46",
+                                  color: theme === "emerald-velvet" ? "#059669" : theme === "gold-velvet" ? "#c5a85c" : theme === "navy-velvet" ? "#3b82f6" : isDark ? "#10b981" : "#065f46",
                                 }}
                                 title={isRightPage ? "الصفحة الحالية على اليمين" : "الصفحة الحالية على اليسار"}
                               >
@@ -10213,11 +10608,11 @@ export default function ReadingScreen({
                     <div className={`inline-block animate-spin rounded-full h-8 w-8 border-4 ${
                       theme === "navy-velvet" ? "border-[#3F63C6]" :
                       theme === "gold-velvet" ? "border-[#c5a85c]" :
-                      theme === "emerald-velvet" ? "border-[#34d399]" :
+                      theme === "emerald-velvet" ? "border-[#059669]" :
                       isDark ? "border-emerald-500" : "border-emerald-600"
                     } border-t-transparent`}></div>
                     <p className={`text-sm font-semibold ${
-                      theme === "emerald-velvet" ? "text-[#34d399]" :
+                      theme === "emerald-velvet" ? "text-[#065f46]" :
                       theme === "gold-velvet" ? "text-[#c5a85c]" :
                       theme === "navy-velvet" ? "text-[#3F63C6]" :
                       isDark ? "text-emerald-400" : "text-emerald-800"
@@ -10424,7 +10819,7 @@ export default function ReadingScreen({
                 id="mushaf-continuous-canvas"
                 style={{
                   backgroundColor: isDark ? "#020617" : "#ffffff",
-                  borderColor: isDark ? undefined : theme === "gold-velvet" ? "#c5a85c40" : theme === "emerald-velvet" ? "#c5a85c30" : undefined,
+                  borderColor: isDark ? undefined : theme === "gold-velvet" ? "#c5a85c40" : theme === "emerald-velvet" ? "#a7f3d0" : undefined,
                   touchAction: "pan-y pinch-zoom",
                   overscrollBehaviorY: "auto",
                   WebkitOverflowScrolling: "touch"
@@ -10479,9 +10874,7 @@ export default function ReadingScreen({
                     ? "bg-white border-[#c5a85c]/35 text-[#012c1e] shadow-[0_4px_30px_rgba(3,46,34,0.06)]"
                     : theme === "navy-velvet"
                     ? "bg-white border-slate-200 text-slate-900 shadow-sm"
-                    : theme === "emerald-velvet"
-                    ? "bg-white border-[#c5a85c]/30 text-[#011a12] shadow-none"
-                    : "bg-white border-slate-200/80 shadow-[0_4px_30px_rgba(15,76,58,0.04)] text-slate-900"
+                    : "bg-white border-[#d1fae5] shadow-[0_4px_30px_rgba(6,95,70,0.05)] text-[#0f172a]"
                 }`}
                 dir="rtl"
               >
@@ -10501,15 +10894,13 @@ export default function ReadingScreen({
                     top: "calc(var(--header-height) + env(safe-area-inset-top, 0px))"
                   }}
                   className={`fixed left-0 right-0 sm:left-2 sm:right-2 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[calc(100%-2rem)] max-w-6xl xl:max-w-7xl z-[340] flex flex-col gap-1.5 sm:gap-2 p-2 sm:p-2.5 lg:p-3 rounded-b-2xl border-b border-x border-t-0 shadow-xl backdrop-blur-md select-none pointer-events-auto ${
-                    theme === "navy-velvet"
-                      ? "bg-white/95 border-[#3F63C6]/30 shadow-[#3F63C6]/15 text-slate-900"
-                      : theme === "gold-velvet"
-                        ? "bg-[#FFFDF5]/95 border-[#c5a85c]/40 shadow-[#c5a85c]/20 text-[#011c14]"
-                        : theme === "emerald-velvet"
-                          ? "bg-[#012519]/95 border-[#34d399]/40 shadow-black/50 text-[#FAF8F5]"
-                          : isDark
-                            ? "bg-slate-900/95 border-slate-700 shadow-black/60 text-slate-100"
-                            : "bg-white/95 border-emerald-300 shadow-emerald-950/15 text-slate-900"
+                    isDark
+                      ? "bg-slate-900/95 border-slate-700 shadow-black/60 text-slate-100"
+                      : theme === "navy-velvet"
+                        ? "bg-white/95 border-[#3F63C6]/30 shadow-[#3F63C6]/15 text-slate-900"
+                        : theme === "gold-velvet"
+                          ? "bg-[#FFFDF5]/95 border-[#c5a85c]/40 shadow-[#c5a85c]/20 text-[#011c14]"
+                          : "bg-white/95 border-[#a7f3d0] shadow-emerald-950/10 text-[#0f172a]"
                   }`}
                 >
                   {/* السطر العلوي: منتقي السورة والآية (مقيد بآيات صفحة المصحف SVG المفتوحة) */}
@@ -10548,15 +10939,13 @@ export default function ReadingScreen({
                             setIsContinuousSurahModalOpen(!isContinuousSurahModalOpen);
                           }}
                           className={`cursor-pointer px-3 sm:px-4 h-9 sm:h-10 lg:h-11 rounded-xl border transition-all duration-200 outline-none shadow-2xs flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 ${
-                            theme === "navy-velvet"
-                              ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-[#3F63C6]/10"
-                              : theme === "gold-velvet"
-                                ? "bg-white text-[#8c6d1f] border-[#c5a85c]/40 hover:bg-amber-50"
-                                : theme === "emerald-velvet"
-                                  ? "bg-[#012519] text-[#34d399] border-[#34d399]/40 hover:bg-[#013524]"
-                                  : isDark
-                                    ? "bg-slate-800 text-emerald-300 border-slate-700 hover:bg-slate-750"
-                                    : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
+                            isDark
+                              ? "bg-slate-800 text-emerald-300 border-slate-700 hover:bg-slate-750"
+                              : theme === "navy-velvet"
+                                ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-[#3F63C6]/10"
+                                : theme === "gold-velvet"
+                                  ? "bg-white text-[#8c6d1f] border-[#c5a85c]/40 hover:bg-amber-50"
+                                  : "bg-white text-[#065f46] border-[#a7f3d0] hover:bg-[#ecfbf5]"
                           }`}
                           title="اختر السورة"
                         >
@@ -10576,7 +10965,7 @@ export default function ReadingScreen({
                             }
                           }}
                           isDark={isDark}
-                          theme={theme || "light"}
+                          theme={theme === "emerald-velvet" && !isDark ? "light" : (theme || "light")}
                           align="right"
                         />
                       </div>
@@ -10614,15 +11003,13 @@ export default function ReadingScreen({
                             }, 80);
                           }}
                           className={`appearance-none cursor-pointer pl-7 pr-3 sm:pl-8 sm:pr-3.5 h-9 sm:h-10 lg:h-11 rounded-xl text-xs sm:text-sm lg:text-[15px] font-bold border transition-all duration-200 outline-none shadow-2xs flex items-center ${
-                            theme === "navy-velvet"
-                              ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-[#3F63C6]/10"
-                              : theme === "gold-velvet"
-                                ? "bg-white text-[#8c6d1f] border-[#c5a85c]/40 hover:bg-amber-50"
-                                : theme === "emerald-velvet"
-                                  ? "bg-[#012519] text-[#34d399] border-[#34d399]/40 hover:bg-[#013524]"
-                                  : isDark
-                                    ? "bg-slate-800 text-emerald-300 border-slate-700 hover:bg-slate-750"
-                                    : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
+                            isDark
+                              ? "bg-slate-800 text-emerald-300 border-slate-700 hover:bg-slate-750"
+                              : theme === "navy-velvet"
+                                ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-[#3F63C6]/10"
+                                : theme === "gold-velvet"
+                                  ? "bg-white text-[#8c6d1f] border-[#c5a85c]/40 hover:bg-amber-50"
+                                  : "bg-white text-[#065f46] border-[#a7f3d0] hover:bg-[#ecfbf5]"
                           }`}
                           title="اختر الآية من الصفحة المفتوحة"
                         >
@@ -10725,14 +11112,14 @@ export default function ReadingScreen({
                                 ? "bg-[#3F63C6] text-white shadow-xs scale-[1.01]"
                                 : theme === "gold-velvet"
                                   ? "bg-[#c5a85c] text-[#011c14] shadow-xs scale-[1.01]"
-                                  : theme === "emerald-velvet"
-                                    ? "bg-[#34d399] text-[#011a12] shadow-xs scale-[1.01]"
-                                    : isDark
-                                      ? "bg-emerald-500 text-slate-950 shadow-xs scale-[1.01]"
-                                      : "bg-emerald-600 text-white shadow-xs scale-[1.01]"
+                                  : isDark
+                                    ? "bg-emerald-500 text-slate-950 shadow-xs scale-[1.01]"
+                                    : "bg-[#059669] text-white shadow-xs scale-[1.01]"
                               : isDark
                                 ? "text-slate-400 hover:text-slate-100 hover:bg-slate-800/60"
-                                : "text-slate-600 hover:text-slate-900 hover:bg-black/5"
+                                : theme === "gold-velvet" || theme === "navy-velvet"
+                                  ? "text-slate-600 hover:text-slate-900 hover:bg-black/5"
+                                  : "text-[#334155] hover:text-[#065f46] hover:bg-[#ecfbf5]"
                           }`}
                         >
                           <ServiceIcon size={15} className="w-4 h-4 sm:w-[18px] sm:h-[18px] lg:w-5 lg:h-5 shrink-0" />
@@ -10750,8 +11137,7 @@ export default function ReadingScreen({
                     <div className={`inline-block animate-spin rounded-full h-8 w-8 border-4 ${
                       theme === "navy-velvet" ? "border-[#3F63C6]" :
                       theme === "gold-velvet" ? "border-[#c5a85c]" :
-                      theme === "emerald-velvet" ? "border-[#34d399]" :
-                      isDark ? "border-emerald-500" : "border-emerald-600"
+                      isDark ? "border-emerald-500" : "border-[#059669]"
                     } border-t-transparent`}></div>
                     <p className="text-xs font-semibold opacity-80">جاري تحميل آيات الصفحة {toArabicNumerals(currentPage)}...</p>
                   </div>
@@ -10789,7 +11175,7 @@ export default function ReadingScreen({
                                 <SurahHeaderBanner
                                   key={`cont-surah-hdr-${p}-${aSurahNum}-${idx}`}
                                   surahName={aSurahName}
-                                  theme={theme}
+                                  theme={theme === "emerald-velvet" && !isDark ? "light" : theme}
                                   isDark={isDark}
                                   surahNumber={aSurahNum}
                                 />
@@ -10802,7 +11188,7 @@ export default function ReadingScreen({
                                     key={`cont-mukhtasar-maqasid-${p}-${aSurahNum}-${idx}`}
                                     surahNumber={aSurahNum}
                                     surahName={aSurahName}
-                                    theme={theme}
+                                    theme={theme === "emerald-velvet" && !isDark ? "light" : theme}
                                     isDark={isDark}
                                     fontSize={globalCardTafsirFontSize}
                                     onUpdateFontSize={handleUpdateGlobalTafsirFontSize}
@@ -10818,21 +11204,17 @@ export default function ReadingScreen({
                                           ? "via-slate-600 to-slate-400"
                                           : theme === "gold-velvet"
                                             ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
-                                            : theme === "emerald-velvet"
-                                              ? "via-[#34d399]/40 to-[#34d399]/85"
-                                              : theme === "navy-velvet"
-                                                ? "via-[#1b3168]/40 to-[#1b3168]/85"
-                                                : "via-emerald-700/30 to-emerald-700/75"
+                                            : theme === "navy-velvet"
+                                              ? "via-[#1b3168]/40 to-[#1b3168]/85"
+                                              : "via-emerald-700/30 to-emerald-700/75"
                                       }`}></div>
                                       <span 
                                         className={`text-xl sm:text-2xl md:text-3xl font-normal text-center leading-relaxed select-none px-2 ${
                                           isDark
                                             ? "text-slate-100"
-                                            : theme === "emerald-velvet"
-                                              ? "text-[#FAF8F5]"
-                                              : theme === "gold-velvet"
-                                                ? "text-amber-950"
-                                                : "text-slate-950"
+                                            : theme === "gold-velvet"
+                                              ? "text-amber-950"
+                                              : "text-slate-950"
                                         }`}
                                         style={{ 
                                           fontFamily: "'UthmanTaha', 'UthmanicHafs', 'QCF4_QBSML', 'Amiri', serif",
@@ -10846,11 +11228,9 @@ export default function ReadingScreen({
                                           ? "via-slate-600 to-slate-400"
                                           : theme === "gold-velvet"
                                             ? "via-[#c5a85c]/40 to-[#c5a85c]/85"
-                                            : theme === "emerald-velvet"
-                                              ? "via-[#34d399]/40 to-[#34d399]/85"
-                                              : theme === "navy-velvet"
-                                                ? "via-[#1b3168]/40 to-[#1b3168]/85"
-                                                : "via-emerald-700/30 to-emerald-700/75"
+                                            : theme === "navy-velvet"
+                                              ? "via-[#1b3168]/40 to-[#1b3168]/85"
+                                              : "via-emerald-700/30 to-emerald-700/75"
                                       }`}></div>
                                     </div>
                                   </div>
@@ -10859,7 +11239,7 @@ export default function ReadingScreen({
                                 pageItems.push(
                                   <BismillahBanner
                                     key={`cont-bismillah-${p}-${aSurahNum}-${idx}`}
-                                    theme={theme}
+                                    theme={theme === "emerald-velvet" && !isDark ? "light" : theme}
                                     surahNumber={aSurahNum}
                                     isDark={isDark}
                                   />
@@ -10893,7 +11273,7 @@ export default function ReadingScreen({
                               ayah={ayah}
                               surahNumber={aSurahNum}
                               surahName={aSurahName}
-                              theme={theme}
+                              theme={theme === "emerald-velvet" && !isDark ? "light" : theme}
                               isDark={isDark}
                               activeFontClass={activeFontClass}
                               fontSizeClass={fontSizes[settings.fontSize]}
@@ -10935,11 +11315,9 @@ export default function ReadingScreen({
                                     ? "bg-[#c5a85c]/30"
                                     : theme === "navy-velvet"
                                       ? "bg-[#3F63C6]/25"
-                                      : theme === "emerald-velvet"
-                                        ? "bg-[#34d399]/25"
-                                        : isDark
-                                          ? "bg-slate-800"
-                                          : "bg-emerald-200/80"
+                                      : isDark
+                                        ? "bg-slate-800"
+                                        : "bg-[#a7f3d0]"
                                 }`} />
                                 <span
                                   onClick={(e) => {
@@ -10951,11 +11329,9 @@ export default function ReadingScreen({
                                       ? "bg-[#FAF5E6] border-[#c5a85c]/40 text-amber-950"
                                       : theme === "navy-velvet"
                                         ? "bg-[#F0F7FF] border-[#3F63C6]/30 text-[#1b3168]"
-                                        : theme === "emerald-velvet"
-                                          ? "bg-[#012217] border-[#34d399]/40 text-[#FAF8F5]"
-                                          : isDark
-                                            ? "bg-slate-900 border-slate-700 text-emerald-300"
-                                            : "bg-emerald-50 border-emerald-200 text-emerald-900"
+                                        : isDark
+                                          ? "bg-slate-900 border-slate-700 text-emerald-300"
+                                          : "bg-[#ecfbf5] border-[#a7f3d0] text-[#065f46]"
                                   }`}
                                 >
                                   الصفحة {toArabicNumerals(p)}
@@ -10965,11 +11341,9 @@ export default function ReadingScreen({
                                     ? "bg-[#c5a85c]/30"
                                     : theme === "navy-velvet"
                                       ? "bg-[#3F63C6]/25"
-                                      : theme === "emerald-velvet"
-                                        ? "bg-[#34d399]/25"
-                                        : isDark
-                                          ? "bg-slate-800"
-                                          : "bg-emerald-200/80"
+                                      : isDark
+                                        ? "bg-slate-800"
+                                        : "bg-[#a7f3d0]"
                                 }`} />
                               </div>
                             )}
@@ -10981,8 +11355,7 @@ export default function ReadingScreen({
                                 <div className={`inline-block animate-spin rounded-full h-7 w-7 border-4 ${
                                   theme === "navy-velvet" ? "border-[#3F63C6]" :
                                   theme === "gold-velvet" ? "border-[#c5a85c]" :
-                                  theme === "emerald-velvet" ? "border-[#34d399]" :
-                                  isDark ? "border-emerald-500" : "border-emerald-600"
+                                  isDark ? "border-emerald-500" : "border-[#059669]"
                                 } border-t-transparent`}></div>
                                 <p className="text-xs font-semibold opacity-75">جاري تحميل آيات الصفحة {toArabicNumerals(p)}...</p>
                               </div>
@@ -11026,9 +11399,9 @@ export default function ReadingScreen({
       <div 
         id="floating-recitation-bar" 
         onClick={(e) => e.stopPropagation()}
-        className={`fixed left-0 right-0 bottom-0 w-full z-[250] pointer-events-none transition-all duration-300 transform ${
+        className={`fixed left-0 right-0 bottom-0 w-full z-[250] pointer-events-none transition-[transform,opacity] duration-200 ease-out will-change-transform ${
           isRecitationActive || (settings.autoScrollActive && scrollCapsuleVisible)
-            ? "translate-y-0 opacity-100 animate-fade-in" 
+            ? "translate-y-0 opacity-100" 
             : "translate-y-full opacity-0 pointer-events-none"
         }`}
       >
@@ -11080,7 +11453,7 @@ export default function ReadingScreen({
                   : theme === "gold-velvet"
                     ? "bg-[#FAF8F5] border-[#c5a85c]/35 text-slate-800"
                     : theme === "emerald-velvet"
-                      ? "bg-[#011a12] border-[#10b981]/35 text-[#FAF8F5]"
+                      ? "bg-[#F1FAF5] border-[#a7f3d0] text-[#0f172a]"
                       : isDark
                         ? "bg-slate-950 border-slate-900 text-slate-100"
                         : "bg-emerald-50 border-emerald-100 text-slate-800"
@@ -11112,7 +11485,7 @@ export default function ReadingScreen({
                     : theme === "gold-velvet"
                       ? "border-[#c5a85c]/20"
                       : theme === "emerald-velvet"
-                        ? "border-[#10b981]/20"
+                        ? "border-[#b7edd6]"
                         : isDark
                           ? "border-slate-900"
                           : "border-slate-200/60"
@@ -11124,7 +11497,7 @@ export default function ReadingScreen({
                     : theme === "gold-velvet"
                       ? "text-[#011c14]"
                       : theme === "emerald-velvet"
-                        ? "text-[#34d399]"
+                        ? "text-[#065f46]"
                         : isDark
                           ? "text-emerald-400"
                           : "text-emerald-800"
@@ -11135,7 +11508,7 @@ export default function ReadingScreen({
                       : theme === "gold-velvet"
                         ? "text-[#c5a85c]"
                         : theme === "emerald-velvet"
-                          ? "text-[#34d399]"
+                          ? "text-[#059669]"
                           : "text-emerald-400"
                   } />
                   خيارات وتكرار تلاوة القرآن الكريم
@@ -11174,7 +11547,7 @@ export default function ReadingScreen({
                   theme === "gold-velvet"
                     ? "bg-[#FAF8F5] border-[#c5a85c]/25 text-[#011c14]"
                     : theme === "emerald-velvet"
-                      ? "bg-[#011c14] border-[#10b981]/25 text-[#FAF8F5]"
+                      ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                       : theme === "navy-velvet"
                         ? "bg-slate-50 border-slate-200 text-slate-800"
                         : isDark
@@ -11189,7 +11562,7 @@ export default function ReadingScreen({
                           : theme === "gold-velvet"
                             ? "bg-[#c5a85c]/15 text-[#c5a85c] animate-pulse"
                             : theme === "emerald-velvet"
-                              ? "bg-[#10b981]/15 text-[#34d399] animate-pulse"
+                              ? "bg-[#ecfbf5] text-[#059669] animate-pulse"
                               : "bg-emerald-500/10 text-emerald-400 animate-pulse"
                         : theme === "navy-velvet" || theme === "gold-velvet" || !isDark
                           ? "bg-slate-100 text-slate-400"
@@ -11206,7 +11579,7 @@ export default function ReadingScreen({
                             : theme === "gold-velvet"
                               ? "text-[#c5a85c]"
                               : theme === "emerald-velvet"
-                                ? "text-[#34d399]"
+                                ? "text-[#059669]"
                                 : "text-emerald-500"
                           : "text-slate-400"
                       }`}>
@@ -11226,7 +11599,7 @@ export default function ReadingScreen({
                           : theme === "gold-velvet"
                             ? "bg-[#FAF8F5] border-[#c5a85c]/25 hover:bg-[#c5a85c]/10 text-[#011c14]"
                             : theme === "emerald-velvet"
-                              ? "bg-[#011a12] border-[#10b981]/25 hover:bg-[#10b981]/10 text-[#34d399]"
+                              ? "bg-white border-[#a7f3d0] hover:bg-[#ecfbf5] text-[#059669]"
                               : isDark
                                 ? "bg-slate-850 border-slate-700 hover:bg-slate-800 text-white"
                                 : "bg-slate-50 border-slate-200 hover:bg-slate-100 text-emerald-700"
@@ -11245,7 +11618,7 @@ export default function ReadingScreen({
                           : theme === "gold-velvet"
                             ? "bg-[#c5a85c] text-[#011c14] hover:bg-[#c5a85c]/95"
                             : theme === "emerald-velvet"
-                              ? "bg-[#34d399] text-[#011c14] hover:bg-[#34d399]/90"
+                              ? "bg-[#059669] text-white hover:bg-[#047857]"
                               : "bg-emerald-600 hover:bg-emerald-500"
                       }`}
                     >
@@ -11272,7 +11645,7 @@ export default function ReadingScreen({
                           : theme === "gold-velvet"
                             ? "bg-[#FAF8F5] border-[#c5a85c]/25 hover:bg-[#c5a85c]/10 text-[#011c14]"
                             : theme === "emerald-velvet"
-                              ? "bg-[#011a12] border-[#10b981]/25 hover:bg-[#10b981]/10 text-[#34d399]"
+                              ? "bg-white border-[#a7f3d0] hover:bg-[#ecfbf5] text-[#059669]"
                               : isDark
                                 ? "bg-slate-850 border-slate-700 hover:bg-slate-800 text-white"
                                 : "bg-slate-50 border-slate-200 hover:bg-slate-100 text-emerald-700"
@@ -11304,7 +11677,7 @@ export default function ReadingScreen({
                         : theme === "gold-velvet"
                           ? "text-[#c5a85c]"
                           : theme === "emerald-velvet"
-                            ? "text-[#34d399]"
+                            ? "text-[#059669]"
                           : "text-emerald-400"
                     } />
                     <span>نطاق التلاوة:</span>
@@ -11315,7 +11688,7 @@ export default function ReadingScreen({
                       : theme === "gold-velvet"
                         ? "bg-[#FAF8F5] border-[#c5a85c]/20"
                         : theme === "emerald-velvet"
-                          ? "bg-[#011a12] border-[#34d399]/20"
+                          ? "bg-[#ecfbf5] border-[#a7f3d0]"
                           : isDark
                             ? "bg-slate-900 border-slate-850"
                             : "bg-slate-100 border-slate-200"
@@ -11330,7 +11703,7 @@ export default function ReadingScreen({
                             : theme === "gold-velvet"
                               ? "bg-[#c5a85c] text-[#011c14] shadow-md"
                               : theme === "emerald-velvet"
-                                ? "bg-[#34d399] text-[#011c14] shadow-md"
+                                ? "bg-[#059669] text-white shadow-md"
                                 : "bg-emerald-600 text-white shadow-md"
                           : theme === "navy-velvet" || theme === "gold-velvet" || !isDark
                             ? "text-slate-500 hover:text-slate-800"
@@ -11350,7 +11723,7 @@ export default function ReadingScreen({
                             : theme === "gold-velvet"
                               ? "bg-[#c5a85c] text-[#011c14] shadow-md"
                               : theme === "emerald-velvet"
-                                ? "bg-[#34d399] text-[#011c14] shadow-md"
+                                ? "bg-[#059669] text-white shadow-md"
                                 : "bg-emerald-600 text-white shadow-md"
                           : theme === "navy-velvet" || theme === "gold-velvet" || !isDark
                             ? "text-slate-500 hover:text-slate-800"
@@ -11371,7 +11744,7 @@ export default function ReadingScreen({
                       : theme === "gold-velvet"
                         ? "bg-[#FAF8F5]/80 border-[#c5a85c]/20"
                         : theme === "emerald-velvet"
-                          ? "bg-[#011c14]/80 border-[#34d399]/20"
+                          ? "bg-[#fbfefd] border-[#a7f3d0]"
                           : isDark
                             ? "bg-slate-900 border-slate-850"
                             : "bg-slate-50 border-slate-200"
@@ -11430,12 +11803,12 @@ export default function ReadingScreen({
                                   : theme === "gold-velvet"
                                     ? "bg-[#c5a85c] border-[#c5a85c] text-[#011c14] shadow-md"
                                     : theme === "emerald-velvet"
-                                      ? "bg-[#34d399] border-[#34d399] text-[#011c14] shadow-md"
+                                      ? "bg-[#059669] border-[#059669] text-white shadow-md"
                                       : "bg-emerald-600 border-emerald-600 text-white shadow-md"
                                 : theme === "navy-velvet"
                                   ? "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
                                   : theme === "emerald-velvet"
-                                    ? "bg-[#10b981]/10 border-[#10b981]/20 text-[#FAF8F5] hover:bg-[#10b981]/20"
+                                    ? "bg-white border-[#a7f3d0] text-[#065f46] hover:bg-[#ecfbf5]"
                                     : theme === "gold-velvet"
                                       ? "bg-[#c5a85c]/5 border-[#c5a85c]/15 text-[#011c14] hover:bg-[#c5a85c]/15"
                                       : isDark
@@ -11472,12 +11845,12 @@ export default function ReadingScreen({
                                   : theme === "gold-velvet"
                                     ? "bg-[#c5a85c] border-[#c5a85c] text-[#011c14] shadow-md"
                                     : theme === "emerald-velvet"
-                                      ? "bg-[#34d399] border-[#34d399] text-[#011c14] shadow-md"
+                                      ? "bg-[#059669] border-[#059669] text-white shadow-md"
                                       : "bg-emerald-600 border-emerald-600 text-white shadow-md"
                                 : theme === "navy-velvet"
                                   ? "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
                                   : theme === "emerald-velvet"
-                                    ? "bg-[#10b981]/10 border-[#10b981]/20 text-[#FAF8F5] hover:bg-[#10b981]/20"
+                                    ? "bg-white border-[#a7f3d0] text-[#065f46] hover:bg-[#ecfbf5]"
                                     : theme === "gold-velvet"
                                       ? "bg-[#c5a85c]/5 border-[#c5a85c]/15 text-[#011c14] hover:bg-[#c5a85c]/15"
                                       : isDark
@@ -11499,7 +11872,7 @@ export default function ReadingScreen({
                     theme === "navy-velvet"
                       ? "bg-slate-50 border-slate-200 text-slate-700"
                       : theme === "emerald-velvet"
-                        ? "bg-[#011a12] border-[#10b981]/20 text-[#FAF8F5]"
+                        ? "bg-white border-[#a7f3d0] text-[#065f46]"
                         : theme === "gold-velvet"
                           ? "bg-[#FAF8F5] border-[#c5a85c]/20 text-[#011c14]"
                           : isDark
@@ -11520,7 +11893,7 @@ export default function ReadingScreen({
                           : theme === "gold-velvet"
                             ? "bg-[#c5a85c]"
                             : theme === "emerald-velvet"
-                              ? "bg-[#10b981]"
+                              ? "bg-[#059669]"
                               : "bg-emerald-500" 
                         : "bg-slate-600"
                     }`}>
@@ -11532,7 +11905,7 @@ export default function ReadingScreen({
                     theme === "navy-velvet"
                       ? "bg-slate-50 border-slate-200 text-slate-700"
                       : theme === "emerald-velvet"
-                        ? "bg-[#011a12] border-[#10b981]/20 text-[#FAF8F5]"
+                        ? "bg-white border-[#a7f3d0] text-[#065f46]"
                         : theme === "gold-velvet"
                           ? "bg-[#FAF8F5] border-[#c5a85c]/20 text-[#011c14]"
                           : isDark
@@ -11553,7 +11926,7 @@ export default function ReadingScreen({
                           : theme === "gold-velvet"
                             ? "bg-[#c5a85c]"
                             : theme === "emerald-velvet"
-                              ? "bg-[#10b981]"
+                              ? "bg-[#059669]"
                               : "bg-emerald-500" 
                         : "bg-slate-600"
                     }`}>
@@ -11576,7 +11949,7 @@ export default function ReadingScreen({
                 theme === "navy-velvet"
                   ? "bg-white border-slate-200 text-slate-800"
                   : theme === "emerald-velvet"
-                    ? "bg-[#011a12] border-[#34d399]/35 text-[#FAF8F5]"
+                    ? "bg-white border-[#a7f3d0] text-[#065f46]"
                     : theme === "gold-velvet"
                       ? "bg-[#FAF8F5] border-[#c5a85c]/35 text-amber-950"
                       : isDark
@@ -11612,7 +11985,7 @@ export default function ReadingScreen({
                   : theme === "gold-velvet"
                     ? "bg-[#FAF8F5]/98 border-[#c5a85c]/35 text-[#011c14]"
                     : theme === "emerald-velvet"
-                      ? "bg-[#F4FDF8]/98 border-emerald-200/50 text-[#012519]"
+                      ? "bg-white/98 border-[#a7f3d0] text-[#065f46]"
                       : "bg-white/98 border-emerald-100/70 text-slate-850"
               }`}
             >
@@ -11628,7 +12001,7 @@ export default function ReadingScreen({
                       : theme === "gold-velvet"
                         ? "text-[#011c14]"
                         : theme === "emerald-velvet"
-                          ? "text-emerald-950"
+                          ? "text-[#065f46]"
                           : "text-emerald-950"
                   }`}>
                     {isPlaying 
@@ -11668,9 +12041,11 @@ export default function ReadingScreen({
                   className={`h-11 w-11 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                     theme === "navy-velvet"
                       ? "bg-[#3F63C6] hover:bg-[#3F63C6]/80 text-white"
-                      : theme === "gold-velvet" || theme === "emerald-velvet"
+                      : theme === "gold-velvet"
                         ? "bg-[#c5a85c] text-[#011c14] hover:bg-[#c5a85c]/95"
-                        : "bg-emerald-600 hover:bg-emerald-500 text-white"
+                        : theme === "emerald-velvet"
+                          ? "bg-[#059669] text-white hover:bg-[#047857]"
+                          : "bg-emerald-600 hover:bg-emerald-500 text-white"
                   }`}
                   title={isPlaying ? "إيقاف مؤقت" : "تشغيل"}
                 >
@@ -11682,131 +12057,206 @@ export default function ReadingScreen({
         </AnimatePresence>
 
         {/* Floating Auto-Scroll Control Capsule */}
-        <AnimatePresence>
+        <AnimatePresence mode="wait">
           {activeTab === "home" && settings.autoScrollActive && !isRecitationActive && (
-            <motion.div
-              id="scroll-capsule"
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 20, opacity: 0 }}
-              className={`shadow-[0_-4px_20px_rgba(0,0,0,0.12)] backdrop-blur-md rounded-t-2xl rounded-b-none p-3.5 px-4 sm:px-8 flex items-center justify-between pointer-events-auto w-full border-t border-x-0 border-b-0 h-16 z-[210] relative ${
-                theme === "navy-velvet"
-                  ? "bg-[#F4F7FE]/98 border-[#3F63C6]/25 text-slate-850"
-                  : theme === "gold-velvet"
-                    ? "bg-[#FAF8F5]/98 border-[#c5a85c]/35 text-[#011c14]"
-                    : theme === "emerald-velvet"
-                      ? "bg-[#F4FDF8]/98 border-emerald-200/50 text-[#012519]"
-                      : "bg-white/98 border-emerald-100/70 text-slate-850"
-              }`}
-            >
-              {/* Active Status & Speed Indicator */}
-              <div className="flex items-center gap-3 pr-1 text-right select-none">
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                  theme === "navy-velvet" ? "bg-[#3F63C6]/15 text-[#3F63C6]" :
-                  theme === "gold-velvet" ? "bg-[#c5a85c]/20 text-[#011c14]" :
-                  theme === "emerald-velvet" ? "bg-[#c5a85c]/20 text-[#c5a85c]" :
-                  "bg-emerald-100 text-emerald-700"
-                }`}>
-                  <ChevronsUp size={18} className="animate-bounce stroke-[2.5px]" />
-                </div>
-                <div className="flex flex-col justify-center">
-                  <p className={`text-sm sm:text-base font-bold font-sans leading-none ${
+            scrollCapsuleCollapsed ? (
+              <motion.div
+                key="scroll-capsule-collapsed"
+                id="scroll-capsule"
+                dir="ltr"
+                initial={{ x: -24, opacity: 0, scale: 0.9 }}
+                animate={{ x: 0, opacity: 1, scale: 1 }}
+                exit={{ x: -24, opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+                style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 12px))" }}
+                className="w-full px-3 sm:px-5 flex items-center justify-start pointer-events-none z-[210] relative"
+              >
+                <button
+                  id="scroll-capsule-toggle-btn"
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    scrollCapsulePinnedOpenRef.current = true;
+                    clearScrollCollapseTimer();
+                    setScrollCapsuleCollapsed(false);
+                  }}
+                  title="نشر شريط التمرير التلقائي"
+                  aria-label="نشر شريط التمرير التلقائي"
+                  className={`pointer-events-auto h-12 w-12 rounded-2xl flex items-center justify-center shadow-[0_6px_24px_rgba(0,0,0,0.22)] backdrop-blur-md border-2 transition-transform active:scale-95 cursor-pointer ${
                     theme === "navy-velvet"
-                      ? "text-[#3F63C6]"
+                      ? "bg-[#F4F7FE]/95 border-[#3F63C6]/40 text-[#3F63C6] hover:bg-white"
                       : theme === "gold-velvet"
-                        ? "text-[#011c14]"
+                        ? "bg-[#FAF8F5]/95 border-[#c5a85c]/55 text-[#8c6b23] hover:bg-white"
                         : theme === "emerald-velvet"
-                          ? "text-emerald-950"
-                          : "text-emerald-950"
+                          ? "bg-white/95 border-[#a7f3d0] text-[#059669] hover:bg-[#ecfbf5]"
+                          : isDark
+                            ? "bg-slate-900/95 border-emerald-500/45 text-emerald-300 hover:bg-slate-800"
+                            : "bg-white/95 border-emerald-600/35 text-emerald-700 hover:bg-emerald-50"
+                  }`}
+                >
+                  <ChevronRight size={22} className="stroke-[2.6px]" />
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="scroll-capsule-expanded"
+                id="scroll-capsule"
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ x: -20, opacity: 0 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+                className={`shadow-[0_-4px_20px_rgba(0,0,0,0.12)] backdrop-blur-md rounded-t-2xl rounded-b-none p-3.5 px-4 sm:px-8 flex items-center justify-between pointer-events-auto w-full border-t border-x-0 border-b-0 h-16 z-[210] relative ${
+                  theme === "navy-velvet"
+                    ? "bg-[#F4F7FE]/98 border-[#3F63C6]/25 text-slate-850"
+                    : theme === "gold-velvet"
+                      ? "bg-[#FAF8F5]/98 border-[#c5a85c]/35 text-[#011c14]"
+                      : theme === "emerald-velvet"
+                        ? "bg-[#F4FDF8]/98 border-[#a7f3d0] text-[#065f46]"
+                        : "bg-white/98 border-emerald-100/70 text-slate-850"
+                }`}
+              >
+                {/* Active Status & Speed Indicator */}
+                <div className="flex items-center gap-3 pr-1 text-right select-none">
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                    theme === "navy-velvet" ? "bg-[#3F63C6]/15 text-[#3F63C6]" :
+                    theme === "gold-velvet" ? "bg-[#c5a85c]/20 text-[#011c14]" :
+                    theme === "emerald-velvet" ? "bg-[#ecfbf5] text-[#059669]" :
+                    "bg-emerald-100 text-emerald-700"
                   }`}>
-                    نشط
-                  </p>
+                    <ChevronsUp size={18} className="animate-bounce stroke-[2.5px]" />
+                  </div>
+                  <div className="flex flex-col justify-center">
+                    <p className={`text-sm sm:text-base font-bold font-sans leading-none ${
+                      theme === "navy-velvet"
+                        ? "text-[#3F63C6]"
+                        : theme === "gold-velvet"
+                          ? "text-[#011c14]"
+                          : theme === "emerald-velvet"
+                            ? "text-emerald-950"
+                            : "text-emerald-950"
+                    }`}>
+                      نشط
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              {/* Speed controls & Stop button */}
-              <div className="flex items-center gap-1.5 sm:gap-2" dir="ltr">
-                {/* 1. Stop Auto-scroll button (X) */}
-                <button
-                  id="scroll-stop-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleToggleAutoScroll(false);
-                  }}
-                  className={`h-11 w-11 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
-                    theme === "navy-velvet"
-                      ? "bg-rose-600 hover:bg-rose-700 text-white border-rose-500"
-                      : theme === "gold-velvet" || theme === "emerald-velvet"
-                        ? "bg-red-700 hover:bg-red-800 text-white border-red-600"
-                        : "bg-red-600 hover:bg-red-700 text-white border-red-500"
-                  }`}
-                  title="إيقاف التمرير التلقائي"
-                >
-                  <X size={18} className="stroke-[3px]" />
-                </button>
+                {/* Speed controls, Stop & Fold button */}
+                <div className="flex items-center gap-1.5 sm:gap-2" dir="ltr">
+                  {/* 0. Fold / Collapse Bar to Left Icon */}
+                  <button
+                    id="scroll-capsule-toggle-btn"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      scrollCapsulePinnedOpenRef.current = false;
+                      clearScrollCollapseTimer();
+                      setScrollCapsuleCollapsed(true);
+                    }}
+                    className={`h-11 w-11 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
+                      theme === "navy-velvet"
+                        ? "bg-white text-[#3F63C6] border-[#3F63C6]/30 hover:bg-[#3F63C6]/10"
+                        : theme === "gold-velvet"
+                          ? "bg-white text-[#011c14] border-[#c5a85c]/35 hover:bg-[#FAF2DF]/50"
+                          : theme === "emerald-velvet"
+                            ? "bg-white text-[#059669] border-[#a7f3d0] hover:bg-[#ecfbf5]"
+                            : "bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-50"
+                    }`}
+                    title="طي شريط التمرير التلقائي"
+                    aria-label="طي شريط التمرير التلقائي"
+                  >
+                    <ChevronLeft size={19} className="stroke-[2.6px]" />
+                  </button>
 
-                {/* 2. Speed Decrease Button (-) */}
-                <button
-                  id="scroll-speed-down-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const currentSpeed = settings.autoScrollSpeed || 3;
-                    const nextSpeed = Math.max(1, currentSpeed - 1);
-                    onChangeSettings({ autoScrollSpeed: nextSpeed });
-                  }}
-                  disabled={(settings.autoScrollSpeed || 3) <= 1}
-                  className={`h-11 w-11 rounded-xl flex items-center justify-center transition-all cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
-                    theme === "navy-velvet"
-                      ? "bg-white text-[#3F63C6] border-slate-200 hover:bg-slate-50"
-                      : theme === "gold-velvet" || theme === "emerald-velvet"
-                        ? "bg-white text-[#011c14] border-[#c5a85c]/30 hover:bg-[#FAF2DF]/40"
-                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                  }`}
-                  title="تقليل السرعة"
-                >
-                  <Minus size={18} className="stroke-[3px]" />
-                </button>
+                  {/* 1. Stop Auto-scroll button (X) */}
+                  <button
+                    id="scroll-stop-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleAutoScroll(false);
+                    }}
+                    className={`h-11 w-11 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
+                      theme === "navy-velvet"
+                        ? "bg-rose-600 hover:bg-rose-700 text-white border-rose-500"
+                        : theme === "gold-velvet" || theme === "emerald-velvet"
+                          ? "bg-red-700 hover:bg-red-800 text-white border-red-600"
+                          : "bg-red-600 hover:bg-red-700 text-white border-red-500"
+                    }`}
+                    title="إيقاف التمرير التلقائي"
+                  >
+                    <X size={18} className="stroke-[3px]" />
+                  </button>
 
-                {/* 3. Speed Increase Button (+) */}
-                <button
-                  id="scroll-speed-up-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const currentSpeed = settings.autoScrollSpeed || 3;
-                    const nextSpeed = Math.min(10, currentSpeed + 1);
-                    onChangeSettings({ autoScrollSpeed: nextSpeed });
-                  }}
-                  disabled={(settings.autoScrollSpeed || 3) >= 10}
-                  className={`h-11 w-11 rounded-xl flex items-center justify-center transition-all cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
-                    theme === "navy-velvet"
-                      ? "bg-[#3F63C6] hover:bg-[#3F63C6]/80 text-white border-[#3F63C6]"
-                      : theme === "gold-velvet" || theme === "emerald-velvet"
-                        ? "bg-[#c5a85c] text-[#011c14] hover:bg-[#c5a85c]/95 border-[#c5a85c]"
-                        : "bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-600"
-                  }`}
-                  title="زيادة السرعة"
-                >
-                  <Plus size={18} className="stroke-[3px]" />
-                </button>
+                  {/* 2. Speed Decrease Button (-) */}
+                  <button
+                    id="scroll-speed-down-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const currentSpeed = settings.autoScrollSpeed || 3;
+                      const nextSpeed = Math.max(1, currentSpeed - 1);
+                      onChangeSettings({ autoScrollSpeed: nextSpeed });
+                      resetScrollCollapseTimer();
+                    }}
+                    disabled={(settings.autoScrollSpeed || 3) <= 1}
+                    className={`h-11 w-11 rounded-xl flex items-center justify-center transition-all cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                      theme === "navy-velvet"
+                        ? "bg-white text-[#3F63C6] border-slate-200 hover:bg-slate-50"
+                        : theme === "emerald-velvet"
+                          ? "bg-white text-[#065f46] border-[#a7f3d0] hover:bg-[#ecfbf5]"
+                          : theme === "gold-velvet"
+                            ? "bg-white text-[#011c14] border-[#c5a85c]/30 hover:bg-[#FAF2DF]/40"
+                            : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                    }`}
+                    title="تقليل السرعة"
+                  >
+                    <Minus size={18} className="stroke-[3px]" />
+                  </button>
 
-                {/* 4. Speed Number Icon / Badge on the right of (+) */}
-                <div
-                  id="scroll-speed-badge"
-                  className={`h-11 w-11 rounded-xl flex items-center justify-center font-bold text-base sm:text-lg select-none border transition-all shadow-sm ${
-                    theme === "navy-velvet"
-                      ? "bg-[#3F63C6]/15 text-[#3F63C6] border-[#3F63C6]/30"
-                      : theme === "gold-velvet" || theme === "emerald-velvet"
-                        ? "bg-[#c5a85c]/20 text-[#011c14] border-[#c5a85c]/35"
-                        : "bg-emerald-100/90 text-emerald-800 border-emerald-300"
-                  }`}
-                  title={`سرعة التمرير الحالية: ${toArabicNumerals(settings.autoScrollSpeed || 3)}`}
-                >
-                  <span className="font-bold font-sans leading-none">
-                    {toArabicNumerals(settings.autoScrollSpeed || 3)}
-                  </span>
+                  {/* 3. Speed Increase Button (+) */}
+                  <button
+                    id="scroll-speed-up-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const currentSpeed = settings.autoScrollSpeed || 3;
+                      const nextSpeed = Math.min(10, currentSpeed + 1);
+                      onChangeSettings({ autoScrollSpeed: nextSpeed });
+                      resetScrollCollapseTimer();
+                    }}
+                    disabled={(settings.autoScrollSpeed || 3) >= 10}
+                    className={`h-11 w-11 rounded-xl flex items-center justify-center transition-all cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                      theme === "navy-velvet"
+                        ? "bg-[#3F63C6] hover:bg-[#3F63C6]/80 text-white border-[#3F63C6]"
+                        : theme === "emerald-velvet"
+                          ? "bg-[#059669] hover:bg-[#047857] text-white border-[#059669]"
+                          : theme === "gold-velvet"
+                            ? "bg-[#c5a85c] text-[#011c14] hover:bg-[#c5a85c]/95 border-[#c5a85c]"
+                            : "bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-600"
+                    }`}
+                    title="زيادة السرعة"
+                  >
+                    <Plus size={18} className="stroke-[3px]" />
+                  </button>
+
+                  {/* 4. Speed Number Icon / Badge on the right of (+) */}
+                  <div
+                    id="scroll-speed-badge"
+                    className={`h-11 w-11 rounded-xl flex items-center justify-center font-bold text-base sm:text-lg select-none border transition-all shadow-sm ${
+                      theme === "navy-velvet"
+                        ? "bg-[#3F63C6]/15 text-[#3F63C6] border-[#3F63C6]/30"
+                        : theme === "emerald-velvet"
+                          ? "bg-[#ecfbf5] text-[#065f46] border-[#a7f3d0]"
+                          : theme === "gold-velvet"
+                            ? "bg-[#c5a85c]/20 text-[#011c14] border-[#c5a85c]/35"
+                            : "bg-emerald-100/90 text-emerald-800 border-emerald-300"
+                    }`}
+                    title={`سرعة التمرير الحالية: ${toArabicNumerals(settings.autoScrollSpeed || 3)}`}
+                  >
+                    <span className="font-bold font-sans leading-none">
+                      {toArabicNumerals(settings.autoScrollSpeed || 3)}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
+              </motion.div>
+            )
           )}
         </AnimatePresence>
       </div>
@@ -11840,7 +12290,7 @@ export default function ReadingScreen({
                 }}
                 className={`relative pointer-events-auto w-full max-w-3xl md:w-[80%] mx-auto rounded-3xl shadow-2xl border flex flex-col overflow-hidden max-h-[80vh] text-right font-sans ${
                   theme === "emerald-velvet"
-                    ? "bg-[#011a12] border-[#c5a85c]/30 text-[#FAF8F5]"
+                    ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                     : theme === "gold-velvet"
                       ? "bg-[#faf8f5] border-[#c5a85c]/30 text-[#011c14]"
                       : theme === "navy-velvet"
@@ -11871,7 +12321,7 @@ export default function ReadingScreen({
                   }}
                   className={`flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 border-b cursor-grab active:cursor-grabbing gap-3 sm:gap-4 ${
                     theme === "emerald-velvet"
-                      ? "border-[#c5a85c]/15 bg-[#012519]"
+                      ? "border-[#b7edd6] bg-[#ecfbf5]"
                       : theme === "gold-velvet"
                         ? "border-[#c5a85c]/15 bg-[#fbf9f6]"
                         : theme === "navy-velvet"
@@ -11885,7 +12335,7 @@ export default function ReadingScreen({
                     {/* Segmented Service Switcher: الميسر، الترجمة، غريب الآية */}
                     <div className={`flex items-center p-0.5 sm:p-1 rounded-xl border shadow-2xs gap-1 ${
                       theme === "emerald-velvet"
-                        ? "bg-[#011a12] border-[#c5a85c]/30 text-[#FAF8F5]"
+                        ? "bg-white border-[#a7f3d0] text-[#065f46]"
                         : theme === "gold-velvet"
                         ? "bg-[#FFFDF5] border-[#c5a85c]/30 text-[#011c14]"
                         : theme === "navy-velvet"
@@ -11902,7 +12352,7 @@ export default function ReadingScreen({
                         }}
                         className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center ${
                           tafsirModalBook === "tafsir_muyassar"
-                            ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011a12] shadow-xs" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-xs" : isDark ? "bg-emerald-500 text-slate-950 shadow-xs" : "bg-emerald-600 text-white shadow-xs")
+                            ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-xs" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-xs" : isDark ? "bg-emerald-500 text-slate-950 shadow-xs" : "bg-emerald-600 text-white shadow-xs")
                             : "opacity-75 hover:opacity-100"
                         }`}
                       >
@@ -11917,7 +12367,7 @@ export default function ReadingScreen({
                         }}
                         className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center ${
                           tafsirModalBook === "translation_hilali_khan"
-                            ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011a12] shadow-xs" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-xs" : isDark ? "bg-emerald-500 text-slate-950 shadow-xs" : "bg-emerald-600 text-white shadow-xs")
+                            ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-xs" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-xs" : isDark ? "bg-emerald-500 text-slate-950 shadow-xs" : "bg-emerald-600 text-white shadow-xs")
                             : "opacity-75 hover:opacity-100"
                         }`}
                       >
@@ -11932,7 +12382,7 @@ export default function ReadingScreen({
                         }}
                         className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center ${
                           tafsirModalBook === "suraj_garib_quran"
-                            ? (theme === "emerald-velvet" ? "bg-[#34d399] text-[#011a12] shadow-xs" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-xs" : isDark ? "bg-emerald-500 text-slate-950 shadow-xs" : "bg-emerald-600 text-white shadow-xs")
+                            ? (theme === "emerald-velvet" ? "bg-[#059669] text-white shadow-xs" : theme === "gold-velvet" ? "bg-[#c5a85c] text-[#011c14] shadow-xs" : theme === "navy-velvet" ? "bg-[#3F63C6] text-white shadow-xs" : isDark ? "bg-emerald-500 text-slate-950 shadow-xs" : "bg-emerald-600 text-white shadow-xs")
                             : "opacity-75 hover:opacity-100"
                         }`}
                       >
@@ -11943,7 +12393,7 @@ export default function ReadingScreen({
                     <span className="opacity-30 select-none">•</span>
                     <span className={`text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full border inline-flex items-center ${
                       theme === "emerald-velvet"
-                        ? "text-[#c5a85c] border-[#c5a85c]/25 bg-[#011a12]"
+                        ? "text-[#065f46] border-[#a7f3d0] bg-white"
                         : theme === "gold-velvet"
                           ? "text-[#c5a85c] border-[#c5a85c]/25 bg-[#FFFDF5]"
                           : theme === "navy-velvet"
@@ -11961,7 +12411,7 @@ export default function ReadingScreen({
                     {/* Zoom In & Zoom Out Buttons Container */}
                     <div className={`flex items-center gap-1.5 sm:gap-2 rounded-xl p-1 sm:p-1.5 border shadow-2xs ${
                       theme === "emerald-velvet"
-                        ? "bg-[#01160e] border-[#c5a85c]/25 text-[#FAF8F5]"
+                        ? "bg-white border-[#a7f3d0] text-[#065f46]"
                         : theme === "gold-velvet"
                           ? "bg-[#FAF5E6] border-[#c5a85c]/25 text-slate-800"
                           : theme === "navy-velvet"
@@ -11977,7 +12427,7 @@ export default function ReadingScreen({
                         disabled={tafsirModalFontSize >= 38}
                         className={`p-1.5 sm:p-2 rounded-lg transition-all cursor-pointer flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed ${
                           theme === "emerald-velvet"
-                            ? "hover:bg-[#c5a85c]/20 text-[#c5a85c]"
+                            ? "hover:bg-[#ecfbf5] text-[#059669]"
                             : theme === "gold-velvet"
                               ? "hover:bg-[#c5a85c]/20 text-[#8c6b23]"
                               : theme === "navy-velvet"
@@ -11999,7 +12449,7 @@ export default function ReadingScreen({
                         title="حجم الخط (اضغط لإعادة التعيين إلى الحد الأدنى)"
                         className={`px-2 sm:px-2.5 py-0.5 text-xs font-bold select-none cursor-pointer rounded-md transition-colors tabular-nums ${
                           theme === "emerald-velvet"
-                            ? "hover:bg-[#c5a85c]/15 text-[#c5a85c]"
+                            ? "hover:bg-[#ecfbf5] text-[#065f46]"
                             : theme === "gold-velvet"
                               ? "hover:bg-[#c5a85c]/15 text-[#8c6b23]"
                               : theme === "navy-velvet"
@@ -12019,7 +12469,7 @@ export default function ReadingScreen({
                         disabled={tafsirModalFontSize <= 9}
                         className={`p-1.5 sm:p-2 rounded-lg transition-all cursor-pointer flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed ${
                           theme === "emerald-velvet"
-                            ? "hover:bg-[#c5a85c]/20 text-[#c5a85c]"
+                            ? "hover:bg-[#ecfbf5] text-[#059669]"
                             : theme === "gold-velvet"
                               ? "hover:bg-[#c5a85c]/20 text-[#8c6b23]"
                               : theme === "navy-velvet"
@@ -12045,12 +12495,12 @@ export default function ReadingScreen({
                       <div className="flex flex-col items-center justify-center py-12 space-y-3">
                         <div className={`animate-spin rounded-full h-8 w-8 border-4 ${
                           theme === "gold-velvet" ? "border-[#c5a85c]" :
-                          theme === "emerald-velvet" ? "border-[#34d399]" :
+                          theme === "emerald-velvet" ? "border-[#059669]" :
                           theme === "navy-velvet" ? "border-[#3F63C6]" :
                           "border-emerald-600"
                         } border-t-transparent`} />
                         <p className={`text-sm font-medium ${
-                          theme === "emerald-velvet" ? "text-[#34d399]" :
+                          theme === "emerald-velvet" ? "text-[#065f46]" :
                           theme === "gold-velvet" ? "text-[#c5a85c]" :
                           theme === "navy-velvet" ? "text-[#3F63C6]" :
                           "text-slate-500"
@@ -12063,7 +12513,7 @@ export default function ReadingScreen({
                           onClick={() => fetchTafsirForModal(tafsirModalAyah)}
                           className={`px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
                             theme === "emerald-velvet"
-                              ? "bg-[#011a12] border-[#c5a85c]/35 text-[#FAF8F5]"
+                              ? "bg-[#059669] border-[#059669] text-white hover:bg-[#047857]"
                               : theme === "gold-velvet"
                                 ? "bg-[#FAF8F5] border-[#c5a85c] text-amber-900"
                                 : theme === "navy-velvet"
@@ -12126,7 +12576,7 @@ export default function ReadingScreen({
               onClick={(e) => e.stopPropagation()}
               className={`w-52 rounded-2xl p-3 shadow-xl border backdrop-blur-md select-none ${
                 theme === "emerald-velvet"
-                  ? "bg-[#011c14]/98 border-[#c5a85c]/40 text-[#FAF8F5]"
+                  ? "bg-white/98 border-[#a7f3d0] text-[#0f172a]"
                   : theme === "gold-velvet"
                     ? "bg-[#FFFDF5]/98 border-[#c5a85c]/40 text-black shadow-amber-950/5"
                     : theme === "navy-velvet"
@@ -12143,7 +12593,7 @@ export default function ReadingScreen({
               <div className="space-y-2">
                 <div className={`overflow-hidden border rounded-xl ${
                   theme === "emerald-velvet"
-                    ? "border-[#c5a85c]/30"
+                    ? "border-[#a7f3d0]"
                     : theme === "gold-velvet"
                       ? "border-[#c5a85c]/30"
                       : theme === "navy-velvet"
@@ -12156,7 +12606,7 @@ export default function ReadingScreen({
                     <thead>
                       <tr className={`border-b text-slate-400 dark:text-slate-500 ${
                         theme === "emerald-velvet"
-                          ? "bg-[#012519]/60 border-[#c5a85c]/25"
+                          ? "bg-[#ecfbf5] border-[#b7edd6] text-[#065f46]"
                           : theme === "gold-velvet"
                             ? "bg-[#c5a85c]/10 border-[#c5a85c]/25"
                             : theme === "navy-velvet"
@@ -12171,7 +12621,9 @@ export default function ReadingScreen({
                       </tr>
                     </thead>
                     <tbody className={`divide-y ${
-                      theme === "emerald-velvet" || theme === "gold-velvet"
+                      theme === "emerald-velvet"
+                        ? "divide-[#d1fae5]"
+                        : theme === "gold-velvet"
                         ? "divide-[#c5a85c]/20"
                         : theme === "navy-velvet"
                           ? "divide-slate-150"
@@ -12199,7 +12651,7 @@ export default function ReadingScreen({
                             }}
                             className={`cursor-pointer transition-colors ${
                               theme === "emerald-velvet"
-                                ? "hover:bg-[#012d1e] text-[#FAF8F5]"
+                                ? "hover:bg-[#ecfbf5] text-[#0f172a]"
                                 : theme === "gold-velvet"
                                   ? "hover:bg-[#c5a85c]/15 text-black"
                                   : theme === "navy-velvet"
@@ -12288,7 +12740,7 @@ export default function ReadingScreen({
                     : "max-w-4xl h-[84vh] md:h-[85vh] rounded-t-[28px] sm:rounded-t-[32px] border-b-0"
                 } ${
                   theme === "emerald-velvet"
-                    ? "bg-[#011c14] border-[#c5a85c]/40 text-[#FAF8F5]"
+                    ? "bg-white border-[#a7f3d0] text-[#0f172a]"
                     : theme === "gold-velvet"
                       ? "bg-[#FFFDF5] border-[#c5a85c]/40 text-[#011c14]"
                       : theme === "navy-velvet"
@@ -12315,7 +12767,7 @@ export default function ReadingScreen({
                 {/* Header */}
                 <div className={`px-5 py-3 border-b flex items-center justify-between gap-3 shrink-0 ${
                   theme === "emerald-velvet"
-                    ? "bg-[#012519] border-[#c5a85c]/25 text-[#FAF8F5]"
+                    ? "bg-[#ecfbf5] border-[#b7edd6] text-[#065f46]"
                     : theme === "gold-velvet"
                       ? "bg-[#FAF5E6] border-[#c5a85c]/25 text-[#011c14]"
                       : theme === "navy-velvet"
@@ -12326,7 +12778,9 @@ export default function ReadingScreen({
                 }`}>
                   <div className="flex items-center gap-3">
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      theme === "emerald-velvet" || theme === "gold-velvet"
+                      theme === "emerald-velvet"
+                        ? "bg-white text-[#059669] border border-[#a7f3d0]"
+                        : theme === "gold-velvet"
                         ? "bg-[#c5a85c]/20 text-[#c5a85c]"
                         : theme === "navy-velvet"
                           ? "bg-[#3F63C6]/15 text-[#3F63C6]"
@@ -12340,7 +12794,9 @@ export default function ReadingScreen({
                       <div className="flex items-center gap-2">
                         <h3 className="font-bold text-sm sm:text-base">ملاحظة وتدبّر على الآية</h3>
                         <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                          theme === "emerald-velvet" || theme === "gold-velvet"
+                          theme === "emerald-velvet"
+                            ? "bg-white text-[#065f46] border border-[#a7f3d0]"
+                            : theme === "gold-velvet"
                             ? "bg-[#c5a85c]/20 text-[#c5a85c]"
                             : theme === "navy-velvet"
                               ? "bg-[#3F63C6]/15 text-[#3F63C6]"
@@ -12391,7 +12847,7 @@ export default function ReadingScreen({
                       <div 
                         className={`p-4 sm:p-5 rounded-2xl border text-center leading-loose shadow-xs break-normal select-text ${
                           theme === "emerald-velvet"
-                            ? "bg-[#01140e] border-[#c5a85c]/20 text-[#FAF8F5]"
+                            ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a]"
                             : theme === "gold-velvet"
                               ? "bg-[#FAF5E6] border-[#c5a85c]/25 text-[#011c14]"
                               : theme === "navy-velvet"
@@ -12434,7 +12890,7 @@ export default function ReadingScreen({
                       placeholder="دوّن خاطرتك، تدبرك، أو فوائدك الإيمانية واللغوية حول هذه الآية المباركة..."
                       className={`w-full flex-1 min-h-[180px] sm:min-h-[220px] p-4 rounded-2xl text-sm sm:text-base leading-relaxed border focus:outline-none transition-all custom-scrollbar resize-none ${
                         theme === "emerald-velvet"
-                          ? "bg-[#01140e] border-[#c5a85c]/30 text-[#FAF8F5] focus:border-[#c5a85c]"
+                          ? "bg-[#fbfefd] border-[#a7f3d0] text-[#0f172a] focus:border-[#059669]"
                           : theme === "gold-velvet"
                             ? "bg-white border-[#c5a85c]/30 text-black focus:border-[#c5a85c]"
                             : theme === "navy-velvet"
@@ -12450,7 +12906,7 @@ export default function ReadingScreen({
                 {/* Footer Buttons */}
                 <div className={`px-5 py-3 border-t shrink-0 flex items-center justify-between gap-3 ${
                   theme === "emerald-velvet"
-                    ? "bg-[#012519]/60 border-[#c5a85c]/20"
+                    ? "bg-[#ecfbf5] border-[#b7edd6]"
                     : theme === "gold-velvet"
                       ? "bg-[#FAF5E6]/60 border-[#c5a85c]/20"
                       : theme === "navy-velvet"
@@ -12465,7 +12921,7 @@ export default function ReadingScreen({
                       onClick={handleSaveAyahNote}
                       className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer flex items-center gap-2 ${
                         theme === "emerald-velvet"
-                          ? "bg-[#c5a85c] text-[#011c14] hover:bg-[#d6ba6d]"
+                          ? "bg-[#059669] text-white hover:bg-[#047857]"
                           : theme === "gold-velvet"
                             ? "bg-[#c5a85c] text-[#011c14] hover:bg-[#d6ba6d]"
                             : theme === "navy-velvet"

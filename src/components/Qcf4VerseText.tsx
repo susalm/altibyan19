@@ -75,7 +75,7 @@ export const Qcf4VerseText: React.FC<Qcf4VerseTextProps> = ({
         className={className} 
         style={{ 
           fontSize, 
-          color: textColor || (theme === "emerald-velvet" ? "#FAF8F5" : isDark ? "#f1f5f9" : "#0f172a"), 
+          color: textColor || (theme === "emerald-velvet" ? "#0f172a" : isDark ? "#f1f5f9" : "#0f172a"), 
           fontFamily: "'Amiri', 'UthmanicHafs', serif" 
         }}
       >
@@ -111,7 +111,7 @@ export const Qcf4VerseText: React.FC<Qcf4VerseTextProps> = ({
     theme === "navy-velvet" ? (isDark ? "text-blue-400" : "text-[#3F63C6]") :
     theme === "gold-velvet" ? (isDark ? "text-[#fcd34d]" : "text-[#c5a85c]") :
     theme === "emerald-velvet" ? (isDark ? "text-[#34d399]" : "text-[#059669]") :
-    isDark ? "text-emerald-400" : "text-emerald-700";
+    isDark ? "text-emerald-400" : "text-[#059669]";
 
   return (
     <span
@@ -131,7 +131,7 @@ export const Qcf4VerseText: React.FC<Qcf4VerseTextProps> = ({
             whiteSpace: "nowrap",
             display: "inline-block",
           }}
-          className={w.type === "end" ? `${endColorClass} font-semibold shrink-0` : (textColor ? "shrink-0" : (theme === "emerald-velvet" ? "text-[#FAF8F5] shrink-0" : isDark ? "text-slate-100 shrink-0" : "text-slate-900 shrink-0"))}
+          className={w.type === "end" ? `${endColorClass} font-semibold shrink-0` : (textColor ? "shrink-0" : (theme === "emerald-velvet" ? "text-[#0f172a] shrink-0" : isDark ? "text-slate-100 shrink-0" : "text-slate-900 shrink-0"))}
         >
           {w.char}
         </span>

@@ -28,13 +28,13 @@ export default function FavoritesScreen({
       {/* Title Header */}
       <div id="favorites-header" className={`flex items-center justify-between border-b pb-4 ${
         theme === "emerald-velvet"
-          ? "border-[#c5a85c]/30"
+          ? "border-[#a7f3d0]"
           : isDark ? "border-slate-800" : "border-slate-100"
       }`}>
         <div className="flex items-center gap-3 flex-row-reverse">
           <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${
             theme === "emerald-velvet"
-              ? "bg-[#c5a85c]/15 text-[#c5a85c]"
+              ? "bg-[#ecfbf5] text-[#059669] border border-[#a7f3d0]"
               : theme === "navy-velvet"
                 ? "bg-[#3F63C6]/10 text-[#3F63C6]"
                 : theme === "gold-velvet"
@@ -42,17 +42,19 @@ export default function FavoritesScreen({
                   : "bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-500"
           }`}>
             <BookmarkIcon size={22} className={
-              theme === "navy-velvet"
-                ? "fill-[#3F63C6]/20 text-[#3F63C6]"
-                : theme === "gold-velvet" || theme === "emerald-velvet"
-                  ? "fill-[#c5a85c]/20 text-[#c5a85c]"
-                  : "fill-emerald-500/20 text-emerald-500"
+              theme === "emerald-velvet"
+                ? "fill-[#059669]/20 text-[#059669]"
+                : theme === "navy-velvet"
+                  ? "fill-[#3F63C6]/20 text-[#3F63C6]"
+                  : theme === "gold-velvet"
+                    ? "fill-[#c5a85c]/20 text-[#c5a85c]"
+                    : "fill-emerald-500/20 text-emerald-500"
             } />
           </div>
           <div>
             <h2 className={`text-md font-bold ${
               theme === "emerald-velvet"
-                ? "text-[#FAF8F5]"
+                ? "text-[#065f46]"
                 : isDark ? "text-slate-100" : "text-slate-900"
             }`}>علاماتي المرجعية</h2>
           </div>
@@ -66,7 +68,7 @@ export default function FavoritesScreen({
                 onClick={() => setShowConfirmClear(true)}
                 className={`p-2 rounded-xl text-xxs font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
                   theme === "emerald-velvet"
-                    ? "bg-rose-950/20 border-rose-900/30 text-rose-400 hover:bg-rose-950/40"
+                    ? "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100"
                     : isDark
                       ? "bg-rose-950/20 border-rose-900/30 text-rose-400 hover:bg-rose-950/40"
                       : "bg-rose-50 border-rose-100 text-rose-700 hover:bg-rose-100"
@@ -78,7 +80,7 @@ export default function FavoritesScreen({
             ) : (
               <div className={`flex items-center gap-2 border p-1.5 rounded-xl text-xxs font-bold animate-pulse ${
                 theme === "emerald-velvet"
-                  ? "bg-[#011a12] border-[#c5a85c]/30 text-rose-400"
+                  ? "bg-white border-[#a7f3d0] text-rose-600"
                   : isDark ? "bg-slate-900 border-slate-800 text-rose-400" : "bg-white border-slate-200"
               }`}>
                 <span className="text-rose-400 px-1">حذف الكل؟</span>
@@ -96,7 +98,7 @@ export default function FavoritesScreen({
                   type="button"
                   onClick={() => setShowConfirmClear(false)}
                   className={`px-2 py-1 rounded-lg cursor-pointer ${
-                    theme === "emerald-velvet" ? "bg-[#012519] text-[#FAF8F5]/80" : "bg-slate-800 text-slate-300"
+                    theme === "emerald-velvet" ? "bg-[#ecfbf5] text-[#065f46]" : "bg-slate-800 text-slate-300"
                   }`}
                 >
                   لا
@@ -180,7 +182,7 @@ export default function FavoritesScreen({
                   transition={{ duration: 0.15 }}
                   className={`group relative flex items-center justify-between p-4 border rounded-2xl cursor-pointer transition-all ${
                     theme === "emerald-velvet"
-                      ? "bg-[#011a12] border-[#c5a85c]/25 text-[#FAF8F5] hover:bg-[#012519]"
+                      ? "bg-white border-[#a7f3d0] text-[#0f172a] hover:bg-[#ecfbf5]/60 shadow-xs"
                       : theme === "gold-velvet"
                         ? "bg-white hover:bg-slate-50 border-[#c5a85c]/30 text-[#012c1e]"
                         : theme === "navy-velvet"
@@ -203,7 +205,7 @@ export default function FavoritesScreen({
                         </span>
                         <h3 className={`text-sm sm:text-base font-bold ${
                           theme === "emerald-velvet"
-                            ? "text-[#FAF8F5]"
+                            ? "text-[#0f172a]"
                             : isDark ? "text-slate-100" : "text-slate-850"
                         }`}>
                           سورة {matchingSurah?.name || b.surahName}
@@ -211,15 +213,17 @@ export default function FavoritesScreen({
                       </div>
                       <p className={`text-xs font-semibold mt-1 flex items-center gap-1 ${
                         theme === "emerald-velvet"
-                          ? "text-[#FAF8F5]/80"
+                          ? "text-[#065f46]"
                           : isDark ? "text-slate-400" : "text-slate-500"
                       }`}>
                         <BookOpen size={12} className={
-                          theme === "navy-velvet"
-                            ? "text-[#3F63C6]"
-                            : theme === "gold-velvet" || theme === "emerald-velvet"
-                              ? "text-[#c5a85c]"
-                              : "text-amber-500"
+                          theme === "emerald-velvet"
+                            ? "text-[#059669]"
+                            : theme === "navy-velvet"
+                              ? "text-[#3F63C6]"
+                              : theme === "gold-velvet"
+                                ? "text-[#c5a85c]"
+                                : "text-amber-500"
                         } />
                         <span>{b.ayahNumber ? `الآية الكريمة رقم ${b.ayahNumber}` : "بداية السورة المباركة"}</span>
                       </p>
@@ -241,7 +245,7 @@ export default function FavoritesScreen({
                         onClick={() => onRemoveBookmark(b.surahNumber, b.ayahNumber)}
                         className={`p-2 rounded-lg border opacity-70 hover:opacity-100 transition-all cursor-pointer ${
                           theme === "emerald-velvet"
-                            ? "bg-[#011a12] border-[#c5a85c]/35 text-rose-500 hover:text-rose-400"
+                            ? "bg-white border-[#a7f3d0] text-rose-500 hover:text-rose-600 hover:bg-rose-50"
                             : theme === "gold-velvet"
                               ? "bg-emerald-950/20 border-[#c5a85c]/30 text-rose-600 hover:text-rose-500"
                               : theme === "navy-velvet"
@@ -263,19 +267,21 @@ export default function FavoritesScreen({
         ) : (
           <div className={`w-full max-w-lg mx-auto text-center py-16 sm:py-20 px-6 rounded-3xl border flex flex-col items-center justify-center ${
             theme === "emerald-velvet"
-              ? "bg-[#011a12] border-[#c5a85c]/25 text-[#FAF8F5]/85"
+              ? "bg-white border-[#a7f3d0] text-[#065f46] shadow-xs"
               : isDark ? "bg-slate-900 border-slate-850" : "bg-white border-slate-100 shadow-xs"
           }`}>
             <BookmarkIcon id="fav-placeholder-bookmark" className={`mx-auto mb-4 animate-bounce ${
-              theme === "navy-velvet"
-                ? "text-[#3F63C6]/40"
-                : theme === "gold-velvet" || theme === "emerald-velvet"
-                  ? "text-[#c5a85c]/40"
-                  : "text-emerald-500/40"
+              theme === "emerald-velvet"
+                ? "text-[#059669]/50"
+                : theme === "navy-velvet"
+                  ? "text-[#3F63C6]/40"
+                  : theme === "gold-velvet"
+                    ? "text-[#c5a85c]/40"
+                    : "text-emerald-500/40"
             }`} size={44} />
             <p className={`font-bold ${
               theme === "emerald-velvet"
-                ? "text-[#FAF8F5]"
+                ? "text-[#065f46]"
                 : isDark ? "text-slate-300" : "text-slate-700"
             }`}>قائمة علاماتك فارغة حالياً</p>
           </div>
