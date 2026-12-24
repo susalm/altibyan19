@@ -19,7 +19,7 @@ export const Qcf4PageRenderer: React.FC<Qcf4PageRendererProps> = ({
   onAyahClick,
   onAyahDoubleClick,
   isDark = false,
-  theme = "light",
+  theme = "gold-velvet",
   hideFrame = false,
 }) => {
   const [pageData, setPageData] = useState<Qcf4PageData | null>(null);
@@ -203,7 +203,12 @@ export const Qcf4PageRenderer: React.FC<Qcf4PageRendererProps> = ({
                   return (
                     <div
                       key={`w-${lIdx}-${wIdx}`}
-                      onClick={() => onAyahClick?.({ surah: 0, ayah: 0, text: "" })}
+                      onClick={() => onAyahClick?.({ surah: isOpeningPage ? (pageNumber === 1 ? 1 : 2) : 0, ayah: isOpeningPage ? 1 : 0, text: "" })}
+                      onDoubleClick={() => {
+                        if (isOpeningPage) {
+                          onAyahDoubleClick?.({ surah: pageNumber === 1 ? 1 : 2, ayah: 1, text: "" });
+                        }
+                      }}
                       className={`w-full py-0.5 my-0.5 flex items-center justify-center cursor-pointer ${
                         isDark ? "text-emerald-300" : "text-emerald-800"
                       }`}

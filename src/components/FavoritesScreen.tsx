@@ -19,7 +19,7 @@ export default function FavoritesScreen({
   onClearAll,
   onRemoveBookmark,
   isDark,
-  theme = "light"
+  theme = "gold-velvet"
 }: FavoritesScreenProps) {
   const [showConfirmClear, setShowConfirmClear] = useState(false);
 

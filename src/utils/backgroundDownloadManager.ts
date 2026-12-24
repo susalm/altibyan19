@@ -5,8 +5,7 @@
  * 3. خدمات الآية (Verse Services: Tafsir, I'rab, Sarf, Balagha, Asbab, Gharib, Tadabbur, Mutashabihat)
  */
 
-import { startAutoQuranDownload, getCachedPagesCount } from "./quranPageCache";
-import { fetchQuranSvg } from "./quranApi";
+import { getCachedPagesCount } from "./quranPageCache";
 import { getOfflineMukhtasarTafsir } from "./mukhtasarBook";
 import { getOfflineAysarTafsir } from "./aysarBook";
 import { getOfflineEnglishTranslation } from "./englishTranslation";
@@ -16,7 +15,6 @@ import { getOfflineSarf } from "./sarfBook";
 import { getOfflineTdabr } from "./tdabrBook";
 import { getOfflineMutashabihat } from "./mutashabihatBook";
 import { warmupSurahBooks, saveBatchToLibraryCache, isBookOfflineCached, cleanupCorruptTafsirPacks } from "./libraryOfflineEngine";
-import { ensureAllFontsOffline } from "./fontOfflineCache";
 import mukhtasarFullJson from "../data/mukhtasar_full.json";
 import aysarFullJson from "../data/aysar_full.json";
 import englishTranslationJson from "../data/english_translation.json";
@@ -153,7 +151,6 @@ export function startAppBackgroundDownloads(
       getOfflineTdabr(1, 1, "الفاتحة", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", undefined, false);
       getOfflineMutashabihat(1, 1, "الفاتحة", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ");
       warmupSurahBooks(1);
-      ensureAllFontsOffline().catch(() => {});
     } catch (e) {
       console.warn("Services warmup:", e);
     }
@@ -167,16 +164,15 @@ export function startAppBackgroundDownloads(
     }
   }
 
-  // 3. Start Quran pages download FIRST, then seamlessly chain Tafsir books download AFTERWARDS
-  let stopQuranDownload: (() => void) | null = null;
+  // 3. Report current cached page count without flooding /api/quran-svg/* on startup.
+  // Pages are fetched lazily on demand as the user opens/flips them (and cached in IndexedDB automatically).
+  // Users can still trigger full offline page download manually from Storage Manager.
   let stopTafsirDownload: (() => void) | null = null;
   let hasTriggeredTafsir = false;
 
   const triggerTafsirDownload = () => {
     if (hasTriggeredTafsir) return;
     hasTriggeredTafsir = true;
-    console.log("[BackgroundDownload] Quran pages completed. Launching Tafsir books download to user device...");
-    // Polite 1.5s pause after pages finish before starting book downloads
     setTimeout(() => {
       stopTafsirDownload = startAutoTafsirBooksDownload();
     }, 1500);
@@ -186,30 +182,16 @@ export function startAppBackgroundDownloads(
     try {
       const TOTAL_PAGES = 604;
       const currentPages = await getCachedPagesCount();
-      
-      // If Quran pages are ALREADY fully downloaded from a prior session, start Tafsir books immediately!
-      if (currentPages >= TOTAL_PAGES) {
-        if (onPageProgress) onPageProgress(currentPages, TOTAL_PAGES, true);
-        triggerTafsirDownload();
-      } else {
-        // Otherwise start Quran pages download, and once finished, start Tafsir books
-        stopQuranDownload = startAutoQuranDownload("quran-svg", fetchQuranSvg, (downloaded, total, isComplete) => {
-          if (onPageProgress) onPageProgress(downloaded, total, isComplete);
-          if (isComplete) {
-            triggerTafsirDownload();
-          }
-        });
-      }
+      if (onPageProgress) onPageProgress(currentPages, TOTAL_PAGES, true);
+      triggerTafsirDownload();
     } catch (err) {
       console.warn("Background download orchestrator error:", err);
-      // Fallback: still attempt Tafsir download
       triggerTafsirDownload();
     }
   }, 2500);
 
   return () => {
     clearTimeout(timer);
-    if (stopQuranDownload) stopQuranDownload();
     if (stopTafsirDownload) stopTafsirDownload();
     backgroundDownloadsInitialized = false;
   };

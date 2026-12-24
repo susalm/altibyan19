@@ -93,7 +93,7 @@ export default function RecitationScreen({
   settings,
   onChangeSettings,
   isDark,
-  theme = "light",
+  theme = "gold-velvet",
   playback,
   activeSurahNumber,
   onChangeSurahNumber

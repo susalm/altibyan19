@@ -38,7 +38,7 @@ interface KhatmahScreenProps {
 
 const LOCAL_KHATMAH_KEY = "quran_khatmah_tebyan_plan";
 
-export default function KhatmahScreen({ isDark, theme = "light", onSelectSurah }: KhatmahScreenProps) {
+export default function KhatmahScreen({ isDark, theme = "gold-velvet", onSelectSurah }: KhatmahScreenProps) {
   const [activePlan, setActivePlan] = useState<KhatmahPlan | null>(null);
   const [showSetup, setShowSetup] = useState<boolean>(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);

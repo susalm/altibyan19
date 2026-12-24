@@ -222,6 +222,13 @@ export default function App() {
   const [showBars, setShowBars] = useState<boolean>(true);
   const autoHideBarsTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Keep top & bottom headers permanently visible on all pages EXCEPT Mushaf & Ayah-by-Ayah reading pages
+  const isReadingPage = activeTab === "home" && activeSurahNumber !== null;
+  const keepBarsAlwaysVisible = !isReadingPage;
+  const effectiveShowBars = keepBarsAlwaysVisible || showBars;
+  const keepBarsAlwaysVisibleRef = useRef<boolean>(keepBarsAlwaysVisible);
+  keepBarsAlwaysVisibleRef.current = keepBarsAlwaysVisible;
+
   const clearAutoHideTimer = useCallback(() => {
     if (autoHideBarsTimerRef.current) {
       clearTimeout(autoHideBarsTimerRef.current);
@@ -229,25 +236,47 @@ export default function App() {
     }
   }, []);
 
-  // Trigger showing bars for 5 seconds then auto-hide when neither is clicked
+  // Trigger showing bars for 5 seconds then auto-hide when neither is clicked (only on reading pages)
   const triggerShowBars = useCallback((duration = 5000) => {
+    const hasActiveModalNow = () =>
+      typeof document !== "undefined" &&
+      !!document.querySelector(
+        "#unified-service-drawer, #service-drawer-container, #ayah-bottom-sheet, #app-sheet-wrapper, .share-modal-container, [role='dialog']"
+      );
+
     setShowBars((prev) => (prev ? prev : true));
     clearAutoHideTimer();
+    if (keepBarsAlwaysVisibleRef.current || hasActiveModalNow()) {
+      return;
+    }
     autoHideBarsTimerRef.current = setTimeout(() => {
-      // Don't auto-hide if user is actively interacting with an open drawer, bottom sheet or modal
-      const hasActiveModal = !!document.querySelector(
-        "#service-drawer-container, #ayah-bottom-sheet, .share-modal-container, [role='dialog']"
-      );
-      if (!hasActiveModal) {
-        setShowBars(false);
-      }
+      if (keepBarsAlwaysVisibleRef.current || hasActiveModalNow()) return;
+      setShowBars(false);
     }, duration);
   }, [clearAutoHideTimer]);
 
-  // When switching active tabs, show bars for 5 seconds
-  useEffect(() => {
+  const handleToggleBars = useCallback(() => {
     triggerShowBars(5000);
-  }, [activeTab, triggerShowBars]);
+  }, [triggerShowBars]);
+
+  const handleShowBarsChange = useCallback((show: boolean) => {
+    if (show) {
+      triggerShowBars(5000);
+    } else if (!keepBarsAlwaysVisibleRef.current) {
+      clearAutoHideTimer();
+      setShowBars(false);
+    }
+  }, [triggerShowBars, clearAutoHideTimer]);
+
+  // When switching pages/tabs: keep bars permanently shown outside reading pages; auto-hide normally on reading pages
+  useEffect(() => {
+    if (keepBarsAlwaysVisible) {
+      clearAutoHideTimer();
+      setShowBars((prev) => (prev ? prev : true));
+    } else {
+      triggerShowBars(5000);
+    }
+  }, [activeTab, keepBarsAlwaysVisible, triggerShowBars, clearAutoHideTimer]);
 
   // Global click/tap listener across all pages (only refreshes timer when interacting with chrome/controls)
   useEffect(() => {
@@ -255,8 +284,8 @@ export default function App() {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      // Do not show/refresh top or bottom headers when toggling or adjusting the auto-scroll capsule
-      if (target.closest("#scroll-capsule, #scroll-capsule-toggle-btn")) {
+      // Do not show/refresh top or bottom headers when toggling or adjusting the auto-scroll capsule or interacting with the guided tour
+      if (target.closest("#scroll-capsule, #scroll-capsule-toggle-btn, #app-tour-overlay")) {
         return;
       }
 
@@ -307,6 +336,14 @@ export default function App() {
   // Synchronized persistent resources
   const [theme, setTheme] = useState<"light" | "dark" | "gold-velvet" | "navy-velvet" | "emerald-velvet">(() => {
     try {
+      const migrated = localStorage.getItem("quran_default_theme_gold_v1");
+      if (!migrated) {
+        localStorage.setItem("quran_default_theme_gold_v1", "1");
+        localStorage.setItem("quran_theme", "gold-velvet");
+        localStorage.setItem("quran_preferred_light_theme", "gold-velvet");
+        localStorage.setItem("quran_dark_mode_tebyan", "false");
+        return "gold-velvet";
+      }
       const saved = localStorage.getItem("quran_theme");
       if (saved && ["light", "dark", "gold-velvet", "navy-velvet", "emerald-velvet"].includes(saved)) {
         return saved as any;
@@ -347,7 +384,9 @@ export default function App() {
 
   useEffect(() => {
     initOfflineFonts().catch(console.warn);
-    
+  }, []);
+
+  useEffect(() => {
     // Handle back button / back gesture safely without exiting the app
     const handleBackNavigation = () => {
       if (activeTab !== "home") {
@@ -456,8 +495,8 @@ export default function App() {
   // Background download on app mount: Quran pages, library books, and verse services silently
   useEffect(() => {
     const cleanupDownloads = startAppBackgroundDownloads((downloaded, total, isComplete) => {
-      setOfflinePagesCount(downloaded);
-      setIsAutoDownloadingPages(!isComplete);
+      setOfflinePagesCount((prev) => (prev === downloaded ? prev : downloaded));
+      setIsAutoDownloadingPages((prev) => (prev === !isComplete ? prev : !isComplete));
     });
 
     return () => {
@@ -511,18 +550,17 @@ export default function App() {
       }
 
       const savedPreferred = localStorage.getItem("quran_preferred_light_theme");
-      const cleanPreferred = savedPreferred === "emerald-velvet" ? "gold-velvet" : savedPreferred;
-      if (cleanPreferred && ["light", "gold-velvet", "navy-velvet"].includes(cleanPreferred)) {
-        setPreferredLightTheme(cleanPreferred as any);
+      if (savedPreferred && ["light", "gold-velvet", "navy-velvet", "emerald-velvet"].includes(savedPreferred)) {
+        setPreferredLightTheme(savedPreferred as any);
       } else {
         setPreferredLightTheme("gold-velvet");
+        localStorage.setItem("quran_preferred_light_theme", "gold-velvet");
       }
 
       // Set to saved theme or default to "gold-velvet" day mode
       const savedTheme = localStorage.getItem("quran_theme");
-      const cleanTheme = savedTheme === "emerald-velvet" ? "dark" : savedTheme;
-      if (cleanTheme && ["light", "dark", "gold-velvet", "navy-velvet"].includes(cleanTheme)) {
-        setTheme(cleanTheme as any);
+      if (savedTheme && ["light", "dark", "gold-velvet", "navy-velvet", "emerald-velvet"].includes(savedTheme)) {
+        setTheme(savedTheme as any);
       } else {
         setTheme("gold-velvet");
         localStorage.setItem("quran_theme", "gold-velvet");
@@ -824,6 +862,10 @@ export default function App() {
       return;
     }
 
+    if (keepBarsAlwaysVisible) {
+      return;
+    }
+
     const toggleBarsClean = () => {
       if (showBars) {
         clearAutoHideTimer();
@@ -868,7 +910,7 @@ export default function App() {
           id="global-nav-header" 
           data-top-header="true"
           className={`fixed top-0 left-0 right-0 w-full z-[200] shadow-md select-none transition-[transform,opacity] duration-200 ease-out will-change-transform ${
-            showBars ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
+            effectiveShowBars ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
           } ${
             theme === "emerald-velvet"
               ? "bg-gradient-to-l from-[#064e3b] via-[#065f46] to-[#064e3b] border-b border-[#047857]/60 text-white"
@@ -1071,7 +1113,7 @@ export default function App() {
                 onChangeTheme={handleChangeTheme}
                 onToggleDarkMode={handleToggleDarkMode}
                 showBars={showBars}
-                onToggleBars={() => triggerShowBars(5000)}
+                onToggleBars={handleToggleBars}
                 scrollCapsuleToggleTrigger={scrollCapsuleToggleTrigger}
                 mushafClickTrigger={mushafClickTrigger}
                 activeTab={activeTab}
@@ -1084,10 +1126,7 @@ export default function App() {
                 onChangeSurah={handleChangeSurah}
                 onPageChange={handlePageChange}
                 onRecitationStateChange={setIsRecitationActive}
-                onShowBarsChange={(show) => {
-                  if (show) triggerShowBars(5000);
-                  else setShowBars(false);
-                }}
+                onShowBarsChange={handleShowBarsChange}
                 onActiveTabChange={setActiveTab}
                 onSyncPlaybackStates={setPlaybackSync}
                 onOpenShareAyah={handleOpenShareAyah}
@@ -1144,6 +1183,7 @@ export default function App() {
 
                       {/* 100% Full Screen Sheet Wrapper */}
                       <motion.div
+                        id="app-sheet-wrapper"
                         key="app-sheet-wrapper"
                         initial={false}
                         animate={{ opacity: 1 }}
@@ -1177,7 +1217,7 @@ export default function App() {
                           id="sheet-top-header"
                           data-top-header="true"
                           className={`app-sheet-top-header px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 border-b flex items-center justify-between gap-2 sm:gap-4 shrink-0 transition-[transform,opacity] duration-200 ease-out will-change-transform ${
-                            showBars || activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation" || activeTab === "share" ? "translate-y-0 opacity-100 max-h-20" : "-translate-y-full opacity-0 max-h-0 py-0 overflow-hidden pointer-events-none border-transparent"
+                            effectiveShowBars || activeTab === "favorites" || activeTab === "khatmah" || activeTab === "recitation" || activeTab === "share" ? "translate-y-0 opacity-100 max-h-20" : "-translate-y-full opacity-0 max-h-0 py-0 overflow-hidden pointer-events-none border-transparent"
                           } ${
                           theme === "emerald-velvet"
                             ? "bg-gradient-to-l from-[#064e3b] via-[#065f46] to-[#064e3b] border-[#047857]/60 text-white"
@@ -1372,17 +1412,21 @@ export default function App() {
       <nav 
         id="floating-bottom-menu" 
         data-bottom-bar="true"
-        className={`fixed bottom-0 left-0 right-0 w-full z-[500] border-t shadow-[0_-4px_20px_rgba(0,0,0,0.1)] rounded-t-2xl transition-[transform,opacity] duration-200 ease-out will-change-transform ${
-          showBars ? "translate-y-0 opacity-100 pointer-events-auto" : "translate-y-full opacity-0 pointer-events-none"
+        className={`fixed bottom-0 left-0 right-0 w-full z-[500] border-t shadow-[0_-4px_20px_rgba(0,0,0,0.1)] rounded-t-2xl ${
+          keepBarsAlwaysVisible
+            ? "translate-y-0 opacity-100 pointer-events-auto"
+            : `transition-[transform,opacity] duration-200 ease-out will-change-transform ${
+                effectiveShowBars ? "translate-y-0 opacity-100 pointer-events-auto" : "translate-y-full opacity-0 pointer-events-none"
+              }`
         } ${
           theme === "emerald-velvet"
-            ? "bg-white/95 border-t border-[#a7f3d0] text-[#065f46]"
+            ? "bg-white/95 border-[#a7f3d0] text-[#065f46]"
             : theme === "gold-velvet"
-              ? "bg-[#FAF8F5] border-t border-[#c5a85c]/35 text-black"
+              ? "bg-[#FAF8F5] border-[#c5a85c]/35 text-black"
               : theme === "navy-velvet"
                 ? "bg-white/95 border-slate-200 text-slate-800"
                 : isDark
-                  ? "bg-[#061e16]/98 border-t border-emerald-500/30 text-white"
+                  ? "bg-[#061e16]/98 border-emerald-500/30 text-white"
                   : "bg-white/95 border-slate-200 text-slate-800"
         }`}
       >

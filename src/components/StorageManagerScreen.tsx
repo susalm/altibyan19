@@ -622,7 +622,7 @@ const initialCatalog: StorageItem[] = [
   }
 ];
 
-export default function StorageManagerScreen({ isDark, theme = "light", onClose }: StorageManagerScreenProps) {
+export default function StorageManagerScreen({ isDark, theme = "gold-velvet", onClose }: StorageManagerScreenProps) {
   const [items, setItems] = useState<StorageItem[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);

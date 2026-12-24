@@ -58,6 +58,9 @@ export async function fetchAlquranCloud(endpoint: string): Promise<any> {
   return JSON.parse(fallbackText);
 }
 
+let localSvgProxyRateLimitedUntil = 0;
+const inFlightSvgRequests = new Map<string, Promise<string>>();
+
 /**
  * Fetch Quran SVG page with automatic direct CDN fallbacks for Hostinger and static servers
  */
@@ -71,44 +74,74 @@ export async function fetchQuranSvg(
 
   // Check local offline database first
   const localCached = await getCachedPageSvg(pageNum);
-  if (localCached) {
+  const isOpeningPage = pageNum === 1 || pageNum === 2;
+  const cachedIsLegacyOpeningSvg =
+    isOpeningPage &&
+    !!localCached &&
+    !localCached.includes('id="md-page"') &&
+    !localCached.includes('id="Mushaf_Page_') &&
+    !localCached.includes("ayahPolygon");
+  if (localCached && (!cachedIsLegacyOpeningSvg || (typeof navigator !== "undefined" && !navigator.onLine))) {
     return processSvgAdjustments(localCached, pageNum);
   }
 
-  const pageStr3 = String(pageNum).padStart(3, "0");
-  const primaryUrl = `/api/quran-svg/${pageNum}?provider=${encodeURIComponent(provider)}`;
-
-  let finalSvg: string | null = null;
-
-  // First attempt: local proxy endpoint
-  try {
-    const res = await fetch(primaryUrl, { signal });
-    if (res.ok) {
-      const text = await res.text();
-      if (!isHtmlResponse(text) && (text.includes("<svg") || text.includes("<image"))) {
-        finalSvg = processSvgAdjustments(text, pageNum);
-      }
-    }
-  } catch (err: any) {
-    if (err?.name === "AbortError") throw err;
-    console.warn(`Local SVG proxy failed for page ${pageNum}, using direct GitHub CDN fallback...`);
+  const requestKey = `${pageNum}_${provider}`;
+  if (!signal && inFlightSvgRequests.has(requestKey)) {
+    return inFlightSvgRequests.get(requestKey)!;
   }
 
-  if (!finalSvg) {
-    // Fallback URLs depending on provider
-    let urlsToTry: string[] = [];
+  const task = (async (): Promise<string> => {
+    const pageStr3 = String(pageNum).padStart(3, "0");
+    const primaryUrl = `/api/quran-svg/${pageNum}?provider=${encodeURIComponent(provider)}`;
 
-    urlsToTry = [
-      `https://cdn.jsdelivr.net/gh/ahmedmabdullatif/quran-hafs-svg@main/svg/${pageStr3}.svg`,
-      `https://raw.githubusercontent.com/ahmedmabdullatif/quran-hafs-svg/main/svg/${pageStr3}.svg`,
-      `https://cdn.jsdelivr.net/gh/mushafdatabase/MushafDatabase-Ligature-Based-SVG@main/SVG%20V1.01/${pageStr3}.svg`,
-      `https://raw.githubusercontent.com/mushafdatabase/MushafDatabase-Ligature-Based-SVG/main/SVG%20V1.01/${pageStr3}.svg`,
-    ];
+    let finalSvg: string | null = null;
+    let sawRateLimit = false;
+
+    // First attempt: local proxy endpoint (skip briefly if recently rate-limited)
+    if (Date.now() >= localSvgProxyRateLimitedUntil) {
+      try {
+        const res = await fetch(primaryUrl, { signal });
+        if (res.status === 429) {
+          localSvgProxyRateLimitedUntil = Date.now() + 60_000;
+          sawRateLimit = true;
+        } else if (res.ok) {
+          const text = await res.text();
+          if (text.toLowerCase().includes("rate exceeded")) {
+            localSvgProxyRateLimitedUntil = Date.now() + 60_000;
+            sawRateLimit = true;
+          } else if (!isHtmlResponse(text) && (text.includes("<svg") || text.includes("<image"))) {
+            finalSvg = processSvgAdjustments(text, pageNum);
+          }
+        }
+      } catch (err: any) {
+        if (err?.name === "AbortError") throw err;
+        console.warn(`Local SVG proxy failed for page ${pageNum}, using direct GitHub CDN fallback...`);
+      }
+    }
 
     if (!finalSvg) {
+      // Fallback URLs: always prefer MushafDatabase (which carries exact word-level data-surah/data-aya) for pages 1 & 2
+      const urlsToTry = isOpeningPage
+        ? [
+            `https://cdn.jsdelivr.net/gh/mushafdatabase/MushafDatabase-Ligature-Based-SVG@main/SVG%20V1.01/${pageStr3}.svg`,
+            `https://raw.githubusercontent.com/mushafdatabase/MushafDatabase-Ligature-Based-SVG/main/SVG%20V1.01/${pageStr3}.svg`,
+            `https://cdn.jsdelivr.net/gh/ahmedmabdullatif/quran-hafs-svg@main/svg/${pageStr3}.svg`,
+            `https://raw.githubusercontent.com/ahmedmabdullatif/quran-hafs-svg/main/svg/${pageStr3}.svg`,
+          ]
+        : [
+            `https://cdn.jsdelivr.net/gh/ahmedmabdullatif/quran-hafs-svg@main/svg/${pageStr3}.svg`,
+            `https://raw.githubusercontent.com/ahmedmabdullatif/quran-hafs-svg/main/svg/${pageStr3}.svg`,
+            `https://cdn.jsdelivr.net/gh/mushafdatabase/MushafDatabase-Ligature-Based-SVG@main/SVG%20V1.01/${pageStr3}.svg`,
+            `https://raw.githubusercontent.com/mushafdatabase/MushafDatabase-Ligature-Based-SVG/main/SVG%20V1.01/${pageStr3}.svg`,
+          ];
+
       for (const url of urlsToTry) {
         try {
           const res = await fetch(url, { signal });
+          if (res.status === 429) {
+            sawRateLimit = true;
+            continue;
+          }
           if (res.ok) {
             const text = await res.text();
             if (!isHtmlResponse(text) && (text.includes("<svg") || text.includes("<image"))) {
@@ -121,16 +154,33 @@ export async function fetchQuranSvg(
         }
       }
     }
+
+    if (!finalSvg && localCached) {
+      return processSvgAdjustments(localCached, pageNum);
+    }
+
+    if (!finalSvg) {
+      const err: any = new Error(
+        sawRateLimit
+          ? `Rate exceeded (429) while loading page ${pageNum}`
+          : `تعذر تحميل صفحة المصحف الشريف ${pageNum}`
+      );
+      if (sawRateLimit) err.status = 429;
+      throw err;
+    }
+
+    // Save to IndexedDB asynchronously
+    saveCachedPageSvg(pageNum, finalSvg).catch(() => {});
+
+    return finalSvg;
+  })();
+
+  if (!signal) {
+    inFlightSvgRequests.set(requestKey, task);
+    task.finally(() => inFlightSvgRequests.delete(requestKey)).catch(() => {});
   }
 
-  if (!finalSvg) {
-    throw new Error(`تعذر تحميل صفحة المصحف الشريف ${pageNum}`);
-  }
-
-  // Save to IndexedDB asynchronously
-  saveCachedPageSvg(pageNum, finalSvg).catch(() => {});
-
-  return finalSvg;
+  return task;
 }
 
 /**
@@ -252,7 +302,9 @@ export function processSvgAdjustments(text: string, pageNum: number): string {
     }
   }
 
-  // 6. Calibrate opening pages (1 and 2) to eliminate empty margins, center content, and show all verses completely
+  // 6. Calibrate opening pages (1 and 2) to eliminate empty margins, center content, show all verses completely,
+  // and inject interactive/highlightable <polygon class="ayahPolygon"> hitboxes directly into the SVG markup
+  // so clicking, double-tapping, and highlighting work on the very first render frame (no useEffect timing race).
   if (pageNum === 1 || pageNum === 2) {
     const isMushafDatabaseSvg = result.includes('id="Mushaf_Page_') || result.includes('id="md-page"');
     if (isMushafDatabaseSvg) {
@@ -266,9 +318,370 @@ export function processSvgAdjustments(text: string, pageNum: number): string {
       // ahmedmabdullatif 002.svg verses span x=[11.5..228.5] (center 120.0), y=[19.3..216.2]
       result = result.replace(/viewBox=["'][^"']*["']/i, 'viewBox="10 18 220 200"');
     }
+
+    // Remove any previous injected hitbox layer before regenerating
+    result = result.replace(/<g[^>]*id="md-ayah-hitboxes-layer"[\s\S]*?<\/g>/gi, "");
+
+    if (!result.includes('class="ayahPolygon"') && !result.includes("class='ayahPolygon'")) {
+      const hitboxesLayer = isMushafDatabaseSvg
+        ? buildMushafDatabaseHitboxesLayer(result, pageNum)
+        : buildLegacyOpeningHitboxesLayer(pageNum);
+      if (hitboxesLayer) {
+        const lastSvgClose = result.lastIndexOf("</svg>");
+        if (lastSvgClose !== -1) {
+          result = `${result.slice(0, lastSvgClose)}${hitboxesLayer}</svg>`;
+        }
+      }
+    }
   }
 
   return result;
+}
+
+interface SvgBounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+function expandBounds(b: SvgBounds | null, x: number, y: number): SvgBounds {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    return b || { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  }
+  if (!b) return { minX: x, minY: y, maxX: x, maxY: y };
+  if (x < b.minX) b.minX = x;
+  if (y < b.minY) b.minY = y;
+  if (x > b.maxX) b.maxX = x;
+  if (y > b.maxY) b.maxY = y;
+  return b;
+}
+
+function computePathDataBounds(d: string, initial: SvgBounds | null): SvgBounds | null {
+  const tokens = d.match(/[a-df-zA-DF-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g);
+  if (!tokens) return initial;
+  let b = initial;
+  let i = 0;
+  let cmd = "";
+  let cx = 0;
+  let cy = 0;
+  let sx = 0;
+  let sy = 0;
+
+  const nextNum = () => (i < tokens.length ? parseFloat(tokens[i++]) : NaN);
+  const hasNum = () => i < tokens.length && !/^[a-df-zA-DF-Z]$/.test(tokens[i]);
+
+  while (i < tokens.length) {
+    if (/^[a-df-zA-DF-Z]$/.test(tokens[i])) {
+      cmd = tokens[i++];
+    }
+    if (!cmd) break;
+
+    if (cmd === "Z" || cmd === "z") {
+      cx = sx;
+      cy = sy;
+      cmd = "";
+      continue;
+    }
+
+    switch (cmd) {
+      case "M":
+        if (!hasNum()) { cmd = ""; break; }
+        cx = nextNum(); cy = nextNum(); sx = cx; sy = cy;
+        b = expandBounds(b, cx, cy);
+        cmd = "L";
+        break;
+      case "m":
+        if (!hasNum()) { cmd = ""; break; }
+        cx += nextNum(); cy += nextNum(); sx = cx; sy = cy;
+        b = expandBounds(b, cx, cy);
+        cmd = "l";
+        break;
+      case "L":
+        if (!hasNum()) { cmd = ""; break; }
+        cx = nextNum(); cy = nextNum();
+        b = expandBounds(b, cx, cy);
+        break;
+      case "l":
+        if (!hasNum()) { cmd = ""; break; }
+        cx += nextNum(); cy += nextNum();
+        b = expandBounds(b, cx, cy);
+        break;
+      case "H":
+        if (!hasNum()) { cmd = ""; break; }
+        cx = nextNum();
+        b = expandBounds(b, cx, cy);
+        break;
+      case "h":
+        if (!hasNum()) { cmd = ""; break; }
+        cx += nextNum();
+        b = expandBounds(b, cx, cy);
+        break;
+      case "V":
+        if (!hasNum()) { cmd = ""; break; }
+        cy = nextNum();
+        b = expandBounds(b, cx, cy);
+        break;
+      case "v":
+        if (!hasNum()) { cmd = ""; break; }
+        cy += nextNum();
+        b = expandBounds(b, cx, cy);
+        break;
+      case "C": {
+        if (!hasNum()) { cmd = ""; break; }
+        const x1 = nextNum(), y1 = nextNum(), x2 = nextNum(), y2 = nextNum(), x = nextNum(), y = nextNum();
+        b = expandBounds(b, x1, y1); b = expandBounds(b, x2, y2); b = expandBounds(b, x, y);
+        cx = x; cy = y;
+        break;
+      }
+      case "c": {
+        if (!hasNum()) { cmd = ""; break; }
+        const x1 = cx + nextNum(), y1 = cy + nextNum(), x2 = cx + nextNum(), y2 = cy + nextNum(), x = cx + nextNum(), y = cy + nextNum();
+        b = expandBounds(b, x1, y1); b = expandBounds(b, x2, y2); b = expandBounds(b, x, y);
+        cx = x; cy = y;
+        break;
+      }
+      case "S":
+      case "Q": {
+        if (!hasNum()) { cmd = ""; break; }
+        const x1 = nextNum(), y1 = nextNum(), x = nextNum(), y = nextNum();
+        b = expandBounds(b, x1, y1); b = expandBounds(b, x, y);
+        cx = x; cy = y;
+        break;
+      }
+      case "s":
+      case "q": {
+        if (!hasNum()) { cmd = ""; break; }
+        const x1 = cx + nextNum(), y1 = cy + nextNum(), x = cx + nextNum(), y = cy + nextNum();
+        b = expandBounds(b, x1, y1); b = expandBounds(b, x, y);
+        cx = x; cy = y;
+        break;
+      }
+      case "T":
+        if (!hasNum()) { cmd = ""; break; }
+        cx = nextNum(); cy = nextNum();
+        b = expandBounds(b, cx, cy);
+        break;
+      case "t":
+        if (!hasNum()) { cmd = ""; break; }
+        cx += nextNum(); cy += nextNum();
+        b = expandBounds(b, cx, cy);
+        break;
+      default:
+        cmd = "";
+        break;
+    }
+  }
+  return b;
+}
+
+function extractBalancedGroupMarkup(svgText: string, openTagIndex: number): string {
+  const tagRegex = /<\/?g\b[^>]*>/gi;
+  tagRegex.lastIndex = openTagIndex;
+  let depth = 0;
+  let m: RegExpExecArray | null;
+  while ((m = tagRegex.exec(svgText)) !== null) {
+    const tag = m[0];
+    if (tag.startsWith("</")) {
+      depth -= 1;
+      if (depth <= 0) {
+        return svgText.slice(openTagIndex, m.index + tag.length);
+      }
+    } else if (!tag.endsWith("/>")) {
+      depth += 1;
+    } else if (depth === 0) {
+      return svgText.slice(openTagIndex, m.index + tag.length);
+    }
+  }
+  return "";
+}
+
+function getBoundsOfMarkup(markup: string): SvgBounds | null {
+  let b: SvgBounds | null = null;
+  const pathRegex = /\bd=["']([^"']+)["']/gi;
+  let pm: RegExpExecArray | null;
+  while ((pm = pathRegex.exec(markup)) !== null) {
+    b = computePathDataBounds(pm[1], b);
+  }
+  if (!b || !Number.isFinite(b.minX) || !Number.isFinite(b.maxX) || b.maxX <= b.minX || b.maxY <= b.minY) {
+    return null;
+  }
+  return b;
+}
+
+function toPolygonPoints(x1: number, y1: number, x2: number, y2: number): string {
+  return `${x1.toFixed(2)},${y1.toFixed(2)} ${x2.toFixed(2)},${y1.toFixed(2)} ${x2.toFixed(2)},${y2.toFixed(2)} ${x1.toFixed(2)},${y2.toFixed(2)}`;
+}
+
+function buildMushafDatabaseHitboxesLayer(svgText: string, pageNum: number): string {
+  const segMap = new Map<string, { surah: number; ayah: number; line: string; minX: number; minY: number; maxX: number; maxY: number }>();
+
+  const wordGroupRegex = /<g\b[^>]*\bdata-surah=["'](\d+)["'][^>]*\bdata-aya=["'](\d+)["'][^>]*>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = wordGroupRegex.exec(svgText)) !== null) {
+    const openTag = m[0];
+    const sNum = parseInt(m[1], 10);
+    const aNum = parseInt(m[2], 10);
+    if (!sNum || !aNum) continue;
+    const lineMatch = openTag.match(/\bdata-line-number=["']([^"']+)["']/i);
+    const lineStr = lineMatch ? lineMatch[1] : "0";
+    if (lineStr === "06") continue;
+
+    const groupMarkup = extractBalancedGroupMarkup(svgText, m.index);
+    const bb = getBoundsOfMarkup(groupMarkup);
+    if (!bb) continue;
+
+    const key = `${sNum}:${aNum}:${lineStr}`;
+    const existing = segMap.get(key);
+    if (!existing) {
+      segMap.set(key, {
+        surah: sNum,
+        ayah: aNum,
+        line: lineStr,
+        minX: bb.minX,
+        minY: bb.minY,
+        maxX: bb.maxX,
+        maxY: bb.maxY,
+      });
+    } else {
+      existing.minX = Math.min(existing.minX, bb.minX);
+      existing.minY = Math.min(existing.minY, bb.minY);
+      existing.maxX = Math.max(existing.maxX, bb.maxX);
+      existing.maxY = Math.max(existing.maxY, bb.maxY);
+    }
+  }
+
+  if (segMap.size === 0) return "";
+
+  // Compute line vertical extents so adjacent lines meet smoothly at midpoints (no dead tap gaps)
+  const lineExtents = new Map<string, { minY: number; maxY: number }>();
+  for (const seg of segMap.values()) {
+    const cur = lineExtents.get(seg.line);
+    if (!cur) lineExtents.set(seg.line, { minY: seg.minY, maxY: seg.maxY });
+    else {
+      cur.minY = Math.min(cur.minY, seg.minY);
+      cur.maxY = Math.max(cur.maxY, seg.maxY);
+    }
+  }
+
+  const orderedLines = Array.from(lineExtents.entries()).sort((a, b) => a[1].minY - b[1].minY);
+  const linePaddedY = new Map<string, { y1: number; y2: number }>();
+  for (let idx = 0; idx < orderedLines.length; idx++) {
+    const [ln, ext] = orderedLines[idx];
+    const prev = idx > 0 ? orderedLines[idx - 1][1] : null;
+    const next = idx < orderedLines.length - 1 ? orderedLines[idx + 1][1] : null;
+    const y1 = prev ? Math.max(ext.minY - 3.5, (prev.maxY + ext.minY) / 2) : ext.minY - 3.5;
+    const y2 = next ? Math.min(ext.maxY + 3.5, (ext.maxY + next.minY) / 2) : ext.maxY + 3.5;
+    linePaddedY.set(ln, { y1, y2 });
+  }
+
+  const padX = 2.2;
+  const polys: string[] = [];
+
+  // Clamp adjacent segments on the same line at their exact horizontal midpoint (zero overlap)
+  const lineGroups = new Map<string, Array<{ surah: number; ayah: number; line: string; minX: number; minY: number; maxX: number; maxY: number }>>();
+  for (const seg of segMap.values()) {
+    const arr = lineGroups.get(seg.line) || [];
+    arr.push(seg);
+    lineGroups.set(seg.line, arr);
+  }
+  const segClampedX = new Map<string, { x1: number; x2: number }>();
+  for (const arr of lineGroups.values()) {
+    arr.sort((a, b) => a.minX - b.minX);
+    for (let idx = 0; idx < arr.length; idx++) {
+      const s = arr[idx];
+      const prev = idx > 0 ? arr[idx - 1] : null;
+      const next = idx < arr.length - 1 ? arr[idx + 1] : null;
+      const x1 = prev ? Math.max(s.minX - padX, (prev.maxX + s.minX) / 2) : s.minX - padX;
+      const x2 = next ? Math.min(s.maxX + padX, (s.maxX + next.minX) / 2) : s.maxX + padX;
+      segClampedX.set(`${s.surah}:${s.ayah}:${s.line}`, { x1, x2 });
+    }
+  }
+
+  // Bismillah hitbox on Page 2 (maps to Surah 2, Ayah 1)
+  const bismMatch = svgText.match(/<g\b[^>]*\bdata-type=["']bismillah["'][^>]*>/i);
+  if (bismMatch && bismMatch.index !== undefined) {
+    const bismMarkup = extractBalancedGroupMarkup(svgText, bismMatch.index);
+    const bBox = getBoundsOfMarkup(bismMarkup);
+    const firstSurah = Array.from(segMap.values())[0]?.surah || (pageNum === 2 ? 2 : 1);
+    if (bBox && firstSurah > 1 && firstSurah !== 9) {
+      const firstLineKey = orderedLines[0]?.[0];
+      const firstLineY1 = firstLineKey ? linePaddedY.get(firstLineKey)?.y1 : undefined;
+      const by1 = bBox.minY - 4.0;
+      const by2 = firstLineY1 !== undefined ? Math.min(bBox.maxY + 4.0, firstLineY1) : bBox.maxY + 4.0;
+      polys.push(
+        `<polygon class="ayahBismillahHitbox" data-bismillah-surah="${firstSurah}" points="${toPolygonPoints(
+          bBox.minX - 6,
+          by1,
+          bBox.maxX + 6,
+          by2
+        )}" fill="transparent" pointer-events="all" />`
+      );
+    }
+  }
+
+  const absOffset = pageNum === 2 ? 7 : 0;
+  for (const seg of segMap.values()) {
+    const ly = linePaddedY.get(seg.line);
+    const lx = segClampedX.get(`${seg.surah}:${seg.ayah}:${seg.line}`);
+    const x1 = lx ? lx.x1 : seg.minX - padX;
+    const x2 = lx ? lx.x2 : seg.maxX + padX;
+    const y1 = ly ? ly.y1 : seg.minY - 2.6;
+    const y2 = ly ? ly.y2 : seg.maxY + 2.6;
+    const absNum = seg.surah === 1 ? seg.ayah : seg.surah === 2 ? absOffset + seg.ayah : seg.ayah;
+    polys.push(
+      `<polygon id="verse-${absNum}" class="ayahPolygon" surah="${seg.surah}" ayah="${seg.ayah}" data-surah="${seg.surah}" data-aya="${seg.ayah}" points="${toPolygonPoints(
+        x1,
+        y1,
+        x2,
+        y2
+      )}" fill="transparent" pointer-events="all" />`
+    );
+  }
+
+  return `<g id="md-ayah-hitboxes-layer">${polys.join("")}</g>`;
+}
+
+function buildLegacyOpeningHitboxesLayer(pageNum: number): string {
+  // Fallback hitboxes for legacy ahmedmabdullatif opening SVGs (viewBox calibrated above)
+  if (pageNum === 1) {
+    const items: Array<[number, number, number, number, number]> = [
+      [1, 60, 22, 180, 48],
+      [2, 42, 49, 198, 76],
+      [3, 120, 77, 220, 103],
+      [4, 20, 77, 119, 103],
+      [5, 62, 104, 220, 130],
+      [6, 22, 104, 61, 130],
+      [6, 120, 131, 215, 157],
+      [7, 26, 131, 119, 157],
+      [7, 45, 158, 195, 182],
+      [7, 78, 183, 162, 206],
+    ];
+    return `<g id="md-ayah-hitboxes-layer">${items
+      .map(
+        ([a, x1, y1, x2, y2]) =>
+          `<polygon id="verse-${a}" class="ayahPolygon" surah="1" ayah="${a}" data-surah="1" data-aya="${a}" points="${toPolygonPoints(x1, y1, x2, y2)}" fill="transparent" pointer-events="all" />`
+      )
+      .join("")}</g>`;
+  }
+  const items: Array<[number, number, number, number, number]> = [
+    [1, 168, 52, 205, 80],
+    [2, 42, 52, 167, 80],
+    [2, 174, 81, 220, 108],
+    [3, 18, 81, 173, 108],
+    [3, 118, 109, 220, 136],
+    [4, 20, 109, 117, 136],
+    [4, 22, 137, 216, 164],
+    [5, 45, 165, 194, 191],
+    [5, 76, 192, 164, 216],
+  ];
+  const bism = `<polygon class="ayahBismillahHitbox" data-bismillah-surah="2" points="${toPolygonPoints(62, 22, 178, 51)}" fill="transparent" pointer-events="all" />`;
+  return `<g id="md-ayah-hitboxes-layer">${bism}${items
+    .map(
+      ([a, x1, y1, x2, y2]) =>
+        `<polygon id="verse-${7 + a}" class="ayahPolygon" surah="2" ayah="${a}" data-surah="2" data-aya="${a}" points="${toPolygonPoints(x1, y1, x2, y2)}" fill="transparent" pointer-events="all" />`
+    )
+    .join("")}</g>`;
 }
 
 /**

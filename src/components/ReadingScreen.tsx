@@ -2366,7 +2366,7 @@ export default function ReadingScreen({
   settings,
   onChangeSettings,
   isDark,
-  theme = "light",
+  theme = "gold-velvet",
   onChangeTheme,
   onToggleDarkMode,
   showBars = true,
@@ -2692,6 +2692,20 @@ export default function ReadingScreen({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pendingPlayAyahNumberRef = useRef<number | null>(null);
   const isContinuousTransitioningRef = useRef<boolean>(false);
+  const SURAH_TRANSITION_GAP_MS = 1300;
+  const surahTransitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearSurahTransitionTimer = useCallback(() => {
+    if (surahTransitionTimerRef.current) {
+      clearTimeout(surahTransitionTimerRef.current);
+      surahTransitionTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearSurahTransitionTimer();
+    };
+  }, [clearSurahTransitionTimer]);
 
   // Active highlighted Ayah for option tray and Tafsir
   const [selectedAyah, setSelectedAyah] = useState<Ayah | null>(null);
@@ -3169,7 +3183,16 @@ export default function ReadingScreen({
     }, 280);
   };
 
+  const lastDoubleClickRef = useRef<{ key: string; time: number }>({ key: "", time: 0 });
   const handleAyahDoubleClick = (ayah: Ayah) => {
+    const targetSurahNum = (ayah as any).surah?.number || surahNumber;
+    const dblKey = `${targetSurahNum}:${ayah.numberInSurah}`;
+    const now = Date.now();
+    if (lastDoubleClickRef.current.key === dblKey && now - lastDoubleClickRef.current.time < 220) {
+      return;
+    }
+    lastDoubleClickRef.current = { key: dblKey, time: now };
+
     if (clickTimeoutRef.current) {
       clearTimeout(clickTimeoutRef.current);
       clickTimeoutRef.current = null;
@@ -3183,13 +3206,17 @@ export default function ReadingScreen({
     resetAudioCapsuleTimer();
     setAudioCapsuleVisible(true);
     onRecitationStateChange?.(true);
+    quranAudioEngine.unlockAudioContext();
 
-    const targetSurahNum = (ayah as any).surah?.number || surahNumber;
     if (targetSurahNum === surahNumber) {
-      const idx = ayahs.findIndex(a => a.numberInSurah === ayah.numberInSurah);
+      const idx = ayahsSurah === surahNumber
+        ? ayahs.findIndex(a => a.numberInSurah === ayah.numberInSurah)
+        : -1;
       if (idx !== -1) {
         setPlayingIndex(idx);
         playAyah(idx);
+      } else {
+        pendingPlayAyahNumberRef.current = ayah.numberInSurah;
       }
     } else {
       pendingPlayAyahNumberRef.current = ayah.numberInSurah;
@@ -3461,28 +3488,71 @@ export default function ReadingScreen({
   // General state feedback
 
   const extractAyahFromSvgTarget = (target: SVGElement): Ayah | null => {
-    if (!target || !target.classList.contains("ayahPolygon")) return null;
-    const surahStr = target.getAttribute("surah");
-    const ayahStr = target.getAttribute("ayah");
-    if (!surahStr || !ayahStr) return null;
+    if (!target || typeof (target as any).closest !== "function") return null;
 
-    const surahNum = parseInt(surahStr, 10);
-    const ayahNum = parseInt(ayahStr, 10);
-    
-    const match = pageAyahs.find(
-      (a) => a.surah.number === surahNum && a.numberInSurah === ayahNum
-    );
-    return match || ({
-      number: parseInt(target.getAttribute("id")?.replace("verse-", "") || "1", 10),
-      numberInSurah: ayahNum,
-      text: `آية رقم ${ayahNum} في سورة ${surahNum}`,
-      translationEn: "Select to read translation...",
-      page: currentPage,
-      surah: {
-        number: surahNum,
-        name: surahsList.find((s) => s.number === surahNum)?.name || "السورة",
+    let surahNum = 0;
+    let ayahNum = 0;
+    let absNumber = 1;
+
+    const poly = target.closest(".ayahPolygon") as SVGElement | null;
+    if (poly) {
+      const sStr = poly.getAttribute("surah");
+      const aStr = poly.getAttribute("ayah");
+      if (sStr && aStr) {
+        surahNum = parseInt(sStr, 10);
+        ayahNum = parseInt(aStr, 10);
+        absNumber = parseInt(poly.getAttribute("id")?.replace("verse-", "") || String(ayahNum), 10) || ayahNum;
       }
-    } as any);
+    }
+
+    if (!surahNum || !ayahNum) {
+      const bismHit = target.closest(".ayahBismillahHitbox") as SVGElement | null;
+      if (bismHit) {
+        const bSurah = parseInt(bismHit.getAttribute("data-bismillah-surah") || "", 10);
+        if (bSurah > 0) {
+          surahNum = bSurah;
+          ayahNum = 1;
+          absNumber = bSurah === 2 ? 8 : 1;
+        }
+      }
+    }
+
+    if (!surahNum || !ayahNum) {
+      const mdGroup = target.closest("[data-surah][data-aya]") as SVGElement | null;
+      if (mdGroup) {
+        surahNum = parseInt(mdGroup.getAttribute("data-surah") || "", 10);
+        ayahNum = parseInt(mdGroup.getAttribute("data-aya") || "", 10);
+        absNumber = ayahNum;
+      }
+    }
+
+    if (!surahNum || !ayahNum) return null;
+
+    const match =
+      pageAyahs.find((a) => (a.surah?.number || surahNumber) === surahNum && a.numberInSurah === ayahNum) ||
+      (surahNum === surahNumber ? ayahs.find((a) => a.numberInSurah === ayahNum) : undefined) ||
+      popularSurahs[surahNum]?.find((a) => a.numberInSurah === ayahNum);
+
+    return match
+      ? ({
+          ...match,
+          page: match.page || currentPage,
+          surah: (match as any).surah || {
+            number: surahNum,
+            name: surahsList.find((s) => s.number === surahNum)?.name || "السورة",
+          },
+        } as any)
+      : ({
+          number: absNumber,
+          numberInSurah: ayahNum,
+          text: `آية رقم ${ayahNum} في سورة ${surahNum}`,
+          translationEn: "Select to read translation...",
+          page: currentPage,
+          surah: {
+            number: surahNum,
+            name: surahsList.find((s) => s.number === surahNum)?.name || "السورة",
+          },
+        } as any);
   };
 
   const handleSvgMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -3529,8 +3599,7 @@ export default function ReadingScreen({
     const hasValidPage = Number.isFinite(pageNumber) && pageNumber >= 1 && pageNumber <= 604;
     let targetPage = hasValidPage ? pageNumber : 1;
     if (!hasValidPage) {
-      const pMeta = quranSvgPageMetadata.find(pm => pm.surahNumber === sNumber);
-      targetPage = pMeta ? pMeta.page : 1;
+      targetPage = getSurahStartPage(sNumber);
     }
 
     // Set local page state immediately
@@ -4272,6 +4341,7 @@ export default function ReadingScreen({
           }
         } catch (e: any) {
           if (e?.name === "AbortError") break;
+          if (e?.status === 429 || String(e?.message || "").toLowerCase().includes("rate exceeded")) break;
         }
       }
     };
@@ -4534,13 +4604,15 @@ export default function ReadingScreen({
           }
         }
 
-        // Step 2: Prefetch nearby pages sequentially in background without blocking UI
-        const nearbyPages = [pageToLoad + 1, pageToLoad + 2, pageToLoad + 3, pageToLoad - 1]
+        // Step 2: Prefetch immediate adjacent pages sequentially with a polite pause
+        const nearbyPages = [pageToLoad + 1, pageToLoad - 1]
           .filter(p => p >= 1 && p <= 604);
 
         for (const p of nearbyPages) {
           if (!isMounted || controller.signal.aborted) break;
           if (pagesSvgRef.current[p]) continue;
+          await new Promise((r) => setTimeout(r, 250));
+          if (!isMounted || controller.signal.aborted) break;
           try {
             const preText = await fetchQuranSvg(
               p,
@@ -4553,6 +4625,7 @@ export default function ReadingScreen({
             }
           } catch (err: any) {
             if (err?.name === "AbortError") break;
+            if (err?.status === 429 || String(err?.message || "").toLowerCase().includes("rate exceeded")) break;
             // Ignore background prefetch errors
           }
         }
@@ -4597,6 +4670,7 @@ export default function ReadingScreen({
   };
 
   const handleSvgDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
     const target = e.target as SVGElement;
     const targetAyahObj = extractAyahFromSvgTarget(target);
     if (targetAyahObj) {
@@ -4684,16 +4758,28 @@ export default function ReadingScreen({
     }
   }, [isPlaying, playingIndex]);
 
-  // Synchronize playingIndex with selectedAyah when user selects a verse DURING active recitation
+  const lastSyncedSelectedAyahRef = useRef<string | null>(null);
+  // Synchronize playingIndex with selectedAyah ONLY when user explicitly selects a different verse during active recitation
   useEffect(() => {
-    if (selectedAyah && isPlaying) {
-      const idx = ayahs.findIndex(a => a.numberInSurah === selectedAyah.numberInSurah);
-      if (idx !== -1) {
-        setPlayingIndex(idx);
-        playAyah(idx);
-      }
+    if (!selectedAyah) {
+      lastSyncedSelectedAyahRef.current = null;
+      return;
     }
-  }, [selectedAyah, ayahs, isPlaying]);
+    const selSurah = (selectedAyah as any).surah?.number || surahNumber;
+    const selKey = `${selSurah}:${selectedAyah.numberInSurah}`;
+    if (!isPlaying) {
+      lastSyncedSelectedAyahRef.current = selKey;
+      return;
+    }
+    if (lastSyncedSelectedAyahRef.current === selKey) return;
+    lastSyncedSelectedAyahRef.current = selKey;
+
+    const idx = ayahs.findIndex(a => a.numberInSurah === selectedAyah.numberInSurah);
+    if (idx !== -1 && idx !== playingIndex) {
+      setPlayingIndex(idx);
+      playAyah(idx);
+    }
+  }, [selectedAyah, ayahs, isPlaying, playingIndex, surahNumber]);
 
   // Prevent multiple panels from overlaying (AI Tafsir, Settings Drawer, My Files, and other modals)
   // Mutual exclusion: when any popup/bottom sheet/modal is opened, close all others
@@ -4920,6 +5006,141 @@ export default function ReadingScreen({
       }
     `;
   }, [selectedAyah, playingIndex, ayahs, effectivePageMode, surahNumber, theme]);
+
+  // Inject interactive & highlightable .ayahPolygon hitboxes onto Opening Pages 1 & 2
+  // (MushafDatabase SVG format uses <g data-surah="..." data-aya="..."> instead of .ayahPolygon).
+  useEffect(() => {
+    if (effectivePageMode !== "mushaf-svg") return;
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    let cancelled = false;
+
+    const injectIntoSvg = (svg: SVGSVGElement) => {
+      if (
+        svg.classList.contains("surah_header_frame_svg") ||
+        svg.classList.contains("mushaf_injected_surah_frame")
+      ) {
+        return;
+      }
+      if (svg.querySelector("#md-ayah-hitboxes-layer")) return;
+      if (svg.querySelector(".ayahPolygon")) {
+        svg.dataset.hitboxesInjected = "true";
+        return;
+      }
+
+      const mdNodes = Array.from(svg.querySelectorAll("g[data-surah][data-aya]")) as SVGGElement[];
+      if (mdNodes.length === 0) return;
+
+      // Group word / ayah-mark elements by (surah, ayah, line) to build tight line-level hitboxes
+      const segMap = new Map<string, { surah: number; ayah: number; minX: number; minY: number; maxX: number; maxY: number }>();
+
+      for (const node of mdNodes) {
+        if (node.closest("#md-line-06")) continue; // Hidden duplicate surah name line
+        const sNum = parseInt(node.getAttribute("data-surah") || "", 10);
+        const aNum = parseInt(node.getAttribute("data-aya") || "", 10);
+        const lineStr = node.getAttribute("data-line-number") || "0";
+        if (!sNum || !aNum) continue;
+
+        let bb: DOMRect | null = null;
+        try {
+          bb = node.getBBox();
+        } catch {
+          bb = null;
+        }
+        if (!bb || (bb.width === 0 && bb.height === 0)) continue;
+
+        const key = `${sNum}:${aNum}:${lineStr}`;
+        const existing = segMap.get(key);
+        if (!existing) {
+          segMap.set(key, {
+            surah: sNum,
+            ayah: aNum,
+            minX: bb.x,
+            minY: bb.y,
+            maxX: bb.x + bb.width,
+            maxY: bb.y + bb.height,
+          });
+        } else {
+          existing.minX = Math.min(existing.minX, bb.x);
+          existing.minY = Math.min(existing.minY, bb.y);
+          existing.maxX = Math.max(existing.maxX, bb.x + bb.width);
+          existing.maxY = Math.max(existing.maxY, bb.y + bb.height);
+        }
+      }
+
+      if (segMap.size === 0) return;
+
+      const oldLayer = svg.querySelector("#md-ayah-hitboxes-layer");
+      if (oldLayer) oldLayer.remove();
+
+      const layer = document.createElementNS(svgNS, "g");
+      layer.setAttribute("id", "md-ayah-hitboxes-layer");
+
+      const padX = 2.0;
+      const padY = 2.6;
+      const toPoints = (x1: number, y1: number, x2: number, y2: number) =>
+        `${x1.toFixed(2)},${y1.toFixed(2)} ${x2.toFixed(2)},${y1.toFixed(2)} ${x2.toFixed(2)},${y2.toFixed(2)} ${x1.toFixed(2)},${y2.toFixed(2)}`;
+
+      // Use <polygon> (matching pages 3-604) so CSS rules hiding <rect> backgrounds never hide hitboxes.
+      // Track first surah present on this SVG so Page 2's Bismillah line starts Surah 2, Ayah 1.
+      const pageFirstSurah = Array.from(segMap.values())[0]?.surah || 0;
+      const bismillahLine = svg.querySelector('g[data-type="bismillah"]') as SVGGElement | null;
+      if (bismillahLine && pageFirstSurah > 1 && pageFirstSurah !== 9) {
+        try {
+          const bBox = bismillahLine.getBBox();
+          if (bBox && bBox.width > 0 && bBox.height > 0) {
+            const bPoly = document.createElementNS(svgNS, "polygon");
+            bPoly.setAttribute("class", "ayahBismillahHitbox");
+            bPoly.setAttribute("data-bismillah-surah", String(pageFirstSurah));
+            bPoly.setAttribute(
+              "points",
+              toPoints(bBox.x - padX, bBox.y - padY, bBox.x + bBox.width + padX, bBox.y + bBox.height + padY)
+            );
+            bPoly.setAttribute("fill", "transparent");
+            bPoly.setAttribute("pointer-events", "all");
+            layer.appendChild(bPoly);
+          }
+        } catch {}
+      }
+
+      for (const seg of segMap.values()) {
+        const poly = document.createElementNS(svgNS, "polygon");
+        poly.setAttribute("class", "ayahPolygon");
+        poly.setAttribute("surah", String(seg.surah));
+        poly.setAttribute("ayah", String(seg.ayah));
+        poly.setAttribute("data-surah", String(seg.surah));
+        poly.setAttribute("data-aya", String(seg.ayah));
+        poly.setAttribute(
+          "points",
+          toPoints(seg.minX - padX, seg.minY - padY, seg.maxX + padX, seg.maxY + padY)
+        );
+        poly.setAttribute("fill", "transparent");
+        poly.setAttribute("pointer-events", "all");
+        layer.appendChild(poly);
+      }
+
+      svg.appendChild(layer);
+      svg.dataset.hitboxesInjected = "true";
+    };
+
+    const run = () => {
+      if (cancelled) return;
+      const svgs = document.querySelectorAll(
+        "#mushaf-svg-wrapper.mushaf-opening-page #mushaf-svg-inner-container svg, .mushaf-page-list-item.mushaf-opening-page .mushaf-page-list-inner svg"
+      );
+      svgs.forEach((el) => injectIntoSvg(el as SVGSVGElement));
+    };
+
+    const rafId = requestAnimationFrame(run);
+    const timerId = setTimeout(run, 180);
+    const timerId2 = setTimeout(run, 500);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      clearTimeout(timerId);
+      clearTimeout(timerId2);
+    };
+  }, [effectivePageMode, currentPage, svgContent, pagesSvg]);
 
   const dynamicFontStyles = useMemo(() => {
     if (settings.quranFont === "amiri") return "";
@@ -5369,29 +5590,60 @@ export default function ReadingScreen({
     setPlayingPageAyahNumber(a.number);
     setIsPageAyahPlaying(true);
     
-    const surahStr = String(a.surah.number).padStart(3, "0");
+    const surahNum = a.surah.number;
+    const surahStr = String(surahNum).padStart(3, "0");
     const ayahStr = String(a.numberInSurah).padStart(3, "0");
-    const url = `/api/everyayah/${settings.reciterId}/${surahStr}${ayahStr}.mp3`;
-    
-    const audio = new Audio(url);
-    audioRef.current = audio;
-    
-    audio.onended = () => {
-      setIsPageAyahPlaying(false);
-      setPlayingPageAyahNumber(null);
+    const ayahUrl = `/api/everyayah/${settings.reciterId}/${surahStr}${ayahStr}.mp3`;
+    const shouldPlayBismillah = a.numberInSurah === 1 && surahNum !== 1 && surahNum !== 9;
+    const bismillahUrl = shouldPlayBismillah
+      ? `/api/everyayah/${settings.reciterId}/001001.mp3`
+      : null;
+
+    const startAudio = (src: string, onComplete: () => void, onFail: () => void) => {
+      const audio = new Audio(src);
+      audioRef.current = audio;
+      audio.onended = onComplete;
+      audio.onerror = onFail;
+      audio.play().catch(err => {
+        console.warn("Audio playback issue (could be restricted in iframes/sandboxes or due to autoplay block):", err);
+        setIsPageAyahPlaying(false);
+        setPlayingPageAyahNumber(null);
+        setRecitationError("تنبيه: التشغيل التلقائي مقيد بالمتصفح. يرجى التفاعل بالنقر على الشاشة أولاً.");
+      });
     };
-    
-    audio.onerror = () => {
-      setIsPageAyahPlaying(false);
-      setPlayingPageAyahNumber(null);
+
+    const playTargetAyah = () => {
+      startAudio(
+        ayahUrl,
+        () => {
+          setIsPageAyahPlaying(false);
+          setPlayingPageAyahNumber(null);
+        },
+        () => {
+          setIsPageAyahPlaying(false);
+          setPlayingPageAyahNumber(null);
+        }
+      );
     };
-    
-    audio.play().catch(err => {
-      console.warn("Audio playback issue (could be restricted in iframes/sandboxes or due to autoplay block):", err);
-      setIsPageAyahPlaying(false);
-      setPlayingPageAyahNumber(null);
-      setRecitationError("تنبيه: التشغيل التلقائي مقيد بالمتصفح. يرجى التفاعل بالنقر على الشاشة أولاً.");
-    });
+
+    if (bismillahUrl) {
+      const bAudio = new Audio(bismillahUrl);
+      audioRef.current = bAudio;
+      bAudio.onended = () => {
+        setTimeout(() => {
+          if (audioRef.current === bAudio) playTargetAyah();
+        }, 700);
+      };
+      bAudio.onerror = playTargetAyah;
+      bAudio.play().catch(err => {
+        console.warn("Audio playback issue (could be restricted in iframes/sandboxes or due to autoplay block):", err);
+        setIsPageAyahPlaying(false);
+        setPlayingPageAyahNumber(null);
+        setRecitationError("تنبيه: التشغيل التلقائي مقيد بالمتصفح. يرجى التفاعل بالنقر على الشاشة أولاً.");
+      });
+    } else {
+      playTargetAyah();
+    }
   };
 
   // Element refs so we can scroll to initial ayah or active playing index
@@ -5419,8 +5671,7 @@ export default function ReadingScreen({
 
       // Check offline popular surahs dataset first
       if (popularSurahs[surahNumber]) {
-        const pageMeta = quranSvgPageMetadata.find(p => p.surahNumber === surahNumber);
-        const startPage = pageMeta ? pageMeta.page : 1;
+        const startPage = getSurahStartPage(surahNumber);
         const mappedAyahs = popularSurahs[surahNumber].map(ayah => ({
           ...ayah,
           page: ayah.page || startPage
@@ -5580,9 +5831,9 @@ export default function ReadingScreen({
     };
   }, [pageLoading, initialAyahNumber, effectivePageMode, surahNumber, currentPage, continuousDisplayAyahs]);
 
-  // Play pending ayah once surah is loaded
+  // Play pending ayah once the target surah's ayahs have actually loaded
   useEffect(() => {
-    if (!loading && ayahs.length > 0 && pendingPlayAyahNumberRef.current !== null) {
+    if (!loading && ayahs.length > 0 && ayahsSurah === surahNumber && pendingPlayAyahNumberRef.current !== null) {
       const targetAyahNum = pendingPlayAyahNumberRef.current;
       pendingPlayAyahNumberRef.current = null;
       isContinuousTransitioningRef.current = false;
@@ -5593,7 +5844,7 @@ export default function ReadingScreen({
         playAyah(idx);
       }
     }
-  }, [loading, ayahs]);
+  }, [loading, ayahs, ayahsSurah, surahNumber]);
 
   // Auto Scroll Engine for reading pages smoothly (pure GPU compositor translate3d on list view)
   useEffect(() => {
@@ -6078,27 +6329,40 @@ export default function ReadingScreen({
             // CRITICAL: DO NOT switch surah while the last ayah is still reciting!
             // Instead, pre-warm the next surah's first ayah in background cache.
             if (nextStep.url) {
+              if (nextStep.nextSurahNum !== 1 && nextStep.nextSurahNum !== 9) {
+                quranAudioEngine.preloadAyah(getAudioSource(1, 1, meta.reciterId), false);
+              }
               quranAudioEngine.preloadAyah(nextStep.url, false);
             }
           }
         }
       },
-      onPlaybackComplete: () => {
+      onPlaybackComplete: (completedIndex, completedSurahNum) => {
+        // Ignore stale completion callbacks from a previous surah after switching
+        if (typeof completedSurahNum === "number" && completedSurahNum !== surahNumber) {
+          return;
+        }
         // This fires ONLY when the current ayah has finished 100% and there is no next ayah queued.
         // E.g., when the LAST ayah of the surah finishes completely!
         const meta = currentPlaybackMetaRef.current;
+        const targetIndex = typeof completedIndex === "number" ? completedIndex : meta.index;
         const nextStep = getNextPlaybackStep(
-          meta.index,
+          targetIndex,
           meta.ayahPlay,
           meta.rangePlay,
           meta.reciterId
         );
 
         if (nextStep && nextStep.isSurahSwitch && onChangeSurah) {
-          // Last ayah of surah has completely finished! Now switch cleanly to next surah:
+          // Last ayah of surah has completely finished! Wait for a natural pause before switching to the next surah.
+          clearSurahTransitionTimer();
           isContinuousTransitioningRef.current = true;
-          pendingPlayAyahNumberRef.current = 1;
-          onChangeSurah(nextStep.nextSurahNum, 1);
+          setIsPlaying(true);
+          surahTransitionTimerRef.current = setTimeout(() => {
+            surahTransitionTimerRef.current = null;
+            pendingPlayAyahNumberRef.current = 1;
+            onChangeSurah(nextStep.nextSurahNum, 1);
+          }, SURAH_TRANSITION_GAP_MS);
         } else {
           setIsPlaying(false);
           setPlayingIndex(null);
@@ -6106,6 +6370,7 @@ export default function ReadingScreen({
         }
       },
       onStateChange: (playing) => {
+        if (!playing && surahTransitionTimerRef.current) return;
         setIsPlaying(playing);
       },
       onError: (err) => {
@@ -6116,14 +6381,16 @@ export default function ReadingScreen({
     return () => {
       // Do not prematurely stop recitation on component re-renders
     };
-  }, [ayahs, startAyahNum, endAyahNum, ayahRepeatMax, rangeRepeatMax, recitationMode, surahNumber, onChangeSurah]);
+  }, [ayahs, startAyahNum, endAyahNum, ayahRepeatMax, rangeRepeatMax, recitationMode, surahNumber, onChangeSurah, clearSurahTransitionTimer]);
 
   const playAyah = (
     indexInArray: number, 
     currentAyahPlay: number = 1, 
     currentRangePlay: number = 1, 
-    reciterIdOverride?: string
+    reciterIdOverride?: string,
+    skipBismillah: boolean = false
   ) => {
+    clearSurahTransitionTimer();
     const activeReciterId = reciterIdOverride || settingsRef.current?.reciterId || settings.reciterId;
     const totalAyahsCount = ayahs.length || currentSurahMeta?.numberOfAyahs || 7;
     if (indexInArray < 0 || indexInArray >= totalAyahsCount) {
@@ -6183,10 +6450,27 @@ export default function ReadingScreen({
     } : null;
 
     const isLastAyahOfSurah = (indexInArray === totalAyahsCount - 1);
+    const shouldPlayBismillah =
+      !skipBismillah &&
+      currentAyahPlay === 1 &&
+      targetAyahNum === 1 &&
+      targetSurahNum !== 1 &&
+      targetSurahNum !== 9;
+    const bismillahUrl = shouldPlayBismillah
+      ? getAudioSource(1, 1, activeReciterId)
+      : null;
 
     // Use Web Audio API engine for zero-gap and continuous wasl playback
     if (quranAudioEngine.isSupported()) {
-      quranAudioEngine.playAyah(url, indexInArray, targetAyahNum, targetSurahNum, nextInfo, isLastAyahOfSurah);
+      quranAudioEngine.playAyah(
+        url,
+        indexInArray,
+        targetAyahNum,
+        targetSurahNum,
+        nextInfo,
+        isLastAyahOfSurah,
+        bismillahUrl
+      );
 
       // Preload next+1 in background
       if (nextStep && nextStep.nextIndex !== null) {
@@ -6196,22 +6480,41 @@ export default function ReadingScreen({
           quranAudioEngine.preloadAyah(stepAfter.url, isAfterLast);
         }
       } else if (nextStep && nextStep.url) {
-        // Preload next surah's first ayah
+        // Preload next surah's Bismillah and first ayah
+        if (nextStep.nextSurahNum !== 1 && nextStep.nextSurahNum !== 9) {
+          quranAudioEngine.preloadAyah(getAudioSource(1, 1, activeReciterId), false);
+        }
         quranAudioEngine.preloadAyah(nextStep.url, false);
       }
     } else {
       // Fallback for environments where Web Audio is disabled
-      const audio = new Audio(url);
-      audioRef.current = audio;
-      audio.onended = () => {
-        if (nextStep && nextStep.nextIndex !== null) {
-          playAyah(nextStep.nextIndex, nextStep.nextAyahPlay, nextStep.nextRangePlay, activeReciterId);
-        } else {
-          setIsPlaying(false);
-          setPlayingIndex(null);
-        }
+      const playMainFallback = () => {
+        const audio = new Audio(url);
+        audioRef.current = audio;
+        audio.onended = () => {
+          if (nextStep && nextStep.nextIndex !== null) {
+            playAyah(nextStep.nextIndex, nextStep.nextAyahPlay, nextStep.nextRangePlay, activeReciterId);
+          } else {
+            setIsPlaying(false);
+            setPlayingIndex(null);
+          }
+        };
+        audio.play().catch(e => console.warn(e));
       };
-      audio.play().catch(e => console.warn(e));
+
+      if (bismillahUrl) {
+        const bAudio = new Audio(bismillahUrl);
+        audioRef.current = bAudio;
+        bAudio.onended = () => {
+          setTimeout(() => {
+            if (audioRef.current === bAudio) playMainFallback();
+          }, 700);
+        };
+        bAudio.onerror = playMainFallback;
+        bAudio.play().catch(playMainFallback);
+      } else {
+        playMainFallback();
+      }
     }
 
     if (effectivePageMode === "continuous" && targetAyah?.page && targetAyah.page !== currentPage) {
@@ -6232,7 +6535,11 @@ export default function ReadingScreen({
   const handleTogglePlay = (reciterIdOverride?: string | React.MouseEvent) => {
     const reciterStr = typeof reciterIdOverride === "string" ? reciterIdOverride : undefined;
     const activeReciterId = reciterStr || settingsRef.current?.reciterId || settings.reciterId;
-    if (isPlaying) {
+    if (isPlaying || surahTransitionTimerRef.current) {
+      if (surahTransitionTimerRef.current) {
+        clearSurahTransitionTimer();
+        isContinuousTransitioningRef.current = false;
+      }
       quranAudioEngine.pause();
       if (audioRef.current) {
         audioRef.current.pause();
@@ -6286,6 +6593,7 @@ export default function ReadingScreen({
   };
 
   const handlePrevAyah = () => {
+    clearSurahTransitionTimer();
     const currentIndex = playingIndex !== null ? playingIndex : 0;
     quranAudioEngine.stop();
     if (recitationMode === "range") {
@@ -6308,6 +6616,7 @@ export default function ReadingScreen({
   };
 
   const handleNextAyah = () => {
+    clearSurahTransitionTimer();
     const currentIndex = playingIndex !== null ? playingIndex : 0;
     const totalAyahsCount = ayahs.length || currentSurahMeta?.numberOfAyahs || 7;
     quranAudioEngine.stop();
@@ -6328,6 +6637,8 @@ export default function ReadingScreen({
   };
 
   const handleStopRecitation = () => {
+    clearSurahTransitionTimer();
+    isContinuousTransitioningRef.current = false;
     quranAudioEngine.stop();
     if (audioRef.current) {
       audioRef.current.pause();
@@ -7122,6 +7433,7 @@ export default function ReadingScreen({
                         }
                         if (!targetPage) targetPage = 1;
 
+                        clearSurahTransitionTimer();
                         isContinuousTransitioningRef.current = false;
                         setPlayingIndex(null);
                         setIsPlaying(false);
@@ -9220,6 +9532,7 @@ export default function ReadingScreen({
                             >
                               {/* Right Side: Juz and Hizb information */}
                               <div 
+                                id="tour-mushaf-juz"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleOpenIndexDrawer("quarters");
@@ -9243,6 +9556,7 @@ export default function ReadingScreen({
                               <span className={`font-light opacity-30 text-base sm:text-xl md:text-2xl ${isDark ? "text-slate-400" : "text-slate-500"}`}>|</span>
 
                               <div 
+                                id="tour-mushaf-surah"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleOpenIndexDrawer("surahs");
@@ -9452,10 +9766,10 @@ export default function ReadingScreen({
                           fill: #000000 !important;
                         }
 
-                        /* Hide/remove only outer page background rects inside page SVGs, NEVER surah frames */
-                        #mushaf-aligned-page-container svg rect:not(.surah_header_frame rect):not([class*="surah"]):not([id*="surah"]),
-                        #mushaf-svg-wrapper svg rect:not(.surah_header_frame rect):not([class*="surah"]):not([id*="surah"]),
-                        .mushaf-page-list-item svg rect:not(.surah_header_frame rect):not([class*="surah"]):not([id*="surah"]),
+                        /* Hide/remove only outer page background rects inside page SVGs, NEVER surah frames or ayah hitboxes */
+                        #mushaf-aligned-page-container svg rect:not(.surah_header_frame rect):not([class*="surah"]):not([id*="surah"]):not(.ayahPolygon):not(.ayahBismillahHitbox),
+                        #mushaf-svg-wrapper svg rect:not(.surah_header_frame rect):not([class*="surah"]):not([id*="surah"]):not(.ayahPolygon):not(.ayahBismillahHitbox),
+                        .mushaf-page-list-item svg rect:not(.surah_header_frame rect):not([class*="surah"]):not([id*="surah"]):not(.ayahPolygon):not(.ayahBismillahHitbox),
                         #mushaf-svg-wrapper svg g[id*="page_frame"],
                         #mushaf-svg-wrapper svg g[id*="page_border"],
                         #mushaf-svg-wrapper svg g[class*="page_frame"],
@@ -9887,8 +10201,16 @@ export default function ReadingScreen({
                           fill: transparent !important;
                           fill-opacity: 0 !important;
                           cursor: pointer !important;
+                          pointer-events: all !important;
                           transition: none !important;
                           animation: none !important;
+                          -webkit-tap-highlight-color: transparent !important;
+                        }
+                        #mushaf-svg-wrapper .ayahBismillahHitbox, .mushaf-page-list-item .ayahBismillahHitbox {
+                          fill: transparent !important;
+                          fill-opacity: 0 !important;
+                          cursor: pointer !important;
+                          pointer-events: all !important;
                           -webkit-tap-highlight-color: transparent !important;
                         }
                         @media (hover: hover) and (pointer: fine) {
@@ -10500,11 +10822,12 @@ export default function ReadingScreen({
                               {/* Column 1 (Right in RTL): Auto-Scroll Toggle */}
                             <div className="flex items-center justify-start select-none h-full">
                               <button
+                                id="tour-mushaf-autoscroll"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleToggleAutoScroll();
                                 }}
-                                className={`flex items-center justify-center w-8 h-6 sm:w-10 sm:h-7 lg:w-11 lg:h-8 rounded-xl text-xs font-bold transition-all duration-300 shadow-xs border-2 cursor-pointer ${
+                                className={`flex items-center justify-center w-[34px] h-[24.5px] rounded-xl text-xs font-bold transition-all duration-300 shadow-xs border-2 cursor-pointer ${
                                   settings.autoScrollActive
                                     ? theme === "navy-velvet"
                                       ? "bg-[#1b3168] border-[#1b3168] text-white"
@@ -10537,6 +10860,7 @@ export default function ReadingScreen({
                               {/* Column 2 (Middle): Centered Page Number */}
                             <div className="flex justify-center items-center">
                               <span 
+                                id="tour-mushaf-page-num"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   onOpenIndex?.("go");

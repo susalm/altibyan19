@@ -90,49 +90,81 @@ const CORE_FONTS: FontConfig[] = [
   { family: "Aref Ruqaa", url: "/fonts/aref-ruqaa-bold.ttf", weight: "700" },
 ];
 
+const urlBufferCache = new Map<string, ArrayBuffer>();
+const inFlightUrlFetches = new Map<string, Promise<ArrayBuffer | null>>();
+let fontSyncPromise: Promise<boolean> | null = null;
+let fontsRateLimitedUntil = 0;
+let fontsInstantPassDone = false;
+
+function isFontRateLimited(): boolean {
+  return Date.now() < fontsRateLimitedUntil;
+}
+
+async function fetchFontBufferByUrl(url: string): Promise<ArrayBuffer | null> {
+  if (urlBufferCache.has(url)) {
+    return urlBufferCache.get(url)!;
+  }
+  if (inFlightUrlFetches.has(url)) {
+    return inFlightUrlFetches.get(url)!;
+  }
+  if (isFontRateLimited()) {
+    return null;
+  }
+
+  const p = (async (): Promise<ArrayBuffer | null> => {
+    try {
+      const res = await fetch(url);
+      if (res.status === 429) {
+        fontsRateLimitedUntil = Date.now() + 60_000;
+        return null;
+      }
+      if (!res.ok) return null;
+      const contentType = (res.headers.get("content-type") || "").toLowerCase();
+      if (contentType.includes("text/html") || contentType.includes("text/plain")) {
+        return null;
+      }
+      const buffer = await res.arrayBuffer();
+      urlBufferCache.set(url, buffer);
+      return buffer;
+    } catch {
+      return null;
+    } finally {
+      inFlightUrlFetches.delete(url);
+    }
+  })();
+
+  inFlightUrlFetches.set(url, p);
+  return p;
+}
+
+function getFontCacheKey(font: FontConfig): string {
+  return `${font.family}_${font.weight || "normal"}_${font.url}`;
+}
+
+async function getCachedFontForConfig(font: FontConfig): Promise<ArrayBuffer | null> {
+  if (urlBufferCache.has(font.url)) {
+    return urlBufferCache.get(font.url)!;
+  }
+  const buffer = await getCachedFont(getFontCacheKey(font));
+  if (buffer) {
+    urlBufferCache.set(font.url, buffer);
+  }
+  return buffer;
+}
+
 /**
  * Pre-caches and loads core Arabic & Quranic fonts offline into document.fonts
- * Immediately registers existing IndexedDB cached fonts, then fetches any missing fonts.
+ * Immediately registers existing IndexedDB cached fonts, then fetches any missing fonts once.
  */
 export async function initOfflineFonts(): Promise<void> {
   if (typeof window === "undefined" || !("fonts" in document)) return;
 
-  // 1. Instant pass: immediately register any fonts that are already stored in IndexedDB
-  for (const font of CORE_FONTS) {
-    try {
-      const cacheKey = `${font.family}_${font.weight || "normal"}_${font.url}`;
-      const buffer = await getCachedFont(cacheKey);
-      if (buffer && !document.fonts.check(`14px "${font.family}"`)) {
-        const fontFace = new FontFace(font.family, buffer, {
-          weight: font.weight || "normal",
-          style: font.style || "normal",
-          ...(font.unicodeRange ? { unicodeRange: font.unicodeRange } : {}),
-        });
-        await fontFace.load();
-        document.fonts.add(fontFace);
-      }
-    } catch (_) {}
-  }
-
-  // 2. Background sync: fetch and save any un-cached fonts
-  const syncRemaining = async () => {
+  // 1. Instant pass (once): immediately register any fonts that are already stored in IndexedDB
+  if (!fontsInstantPassDone) {
+    fontsInstantPassDone = true;
     for (const font of CORE_FONTS) {
       try {
-        const cacheKey = `${font.family}_${font.weight || "normal"}_${font.url}`;
-        let buffer = await getCachedFont(cacheKey);
-
-        if (!buffer) {
-          try {
-            const res = await fetch(font.url);
-            if (res.ok) {
-              buffer = await res.arrayBuffer();
-              saveFont(cacheKey, buffer);
-            }
-          } catch {
-            // offline fetch fallback
-          }
-        }
-
+        const buffer = await getCachedFontForConfig(font);
         if (buffer && !document.fonts.check(`14px "${font.family}"`)) {
           const fontFace = new FontFace(font.family, buffer, {
             weight: font.weight || "normal",
@@ -142,55 +174,74 @@ export async function initOfflineFonts(): Promise<void> {
           await fontFace.load();
           document.fonts.add(fontFace);
         }
-      } catch (e) {
-        // quiet fallback
-      }
+      } catch (_) {}
     }
+  }
+
+  // 2. Background sync (deduplicated single run): fetch and save any un-cached fonts
+  if (fontSyncPromise) return;
+
+  const scheduleSync = () => {
+    ensureAllFontsOffline().catch(() => {});
   };
 
   if ("requestIdleCallback" in window) {
-    (window as any).requestIdleCallback(() => syncRemaining(), { timeout: 1500 });
+    (window as any).requestIdleCallback(scheduleSync, { timeout: 2000 });
   } else {
-    setTimeout(syncRemaining, 1000);
+    setTimeout(scheduleSync, 1200);
   }
 }
 
 /**
  * Explicitly forces pre-caching of all core fonts for guaranteed offline usage
+ * Deduplicates shared URLs and backs off cleanly on HTTP 429 rate limits.
  */
 export async function ensureAllFontsOffline(onProgress?: (loaded: number, total: number) => void): Promise<boolean> {
   if (typeof window === "undefined") return true;
-  let loaded = 0;
-  const total = CORE_FONTS.length;
+  if (fontSyncPromise) return fontSyncPromise;
 
-  for (const font of CORE_FONTS) {
-    try {
-      const cacheKey = `${font.family}_${font.weight || "normal"}_${font.url}`;
-      let buffer = await getCachedFont(cacheKey);
-      if (!buffer) {
-        const res = await fetch(font.url);
-        if (res.ok) {
-          buffer = await res.arrayBuffer();
-          await saveFont(cacheKey, buffer);
+  fontSyncPromise = (async () => {
+    let loaded = 0;
+    const total = CORE_FONTS.length;
+
+    for (const font of CORE_FONTS) {
+      try {
+        const cacheKey = getFontCacheKey(font);
+        let buffer = await getCachedFontForConfig(font);
+        if (!buffer) {
+          if (isFontRateLimited()) {
+            break;
+          }
+          buffer = await fetchFontBufferByUrl(font.url);
+          if (buffer) {
+            await saveFont(cacheKey, buffer);
+          }
         }
-      }
-      if (buffer && typeof document !== "undefined" && "fonts" in document) {
-        if (!document.fonts.check(`14px "${font.family}"`)) {
-          const fontFace = new FontFace(font.family, buffer, {
-            weight: font.weight || "normal",
-            style: font.style || "normal",
-            ...(font.unicodeRange ? { unicodeRange: font.unicodeRange } : {}),
-          });
-          await fontFace.load();
-          document.fonts.add(fontFace);
+        if (buffer && typeof document !== "undefined" && "fonts" in document) {
+          if (!document.fonts.check(`14px "${font.family}"`)) {
+            const fontFace = new FontFace(font.family, buffer, {
+              weight: font.weight || "normal",
+              style: font.style || "normal",
+              ...(font.unicodeRange ? { unicodeRange: font.unicodeRange } : {}),
+            });
+            await fontFace.load();
+            document.fonts.add(fontFace);
+          }
         }
+        loaded++;
+        if (onProgress) onProgress(loaded, total);
+      } catch (_) {
+        // Continue with remaining fonts
       }
-      loaded++;
-      if (onProgress) onProgress(loaded, total);
-    } catch (_) {
-      // Continue with remaining fonts
     }
-  }
 
-  return true;
+    return true;
+  })().finally(() => {
+    // Allow retry later if we were rate-limited; otherwise keep resolved state for this session
+    if (isFontRateLimited()) {
+      fontSyncPromise = null;
+    }
+  });
+
+  return fontSyncPromise;
 }

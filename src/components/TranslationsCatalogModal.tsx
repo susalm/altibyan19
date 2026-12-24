@@ -47,7 +47,7 @@ export default function TranslationsCatalogModal({
   onClose,
   activeMode,
   onSelectTranslation,
-  theme = "emerald-velvet",
+  theme = "gold-velvet",
   isDark = false
 }: TranslationsCatalogModalProps) {
   const [searchQuery, setSearchQuery] = useState("");

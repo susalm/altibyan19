@@ -1,9 +1,8 @@
-import React, { useState } from "react";
+import React from "react";
 import { QuranSettings } from "../types";
 import { 
   Moon, 
   Sun, 
-  Check, 
   Palette,
   Languages
 } from "lucide-react";
@@ -27,9 +26,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   theme,
   onChangeTheme,
   inDrawer = false,
-  onClose,
 }) => {
-  const [saveToast, setSaveToast] = useState<boolean>(false);
 
   // App Language
   const currentLang = settings.language || "ar";
@@ -123,20 +120,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   const styleTokens = getThemeStyles();
 
-  // Save Settings Handlers
-  const handleSave = () => {
-    setSaveToast(true);
-    setTimeout(() => {
-      setSaveToast(false);
-      if (onClose) onClose();
-    }, 900);
-  };
-
   return (
     <div
       dir="rtl"
       id="settings-screen-root"
-      className={`w-full h-full min-h-screen flex flex-col justify-between select-none transition-colors duration-300 ${styleTokens.pageBg} p-3 sm:p-5 md:p-6 pb-20`}
+      className={`w-full ${inDrawer ? "min-h-full pb-4" : "h-full min-h-screen pb-20"} flex flex-col justify-between select-none transition-colors duration-200 ${styleTokens.pageBg} p-3 sm:p-5 md:p-6`}
     >
       <div className="w-full max-w-3xl lg:max-w-4xl mx-auto flex flex-col gap-3.5 sm:gap-4 flex-1">
 
@@ -270,24 +258,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </div>
 
-      </div>
-
-      {/* 7. الزر السفلي العريض: حفظ وتطبيق الخيارات */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto pt-4 sticky bottom-0 z-20">
-        <button
-          type="button"
-          onClick={handleSave}
-          className={`w-full py-4 rounded-2xl font-bold text-sm sm:text-base shadow-lg transition-all cursor-pointer active:scale-98 flex items-center justify-center gap-2 ${styleTokens.saveBtn}`}
-        >
-          {saveToast ? (
-            <>
-              <Check size={22} className="stroke-[3] animate-bounce" />
-              <span>تم حفظ وتطبيق الخيارات بنجاح</span>
-            </>
-          ) : (
-            <span>حفظ وتطبيق الخيارات</span>
-          )}
-        </button>
       </div>
 
     </div>

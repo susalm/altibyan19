@@ -1237,10 +1237,16 @@ app.get("/api/quran-svg/:page", async (req: express.Request, res: express.Respon
     let response: any = null;
     let lastErrorMsg = "";
     let matchedUrl = "";
+    let sawRateLimit = false;
 
     for (const url of urlsToTry) {
       try {
         response = await fetch(url);
+        if (response.status === 429) {
+          sawRateLimit = true;
+          lastErrorMsg = `Status 429 from ${url}`;
+          continue;
+        }
         if (response.ok) {
           matchedUrl = url;
           break;
@@ -1254,6 +1260,9 @@ app.get("/api/quran-svg/:page", async (req: express.Request, res: express.Respon
 
     if (!response || !response.ok) {
       console.error(`Failed to fetch SVG page ${pageNum}. Last error: ${lastErrorMsg}`);
+      if (sawRateLimit) {
+        return res.status(429).json({ error: "Rate exceeded" });
+      }
       return res.status(502).json({ error: "Failed to fetch modern SVG Quran page" });
     }
 

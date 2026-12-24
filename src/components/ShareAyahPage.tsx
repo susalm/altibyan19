@@ -426,7 +426,7 @@ function saveUnifiedDefaultCard(card: SavedDefaultCard): void {
 
 export const ShareAyahPage: React.FC<ShareAyahPageProps> = ({
   initialData,
-  theme = "emerald-velvet",
+  theme = "gold-velvet",
   isDark = false,
   onClose,
 }) => {

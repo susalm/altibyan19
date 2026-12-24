@@ -891,7 +891,7 @@ export function getInitialShareStyle(theme?: string, isDark?: boolean): SavedSha
 export const ShareAyahModal: React.FC<ShareAyahModalProps> = ({
   shareData,
   onClose,
-  theme = "light",
+  theme = "gold-velvet",
   isDark = false,
 }) => {
   // Dynamic Theme Styling Configuration

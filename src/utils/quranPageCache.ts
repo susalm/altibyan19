@@ -157,8 +157,12 @@ export function startAutoQuranDownload(
       let downloaded = await getCachedPagesCount();
       onProgress?.(downloaded, TOTAL_PAGES, downloaded >= TOTAL_PAGES);
 
+      let completedAll = true;
       for (let p = 1; p <= TOTAL_PAGES; p++) {
-        if (shouldStopDownload) break;
+        if (shouldStopDownload) {
+          completedAll = false;
+          break;
+        }
 
         const cached = await getCachedPageSvg(p);
         if (!cached) {
@@ -169,15 +173,21 @@ export function startAutoQuranDownload(
               downloaded++;
               onProgress?.(downloaded, TOTAL_PAGES, false);
             }
-          } catch (e) {
+          } catch (e: any) {
+            const msg = String(e?.message || "").toLowerCase();
+            if (e?.status === 429 || msg.includes("429") || msg.includes("rate exceeded")) {
+              console.warn(`Rate limit reached while caching page ${p}; pausing auto-download.`);
+              completedAll = false;
+              break;
+            }
             console.warn(`Failed caching page ${p}:`, e);
           }
-          // Friendly gentle delay to avoid locking main thread
-          await new Promise((r) => setTimeout(r, 60));
+          // Polite delay to avoid triggering platform/CDN rate limits
+          await new Promise((r) => setTimeout(r, 500));
         }
       }
 
-      onProgress?.(downloaded, TOTAL_PAGES, true);
+      onProgress?.(downloaded, TOTAL_PAGES, completedAll || downloaded >= TOTAL_PAGES);
     } finally {
       isDownloadingActive = false;
     }
