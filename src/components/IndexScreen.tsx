@@ -306,6 +306,9 @@ interface IndexScreenProps {
   initialTab?: "surahs" | "quarters" | "go";
   onTabChange?: (tab: "surahs" | "quarters" | "go") => void;
   hideInternalHeader?: boolean;
+  currentSurahNumber?: number;
+  currentAyahNumber?: number;
+  currentPageNumber?: number;
 }
 
 type TabType = "surahs" | "quarters" | "go";
@@ -318,13 +321,94 @@ export default function IndexScreen({
   language = "ar",
   initialTab = "surahs",
   onTabChange,
-  hideInternalHeader = false
+  hideInternalHeader = false,
+  currentSurahNumber,
+  currentAyahNumber,
+  currentPageNumber
 }: IndexScreenProps) {
   const isDark = _isDark;
   const theme = _theme;
   const t = translations[language];
   const isRtl = language === "ar";
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+
+  // Resolve the currently open Mushaf / Ayah-by-Ayah position (props first, then localStorage fallback)
+  const resolvedPageNum = (() => {
+    if (currentPageNumber && currentPageNumber >= 1 && currentPageNumber <= 604) {
+      return currentPageNumber;
+    }
+    try {
+      const saved = parseInt(localStorage.getItem("quran_last_opened_page") || "", 10);
+      if (saved >= 1 && saved <= 604) return saved;
+    } catch {}
+    if (currentSurahNumber) return getSurahStartPage(currentSurahNumber) || 1;
+    try {
+      const savedSurah = parseInt(localStorage.getItem("quran_last_opened_surah") || "", 10);
+      if (savedSurah >= 1 && savedSurah <= 114) return getSurahStartPage(savedSurah) || 1;
+    } catch {}
+    return 1;
+  })();
+
+  const resolvedSurahNum = (() => {
+    if (currentSurahNumber && currentSurahNumber >= 1 && currentSurahNumber <= 114) {
+      return currentSurahNumber;
+    }
+    try {
+      const savedSurah = parseInt(localStorage.getItem("quran_last_opened_surah") || "", 10);
+      if (savedSurah >= 1 && savedSurah <= 114) return savedSurah;
+    } catch {}
+    const pageMeta = quranSvgPageMetadata.find((p) => p.page === resolvedPageNum);
+    if (pageMeta?.surahNumber) return pageMeta.surahNumber;
+    for (let i = surahStartPages.length - 1; i >= 0; i--) {
+      if (surahStartPages[i] <= resolvedPageNum) return i + 1;
+    }
+    return 1;
+  })();
+
+  const resolvedAyahNum = (() => {
+    if (currentAyahNumber && currentAyahNumber >= 1) return currentAyahNumber;
+    try {
+      const savedAyah = parseInt(localStorage.getItem("quran_last_opened_ayah") || "", 10);
+      if (savedAyah >= 1) return savedAyah;
+    } catch {}
+    return 1;
+  })();
+
+  const resolvedQuarter = (() => {
+    // Match exact (surah, ayah) position first when available
+    if (currentSurahNumber && currentAyahNumber) {
+      let best = quartersList[0];
+      for (const q of quartersList) {
+        if (
+          q.surahNumber < resolvedSurahNum ||
+          (q.surahNumber === resolvedSurahNum && q.ayahNumber <= resolvedAyahNum)
+        ) {
+          best = q;
+        } else {
+          break;
+        }
+      }
+      if (best) return best;
+    }
+    // Otherwise match by open page number
+    let bestByPage = quartersList[0];
+    for (const q of quartersList) {
+      if (q.page <= resolvedPageNum) {
+        bestByPage = q;
+      } else {
+        break;
+      }
+    }
+    return bestByPage || quartersList[0];
+  })();
+
+  const resolvedQuarterNum = resolvedQuarter?.quarterNumber || 1;
+  const resolvedJuzNum = resolvedQuarter?.juz || (() => {
+    for (let j = juzStartPages.length - 1; j >= 0; j--) {
+      if (juzStartPages[j] <= resolvedPageNum) return j + 1;
+    }
+    return 1;
+  })();
 
   useEffect(() => {
     if (initialTab && initialTab !== activeTab) {
@@ -350,11 +434,11 @@ export default function IndexScreen({
   const [selectedJuzForPopup, setSelectedJuzForPopup] = useState<any | null>(null);
   const [expandedQuarter, setExpandedQuarter] = useState<number | null>(null);
 
-  // Synchronized page-navigation pickers
-  const [selectedAyah, setSelectedAyah] = useState<number>(1);
-  const [selectedSurah, setSelectedSurah] = useState<number>(1);
-  const [selectedJuz, setSelectedJuz] = useState<number>(1);
-  const [selectedPage, setSelectedPage] = useState<number>(1);
+  // Synchronized page-navigation pickers initialized to the currently open position
+  const [selectedAyah, setSelectedAyah] = useState<number>(resolvedAyahNum);
+  const [selectedSurah, setSelectedSurah] = useState<number>(resolvedSurahNum);
+  const [selectedJuz, setSelectedJuz] = useState<number>(resolvedJuzNum);
+  const [selectedPage, setSelectedPage] = useState<number>(resolvedPageNum);
   const [isNavigating, setIsNavigating] = useState<boolean>(false);
 
   const rollScrollRef = useRef<HTMLDivElement>(null);
@@ -440,6 +524,68 @@ export default function IndexScreen({
       return () => clearTimeout(delay);
     }
   }, [selectedJuz, activeTab]);
+
+  // Auto-scroll the Surahs / Quarters list to the currently open surah or quarter when opening or switching tabs
+  const lastAutoScrolledTabRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (activeTab !== "surahs" && activeTab !== "quarters") {
+      lastAutoScrolledTabRef.current = null;
+      return;
+    }
+    if (searchQuery.trim() !== "") return;
+    if (activeTab === "surahs" && revelationFilter !== "all") return;
+
+    const scrollKey = `${activeTab}:${activeTab === "surahs" ? resolvedSurahNum : resolvedQuarterNum}`;
+    if (lastAutoScrolledTabRef.current === scrollKey) return;
+
+    const targetId =
+      activeTab === "surahs"
+        ? `surah-card-${resolvedSurahNum}`
+        : `quarter-row-${resolvedQuarterNum}`;
+
+    const scrollToTarget = () => {
+      const el = document.getElementById(targetId);
+      if (!el) return false;
+
+      // Scroll the nearest scrollable ancestor directly for crisp, instant positioning
+      const scrollParent =
+        containerRef.current && containerRef.current.scrollHeight > containerRef.current.clientHeight
+          ? containerRef.current
+          : null;
+
+      if (scrollParent) {
+        const parentRect = scrollParent.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        const targetTop = scrollParent.scrollTop + (elRect.top - parentRect.top) - (parentRect.height - elRect.height) / 2;
+        scrollParent.scrollTo({ top: Math.max(0, targetTop), behavior: "instant" });
+      } else {
+        el.scrollIntoView({ behavior: "instant", block: "center" });
+      }
+      return true;
+    };
+
+    const rafId = requestAnimationFrame(() => {
+      if (scrollToTarget()) {
+        lastAutoScrolledTabRef.current = scrollKey;
+      }
+    });
+    const t1 = setTimeout(() => {
+      if (scrollToTarget()) {
+        lastAutoScrolledTabRef.current = scrollKey;
+      }
+    }, 90);
+    const t2 = setTimeout(() => {
+      if (scrollToTarget()) {
+        lastAutoScrolledTabRef.current = scrollKey;
+      }
+    }, 240);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [activeTab, resolvedSurahNum, resolvedQuarterNum, searchQuery, revelationFilter]);
 
 
 
@@ -765,6 +911,7 @@ export default function IndexScreen({
           filteredSurahs.length > 0 ? (
             filteredSurahs.map((surah) => {
               const startPage = getSurahStartPage(surah.number);
+              const isCurrentSurah = surah.number === resolvedSurahNum;
               return (
                 <div
                   id={`surah-card-${surah.number}`}
@@ -772,17 +919,27 @@ export default function IndexScreen({
                   onClick={() => onSelectSurah(surah.number, 1, startPage)}
                   className={`flex flex-wrap sm:flex-nowrap items-center justify-between p-3 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.98] gap-x-3 gap-y-2 overflow-hidden min-w-0 w-full ${
                   theme === "emerald-velvet"
-                    ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] hover:border-[#059669] text-[#0f172a] hover:bg-[#fbfefd] shadow-xs"
+                    ? isCurrentSurah
+                      ? "bg-[#ecfbf5] border-[#059669] border-t-[3px] border-t-[#059669] ring-2 ring-[#059669]/25 text-[#0f172a] shadow-sm"
+                      : "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] hover:border-[#059669] text-[#0f172a] hover:bg-[#fbfefd] shadow-xs"
                     : theme === "navy-velvet"
-                      ? "bg-[#F8FAFC] border-[#3F63C6]/25 hover:border-[#3F63C6] text-slate-850 hover:bg-[#EFF6FF]"
+                      ? isCurrentSurah
+                        ? "bg-[#EFF6FF] border-[#3F63C6] ring-2 ring-[#3F63C6]/25 text-slate-850 shadow-sm"
+                        : "bg-[#F8FAFC] border-[#3F63C6]/25 hover:border-[#3F63C6] text-slate-850 hover:bg-[#EFF6FF]"
                       : theme === "gold-velvet"
-                        ? "bg-[#FFFDF5] border-[#c5a85c]/35 hover:border-[#c5a85c] text-[#011c14] hover:bg-[#FAF5E6]"
+                        ? isCurrentSurah
+                          ? "bg-[#FAF3DC] border-[#c5a85c] ring-2 ring-[#c5a85c]/30 text-[#011c14] shadow-sm"
+                          : "bg-[#FFFDF5] border-[#c5a85c]/35 hover:border-[#c5a85c] text-[#011c14] hover:bg-[#FAF5E6]"
                         : isDark
-                          ? "bg-slate-900 border-slate-800 hover:border-emerald-500/50 hover:bg-slate-850 text-slate-100 shadow-md shadow-black/20"
-                          : "bg-white border-slate-200/80 hover:border-emerald-600 hover:bg-slate-50/70 hover:shadow-md text-slate-800"
+                          ? isCurrentSurah
+                            ? "bg-slate-800 border-emerald-500 ring-2 ring-emerald-500/25 text-slate-100 shadow-md shadow-black/20"
+                            : "bg-slate-900 border-slate-800 hover:border-emerald-500/50 hover:bg-slate-850 text-slate-100 shadow-md shadow-black/20"
+                          : isCurrentSurah
+                            ? "bg-emerald-50 border-emerald-600 ring-2 ring-emerald-600/20 text-slate-900 shadow-sm"
+                            : "bg-white border-slate-200/80 hover:border-emerald-600 hover:bg-slate-50/70 hover:shadow-md text-slate-800"
                 }`}
                   style={{
-                    backgroundColor: theme === "emerald-velvet" ? undefined : theme === "gold-velvet" ? undefined : theme === "navy-velvet" ? undefined : isDark ? undefined : "#ffffff"
+                    backgroundColor: isCurrentSurah ? undefined : theme === "emerald-velvet" ? undefined : theme === "gold-velvet" ? undefined : theme === "navy-velvet" ? undefined : isDark ? undefined : "#ffffff"
                   }}
               >
                 {/* Right Side: Number & Name */}
@@ -914,94 +1071,168 @@ export default function IndexScreen({
                       </span>
                     </div>
 
-                    {/* List of Quarters in this Juz */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4">
-                      {juzQuarters.map((quarter) => {
-                        return (
-                          <div
-                            id={`quarter-row-${quarter.quarterNumber}`}
-                            key={quarter.quarterNumber}
-                            className="flex flex-col w-full"
-                          >
-                            <div
-                              onClick={() => onSelectSurah(quarter.surahNumber, quarter.ayahNumber, quarter.page)}
-                              className={`flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 lg:p-5 rounded-2xl border-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
-                                theme === "navy-velvet"
-                                  ? "bg-[#F8FAFC] border-[#3F63C6]/25 hover:border-[#3F63C6] text-slate-850 hover:bg-[#EFF6FF]"
-                                  : theme === "gold-velvet"
-                                    ? "bg-[#FFFDF5] border-[#c5a85c]/35 hover:border-[#c5a85c] text-[#011c14] hover:bg-[#FAF5E6]"
-                                    : theme === "emerald-velvet"
-                                      ? "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] hover:border-[#059669] text-[#0f172a] hover:bg-[#fbfefd] shadow-xs"
-                                      : isDark
-                                        ? "bg-slate-900 border-slate-800 hover:border-emerald-500/50 text-slate-100"
-                                        : "bg-white border-slate-200/80 hover:border-emerald-600 hover:bg-slate-50/70 hover:shadow-md text-slate-850"
-                              }`}
-                            >
-                              {/* Right Side: Pie Chart fraction/badge indicator */}
-                              <div className="flex-shrink-0">
-                                {renderQuarterIcon(quarter.quarterNumber, isDark, theme)}
-                              </div>
+                    {/* Quarters grouped by Hizb in this Juz */}
+                    {(() => {
+                      const hizbGroups: Record<number, typeof quartersList> = {};
+                      juzQuarters.forEach((q) => {
+                        if (!hizbGroups[q.hizb]) {
+                          hizbGroups[q.hizb] = [];
+                        }
+                        hizbGroups[q.hizb].push(q);
+                      });
+                      const hizbNumbers = Object.keys(hizbGroups).map(Number).sort((a, b) => a - b);
 
-                              {/* Left Side: Text & Subtitle (aligned right in RTL) */}
-                              <div className="flex-1 text-right min-w-0 overflow-hidden">
-                                {/* Quarter Start Text */}
-                                <p 
-                                  className={`text-xl sm:text-2xl leading-loose font-uthmanic font-bold ${
-                                    theme === "emerald-velvet"
-                                      ? "text-[#0f172a]"
+                      return (
+                        <div className="space-y-4">
+                          {hizbNumbers.map((hizbNum) => {
+                            const hizbQuarters = hizbGroups[hizbNum];
+                            return (
+                              <div key={hizbNum} className="space-y-3">
+                                {/* Hizb Divider */}
+                                <div className="flex items-center gap-3 pt-2 pb-1 px-1" aria-label={`الحزب ${toArabicNumerals(hizbNum)}`}>
+                                  <div className={`h-px flex-1 bg-gradient-to-r ${
+                                    theme === "navy-velvet"
+                                      ? "from-[#3F63C6]/45 to-transparent"
                                       : theme === "gold-velvet"
-                                        ? "text-[#011c14]"
-                                        : isDark ? "text-slate-100" : "text-slate-900"
-                                  }`}
-                                  style={{ fontFamily: "'UthmanicHafs', 'Amiri', serif" }}
-                                >
-                                  <Qcf4VerseText
-                                    surah={quarter.surahNumber}
-                                    ayah={quarter.ayahNumber}
-                                    page={quarter.page}
-                                    fallbackText={getBeginningOfVerse(quarter.text)}
-                                    fontSize="1.35rem"
-                                    maxWords={5}
-                                    theme={theme}
-                                    isDark={isDark}
-                                  />
-                                </p>
-                                
-                                {/* Location Metadata */}
-                                <div className="flex items-center gap-2.5 flex-wrap mt-1.5">
-                                  <span className={`text-lg sm:text-xl md:text-2xl font-normal leading-none select-none ${
-                                    theme === "navy-velvet"
-                                      ? "text-[#3F63C6]"
-                                      : theme === "emerald-velvet"
-                                        ? "text-[#065f46]"
-                                        : theme === "gold-velvet"
-                                          ? "text-[#c5a85c]"
+                                        ? "from-[#c5a85c]/50 to-transparent"
+                                        : theme === "emerald-velvet"
+                                          ? "from-[#059669]/40 to-transparent"
                                           : isDark
-                                            ? "text-emerald-400"
-                                            : "text-emerald-700"
-                                  }`} style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}>
-                                    {getSurahHeaderGlyph(quarter.surahNumber, surahsList.find(s => s.number === quarter.surahNumber)?.name)}
-                                  </span>
-                                  <span className={`font-amiri text-xs sm:text-sm font-semibold ${
+                                            ? "from-emerald-500/40 to-transparent"
+                                            : "from-emerald-600/35 to-transparent"
+                                  }`} />
+                                  <div className={`inline-flex items-center gap-2 px-4 py-1 rounded-full border font-amiri text-sm sm:text-base font-bold shrink-0 shadow-xs ${
                                     theme === "navy-velvet"
-                                      ? "text-[#3F63C6]"
-                                      : theme === "emerald-velvet"
-                                        ? "text-[#059669]"
-                                        : theme === "gold-velvet"
-                                          ? "text-[#c5a85c]/80"
+                                      ? "bg-[#EFF6FF] text-[#3F63C6] border-[#3F63C6]/30"
+                                      : theme === "gold-velvet"
+                                        ? "bg-[#FAF5E6] text-[#8c6b23] border-[#c5a85c]/40"
+                                        : theme === "emerald-velvet"
+                                          ? "bg-[#ecfbf5] text-[#065f46] border-[#a7f3d0]"
                                           : isDark
-                                            ? "text-emerald-300/80"
-                                            : "text-emerald-700"
+                                            ? "bg-slate-900 text-emerald-400 border-emerald-500/30"
+                                            : "bg-emerald-50 text-emerald-800 border-emerald-200"
                                   }`}>
-                                    الآية {toArabicNumerals(quarter.ayahNumber)} • الصفحة {toArabicNumerals(quarter.page)}
-                                  </span>
+                                    <span className="text-base leading-none opacity-85" aria-hidden="true">۞</span>
+                                    <span>الحزب {toArabicNumerals(hizbNum)}</span>
+                                  </div>
+                                  <div className={`h-px flex-1 bg-gradient-to-l ${
+                                    theme === "navy-velvet"
+                                      ? "from-[#3F63C6]/45 to-transparent"
+                                      : theme === "gold-velvet"
+                                        ? "from-[#c5a85c]/50 to-transparent"
+                                        : theme === "emerald-velvet"
+                                          ? "from-[#059669]/40 to-transparent"
+                                          : isDark
+                                            ? "from-emerald-500/40 to-transparent"
+                                            : "from-emerald-600/35 to-transparent"
+                                  }`} />
+                                </div>
+
+                                {/* List of Quarters in this Hizb */}
+                                <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4">
+                                  {hizbQuarters.map((quarter) => {
+                                    const isCurrentQuarter = quarter.quarterNumber === resolvedQuarterNum;
+                                    return (
+                                      <div
+                                        id={`quarter-row-${quarter.quarterNumber}`}
+                                        key={quarter.quarterNumber}
+                                        className="flex flex-col w-full"
+                                      >
+                                        <div
+                                          onClick={() => onSelectSurah(quarter.surahNumber, quarter.ayahNumber, quarter.page)}
+                                          className={`flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 lg:p-5 rounded-2xl border-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
+                                            theme === "navy-velvet"
+                                              ? isCurrentQuarter
+                                                ? "bg-[#EFF6FF] border-[#3F63C6] ring-2 ring-[#3F63C6]/25 text-slate-850 shadow-sm"
+                                                : "bg-[#F8FAFC] border-[#3F63C6]/25 hover:border-[#3F63C6] text-slate-850 hover:bg-[#EFF6FF]"
+                                              : theme === "gold-velvet"
+                                                ? isCurrentQuarter
+                                                  ? "bg-[#FAF3DC] border-[#c5a85c] ring-2 ring-[#c5a85c]/30 text-[#011c14] shadow-sm"
+                                                  : "bg-[#FFFDF5] border-[#c5a85c]/35 hover:border-[#c5a85c] text-[#011c14] hover:bg-[#FAF5E6]"
+                                                : theme === "emerald-velvet"
+                                                  ? isCurrentQuarter
+                                                    ? "bg-[#ecfbf5] border-[#059669] border-t-[3px] border-t-[#059669] ring-2 ring-[#059669]/25 text-[#0f172a] shadow-sm"
+                                                    : "bg-white border-[#a7f3d0] border-t-[3px] border-t-[#059669] hover:border-[#059669] text-[#0f172a] hover:bg-[#fbfefd] shadow-xs"
+                                                  : isDark
+                                                    ? isCurrentQuarter
+                                                      ? "bg-slate-800 border-emerald-500 ring-2 ring-emerald-500/25 text-slate-100 shadow-sm"
+                                                      : "bg-slate-900 border-slate-800 hover:border-emerald-500/50 text-slate-100"
+                                                    : isCurrentQuarter
+                                                      ? "bg-emerald-50 border-emerald-600 ring-2 ring-emerald-600/20 text-slate-900 shadow-sm"
+                                                      : "bg-white border-slate-200/80 hover:border-emerald-600 hover:bg-slate-50/70 hover:shadow-md text-slate-850"
+                                          }`}
+                                        >
+                                          {/* Right Side: Pie Chart fraction/badge indicator */}
+                                          <div className="flex-shrink-0">
+                                            {renderQuarterIcon(quarter.quarterNumber, isDark, theme)}
+                                          </div>
+
+                                          {/* Left Side: Text & Subtitle (aligned right in RTL) */}
+                                          <div className="flex-1 text-right min-w-0 overflow-hidden">
+                                            {/* Quarter Start Text */}
+                                            <p 
+                                              className={`text-xl sm:text-2xl leading-loose font-uthmanic font-bold ${
+                                                theme === "emerald-velvet"
+                                                  ? "text-[#0f172a]"
+                                                  : theme === "gold-velvet"
+                                                    ? "text-[#011c14]"
+                                                    : isDark ? "text-slate-100" : "text-slate-900"
+                                              }`}
+                                              style={{ fontFamily: "'UthmanicHafs', 'Amiri', serif" }}
+                                            >
+                                              <Qcf4VerseText
+                                                surah={quarter.surahNumber}
+                                                ayah={quarter.ayahNumber}
+                                                page={quarter.page}
+                                                fallbackText={getBeginningOfVerse(quarter.text)}
+                                                fontSize="1.35rem"
+                                                maxWords={5}
+                                                theme={theme}
+                                                isDark={isDark}
+                                              />
+                                            </p>
+                                            
+                                            {/* Location Metadata */}
+                                            <div className="flex items-center gap-2.5 flex-wrap mt-1.5">
+                                              <span className={`text-lg sm:text-xl md:text-2xl font-normal leading-none select-none ${
+                                                theme === "navy-velvet"
+                                                  ? "text-[#3F63C6]"
+                                                  : theme === "emerald-velvet"
+                                                    ? "text-[#065f46]"
+                                                    : theme === "gold-velvet"
+                                                      ? "text-[#c5a85c]"
+                                                      : isDark
+                                                        ? "text-emerald-400"
+                                                        : "text-emerald-700"
+                                              }`} style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}>
+                                                {getSurahHeaderGlyph(quarter.surahNumber, surahsList.find(s => s.number === quarter.surahNumber)?.name)}
+                                              </span>
+                                              <span className={`font-amiri text-xs sm:text-sm font-semibold ${
+                                                theme === "navy-velvet"
+                                                  ? "text-[#3F63C6]"
+                                                  : theme === "emerald-velvet"
+                                                    ? "text-[#059669]"
+                                                    : theme === "gold-velvet"
+                                                      ? "text-[#c5a85c]/80"
+                                                      : isDark
+                                                        ? "text-emerald-300/80"
+                                                        : "text-emerald-700"
+                                              }`}>
+                                                الآية {toArabicNumerals(quarter.ayahNumber)} • الصفحة {toArabicNumerals(quarter.page)}
+                                              </span>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
                                 </div>
                               </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}
@@ -1073,7 +1304,6 @@ export default function IndexScreen({
                         ? "bg-slate-900 border-slate-800 shadow-sm text-slate-100" 
                         : "bg-white border-slate-200/80 shadow-sm text-slate-850"
               }`}>
-                <span className={`text-xs sm:text-sm font-bold ${theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#8c6b23]" : "text-slate-400"}`}>اختر أو اكتب رقم الصفحة (١ - ٦٠٤)</span>
                 
                 {/* Numeric Controls Block */}
                 <div className="flex items-center gap-4 justify-center w-full">
@@ -1144,7 +1374,6 @@ export default function IndexScreen({
                         })}
                       </div>
                     </div>
-                    <span className="absolute bottom-1 right-2 text-[10px] sm:text-xs font-bold text-slate-400 select-none z-20">صفحة</span>
                   </div>
 
                   {/* Minus Button (previous page) */}

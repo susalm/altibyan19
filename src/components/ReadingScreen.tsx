@@ -7491,6 +7491,9 @@ export default function ReadingScreen({
                       initialTab={indexSubTab}
                       onTabChange={(tab) => setIndexSubTab(tab)}
                       hideInternalHeader={true}
+                      currentSurahNumber={(activeAyah as any)?.surah?.number || displayedSurahMeta?.number || surahNumber}
+                      currentAyahNumber={activeAyah?.numberInSurah || pageAyahs[0]?.numberInSurah || initialAyahNumber || 1}
+                      currentPageNumber={activeAyah?.page || currentPage}
                     />
                   </div>
                 )}

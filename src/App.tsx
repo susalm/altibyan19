@@ -1153,6 +1153,9 @@ export default function App() {
                       theme={theme}
                       language={settings.language || "ar"}
                       initialTab={indexTab}
+                      currentSurahNumber={lastOpenedSurah || 1}
+                      currentAyahNumber={lastOpenedAyah || 1}
+                      currentPageNumber={initialPageNumber}
                     />
                   </motion.div>
                 )}
