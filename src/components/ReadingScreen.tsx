@@ -11,6 +11,7 @@ import ReactMarkdown from "react-markdown";
 import SettingsScreen from "./SettingsScreen";
 import QuranWordSearchModal from "./QuranWordSearchModal";
 import IndexScreen from "./IndexScreen";
+import { QuickJuzStrip } from "./QuickJuzStrip";
 import { Qcf4PageRenderer } from "./Qcf4PageRenderer";
 import { Qcf4VerseText } from "./Qcf4VerseText";
 import { CustomDropdown } from "./CustomDropdown";
@@ -2430,6 +2431,8 @@ export default function ReadingScreen({
   // Unified Services Drawer state ("index" | "files" | "search" | "settings" | null)
   const [serviceDrawerTab, setServiceDrawerTab] = useState<"index" | "files" | "search" | "settings" | null>(null);
   const [indexSubTab, setIndexSubTab] = useState<"surahs" | "quarters" | "go">("surahs");
+  const [pinnedSelectedJuz, setPinnedSelectedJuz] = useState<number>(1);
+  const [juzJumpRequest, setJuzJumpRequest] = useState<{ juz: number; nonce: number } | null>(null);
 
   const handleOpenIndexDrawer = (tab: "surahs" | "quarters" | "go" = "surahs") => {
     setShowMyFilesDrawer(false);
@@ -7395,6 +7398,35 @@ export default function ReadingScreen({
                 )}
               </div>
 
+              {/* Permanently pinned single-row Juz quick-jump bar directly under the drawer header on the Quarters tab */}
+              {serviceDrawerTab === "index" && indexSubTab === "quarters" && (
+                <div
+                  id="pinned-quick-juz-bar"
+                  className={`px-3 sm:px-5 lg:px-6 py-2 border-b shrink-0 ${
+                    theme === "emerald-velvet"
+                      ? "border-[#b7edd6] bg-[#F1FAF5]"
+                      : theme === "navy-velvet"
+                        ? "border-[#3F63C6]/20 bg-white"
+                        : theme === "gold-velvet"
+                          ? "border-[#c5a85c]/25 bg-[#FFFDF5]"
+                          : isDark
+                            ? "border-slate-800 bg-slate-950"
+                            : "border-slate-200/80 bg-white"
+                  }`}
+                >
+                  <QuickJuzStrip
+                    selectedJuz={pinnedSelectedJuz}
+                    onSelectJuz={(juzNum) => {
+                      setPinnedSelectedJuz(juzNum);
+                      setJuzJumpRequest({ juz: juzNum, nonce: Date.now() });
+                    }}
+                    isDark={isDark}
+                    theme={theme || "light"}
+                    idPrefix="pinned-quick-juz"
+                  />
+                </div>
+              )}
+
               {/* Drawer Content Area according to active tab */}
               <div className={`flex-1 overflow-y-auto custom-scrollbar ${
                 theme === "emerald-velvet"
@@ -7494,6 +7526,9 @@ export default function ReadingScreen({
                       currentSurahNumber={(activeAyah as any)?.surah?.number || displayedSurahMeta?.number || surahNumber}
                       currentAyahNumber={activeAyah?.numberInSurah || pageAyahs[0]?.numberInSurah || initialAyahNumber || 1}
                       currentPageNumber={activeAyah?.page || currentPage}
+                      hideInlineJuzStrip={indexSubTab === "quarters"}
+                      juzJumpRequest={juzJumpRequest}
+                      onActiveJuzChange={setPinnedSelectedJuz}
                     />
                   </div>
                 )}

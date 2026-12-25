@@ -10,6 +10,7 @@ import { translations } from "../data/translations";
 import { fetchAlquranCloud, fetchQuranSvg } from "../utils/quranApi";
 import { ensureQbsmlLoaded, getSurahHeaderGlyph, getJuzHeaderGlyph } from "../utils/qcf4Utils";
 import { Qcf4VerseText } from "./Qcf4VerseText";
+import { QuickJuzStrip } from "./QuickJuzStrip";
 
 const getJuzOrdinalName = (num: number): string => {
   const ordinals = [
@@ -309,6 +310,9 @@ interface IndexScreenProps {
   currentSurahNumber?: number;
   currentAyahNumber?: number;
   currentPageNumber?: number;
+  hideInlineJuzStrip?: boolean;
+  juzJumpRequest?: { juz: number; nonce: number } | null;
+  onActiveJuzChange?: (juz: number) => void;
 }
 
 type TabType = "surahs" | "quarters" | "go";
@@ -324,7 +328,10 @@ export default function IndexScreen({
   hideInternalHeader = false,
   currentSurahNumber,
   currentAyahNumber,
-  currentPageNumber
+  currentPageNumber,
+  hideInlineJuzStrip = false,
+  juzJumpRequest = null,
+  onActiveJuzChange
 }: IndexScreenProps) {
   const isDark = _isDark;
   const theme = _theme;
@@ -444,7 +451,70 @@ export default function IndexScreen({
   const rollScrollRef = useRef<HTMLDivElement>(null);
   const isScrollingRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const pendingQuickJuzScrollRef = useRef<number | null>(null);
+  const lastHandledJuzJumpNonceRef = useRef<number | null>(null);
+  const [selectedQuickJuz, setSelectedQuickJuz] = useState<number>(resolvedJuzNum);
   const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    setSelectedQuickJuz(resolvedJuzNum);
+    onActiveJuzChange?.(resolvedJuzNum);
+  }, [resolvedJuzNum]);
+
+  const handleQuickJuzClick = (juzNum: number) => {
+    setSelectedQuickJuz(juzNum);
+    onActiveJuzChange?.(juzNum);
+    pendingQuickJuzScrollRef.current = juzNum;
+    lastAutoScrolledTabRef.current = `${activeTab}:${activeTab === "surahs" ? resolvedSurahNum : resolvedQuarterNum}`;
+
+    const juzMeta = juzList.find((j) => j.number === juzNum);
+    const targetId =
+      activeTab === "quarters"
+        ? `juz-header-${juzNum}`
+        : `surah-card-${juzMeta?.startSurahNumber || 1}`;
+
+    if (searchQuery.trim() !== "") {
+      setSearchQuery("");
+    }
+    if (activeTab === "surahs" && revelationFilter !== "all") {
+      setRevelationFilter("all");
+    }
+
+    const scrollToElement = () => {
+      const el = document.getElementById(targetId);
+      if (!el) return false;
+      const scrollParent = containerRef.current;
+      if (scrollParent && scrollParent.scrollHeight > scrollParent.clientHeight) {
+        const parentRect = scrollParent.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        const targetTop = scrollParent.scrollTop + (elRect.top - parentRect.top) - 12;
+        scrollParent.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+      } else {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return true;
+    };
+
+    const hadActiveFilter = searchQuery.trim() !== "" || (activeTab === "surahs" && revelationFilter !== "all");
+    if (hadActiveFilter) {
+      setTimeout(() => {
+        scrollToElement();
+        pendingQuickJuzScrollRef.current = null;
+      }, 90);
+    } else {
+      requestAnimationFrame(() => {
+        scrollToElement();
+        pendingQuickJuzScrollRef.current = null;
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!juzJumpRequest) return;
+    if (lastHandledJuzJumpNonceRef.current === juzJumpRequest.nonce) return;
+    lastHandledJuzJumpNonceRef.current = juzJumpRequest.nonce;
+    handleQuickJuzClick(juzJumpRequest.juz);
+  }, [juzJumpRequest]);
 
   const handleContainerScroll = () => {
     if (containerRef.current) {
@@ -532,6 +602,7 @@ export default function IndexScreen({
       lastAutoScrolledTabRef.current = null;
       return;
     }
+    if (pendingQuickJuzScrollRef.current !== null) return;
     if (searchQuery.trim() !== "") return;
     if (activeTab === "surahs" && revelationFilter !== "all") return;
 
@@ -842,6 +913,18 @@ export default function IndexScreen({
               <Search id="search-icon-svg" size={20} className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
+
+          {/* Single-row quick Juz jump strip (Quarters tab only; hidden when pinned inside parent drawer header) */}
+          {!hideInlineJuzStrip && activeTab === "quarters" && (
+            <QuickJuzStrip
+              selectedJuz={selectedQuickJuz}
+              onSelectJuz={handleQuickJuzClick}
+              isDark={isDark}
+              theme={theme}
+              idPrefix="quick-juz"
+              className="mt-3"
+            />
+          )}
         </div>
       )}
 
@@ -1055,7 +1138,9 @@ export default function IndexScreen({
                 return (
                   <div key={juzNum} className="space-y-3">
                     {/* Group Header: Juz Name */}
-                    <div className={`text-center py-4 px-6 rounded-2xl font-amiri shadow-sm my-2 transition-all flex items-center justify-center ${
+                    <div
+                      id={`juz-header-${juzNum}`}
+                      className={`scroll-mt-4 text-center py-4 px-6 rounded-2xl font-amiri shadow-sm my-2 transition-all flex items-center justify-center ${
                       theme === "navy-velvet"
                         ? "bg-[#3F63C6]/15 text-[#3F63C6] border border-[#3F63C6]/30"
                         : theme === "gold-velvet"
