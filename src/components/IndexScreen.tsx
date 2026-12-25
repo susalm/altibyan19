@@ -1327,9 +1327,11 @@ export default function IndexScreen({
 
         {activeTab === "go" && (() => {
           // Dynamic calculation of Surah and Juz for current selectedPage
+          let curSurahNum = 1;
           let curSurahName = "";
           for (let i = surahStartPages.length - 1; i >= 0; i--) {
             if (surahStartPages[i] <= selectedPage) {
+              curSurahNum = surahsList[i]?.number || i + 1;
               curSurahName = surahsList[i]?.name || "";
               break;
             }
@@ -1357,21 +1359,25 @@ export default function IndexScreen({
               }`}>
                 <p className={`text-xs sm:text-sm font-bold mb-2 ${theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-400" : "text-emerald-700"}`}>الموقع الحالي في المصحف الشريف</p>
                 <div className="flex justify-around items-center text-sm sm:text-base font-bold">
-                  <div className="space-y-1">
-                    <span className={`text-xs sm:text-sm block ${theme === "emerald-velvet" ? "text-[#065f46]/70" : "text-slate-400"}`}>الجزء</span>
-                    <span className={`font-amiri text-lg sm:text-xl font-bold ${
-                      theme === "navy-velvet" ? "text-slate-800" : theme === "emerald-velvet" ? "text-[#059669]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-amber-600"
-                    }`}>
-                      الجزء {toArabicNumerals(curJuzNum)}
+                  <div className="space-y-1 flex flex-col items-center">
+                    <span
+                      className={`text-[26px] sm:text-[34px] lg:text-[38px] font-normal leading-none select-none flex items-center justify-center min-h-[28px] sm:min-h-[36px] lg:min-h-[40px] ${
+                        theme === "navy-velvet" ? "text-slate-800" : theme === "emerald-velvet" ? "text-[#059669]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-amber-600"
+                      }`}
+                      style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}
+                    >
+                      {getJuzHeaderGlyph(curJuzNum, `الجزء ${toArabicNumerals(curJuzNum)}`)}
                     </span>
                   </div>
                   <div className={`h-8 w-[1px] ${theme === "emerald-velvet" ? "bg-[#a7f3d0]" : isDark ? "bg-slate-800" : "bg-slate-300"}`} />
-                  <div className="space-y-1">
-                    <span className={`text-xs sm:text-sm block ${theme === "emerald-velvet" ? "text-[#065f46]/70" : "text-slate-400"}`}>السورة</span>
-                    <span className={`font-amiri text-lg sm:text-xl font-bold ${
-                      theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-700"
-                    }`}>
-                      سورة {curSurahName}
+                  <div className="space-y-1 flex flex-col items-center">
+                    <span
+                      className={`text-[15px] sm:text-[20px] lg:text-[22px] font-normal leading-none select-none flex items-center justify-center min-h-[28px] sm:min-h-[36px] lg:min-h-[40px] ${
+                        theme === "navy-velvet" ? "text-[#3F63C6]" : theme === "emerald-velvet" ? "text-[#065f46]" : theme === "gold-velvet" ? "text-[#c5a85c]" : isDark ? "text-emerald-300" : "text-emerald-700"
+                      }`}
+                      style={{ fontFamily: "QCF4_QBSML, 'Amiri', serif" }}
+                    >
+                      {getSurahHeaderGlyph(curSurahNum, curSurahName)}
                     </span>
                   </div>
                 </div>
